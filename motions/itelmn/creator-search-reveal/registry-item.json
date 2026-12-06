@@ -1,0 +1,38 @@
+{
+  "name": "creator-search-reveal",
+  "type": "hyperframes:block",
+  "title": "搜索框自动打字揭示",
+  "description": "Apple-light floating search bar with deterministic character-by-character typing, sleek 3-row dropdown reveal, and vector cursor click highlight.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "creator",
+    "search",
+    "typing",
+    "ui",
+    "dropdown",
+    "cursor",
+    "apple-light"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-search-reveal.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

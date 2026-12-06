@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"query-text","type":"string","label":"搜索框输入文案","default":"免费开源视频动效模板"},
+    {"id":"result-1","type":"string","label":"下拉结果 1（高亮选中）","default":"UI2V 开源动效模板库 · 1,301+ 模板"},
+    {"id":"result-2","type":"string","label":"下拉结果 2","default":"HyperFrames 代码动画工具"},
+    {"id":"result-3","type":"string","label":"下拉结果 3","default":"一键导出 1080p MP4"},
+    {"id":"color-accent","type":"color","label":"高亮主题色","default":"#2563EB"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜索框自动打字揭示 · Search Reveal</title>
+  <style>
+    :root {
+      --color-accent: #2563EB;
+      --bg-canvas: #F5F5F7;
+      --surface: #FFFFFF;
+      --ink-primary: #1D1D1F;
+      --ink-secondary: #6E6E73;
+      --border-subtle: rgba(29, 29, 31, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 68% 48% at 50% 18%, rgba(255, 255, 255, 0.92), rgba(245, 245, 247, 0) 75%),
+        var(--bg-canvas);
+    }
+
+    .search-shell {
+      position: relative;
+      width: 1200px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Elevated pure white floating search bar */
+    .search-pill {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1.5px solid var(--border-subtle);
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.08),
+        0 4px 16px rgba(15, 23, 42, 0.04);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      transform-origin: center center;
+    }
+
+    .search-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .search-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      color: var(--ink-secondary);
+    }
+
+    .query-wrap {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      overflow: hidden;
+    }
+
+    .query-text {
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .typing-caret {
+      width: 3.5px;
+      height: 44px;
+      border-radius: 2px;
+      background: var(--color-accent);
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+
+    .shortcut-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--ink-secondary);
+      background: #F5F5F7;
+      border: 1px solid rgba(29, 29, 31, 0.09);
+      border-radius: 14px;
+      padding: 12px 20px;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+
+    /* Sleek 3-row dropdown */
+    .dropdown-panel {
+      position: relative;
+      margin-top: 22px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1.5px solid var(--border-subtle);
+      box-shadow:
+        0 34px 76px rgba(15, 23, 42, 0.10),
+        0 8px 22px rgba(15, 23, 42, 0.05);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform-origin: top center;
+    }
+
+    .result-row {
+      position: relative;
+      width: 100%;
+      height: 104px;
+      border-radius: 20px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .row1-highlight-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--color-accent) 12%, #FFFFFF);
+      border: 2px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+      pointer-events: none;
+    }
+
+    .row-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #F5F5F7;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .row-icon-box-active {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .row-icon-tint {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      border-radius: 14px;
+    }
+
+    .row-icon-svg {
+      position: relative;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+    }
+
+    .row-label {
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-label-primary {
+      font-weight: 600;
+    }
+
+    .row-action-arrow {
+      position: relative;
+      z-index: 2;
+      width: 30px;
+      height: 30px;
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    /* Click ripple on Row 1 */
+    .click-ripple {
+      position: absolute;
+      top: 184px;
+      left: 786px;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: 3px solid var(--color-accent);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Crisp vector cursor */
+    .vector-cursor {
+      position: absolute;
+      top: 208px;
+      left: 810px;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 20;
+      transform-origin: 6px 4px;
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.22));
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="creator-search-reveal"
+    data-start="0"
+    data-duration="5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="search-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5"
+      data-track-index="0"
+    >
+      <div class="search-shell">
+        <div id="search-pill" class="search-pill">
+          <div class="search-left">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line>
+            </svg>
+            <div class="query-wrap">
+              <span id="query-text-el" class="query-text"></span>
+              <span id="typing-caret" class="typing-caret"></span>
+            </div>
+          </div>
+          <div class="shortcut-badge">⌘ K</div>
+        </div>
+
+        <div id="dropdown-panel" class="dropdown-panel">
+          <!-- Row 1 -->
+          <div id="result-row-1" class="result-row">
+            <div id="row1-highlight-bg" class="row1-highlight-bg"></div>
+            <div class="row-content">
+              <div class="row-icon-box row-icon-box-active">
+                <div id="row1-icon-tint" class="row-icon-tint"></div>
+                <svg id="row1-icon-svg" class="row-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+              </div>
+              <span id="row1-label" class="row-label row-label-primary" data-var-text="result-1">UI2V 开源动效模板库 · 1,301+ 模板</span>
+            </div>
+            <svg id="row1-arrow" class="row-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </div>
+
+          <!-- Row 2 -->
+          <div id="result-row-2" class="result-row">
+            <div class="row-content">
+              <div class="row-icon-box">
+                <svg class="row-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <span class="row-label" data-var-text="result-2">HyperFrames 代码动画工具</span>
+            </div>
+          </div>
+
+          <!-- Row 3 -->
+          <div id="result-row-3" class="result-row">
+            <div class="row-content">
+              <div class="row-icon-box">
+                <svg class="row-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </div>
+              <span class="row-label" data-var-text="result-3">一键导出 1080p MP4</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="click-ripple" class="click-ripple"></div>
+
+        <svg id="vector-cursor" class="vector-cursor" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path
+            d="M6 3.5L6 28.5L12.6 22.3L17.4 32L21.3 30.1L16.6 20.5L25.5 20.5L6 3.5Z"
+            fill="#1D1D1F"
+            stroke="#FFFFFF"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "creator-search-reveal";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const queryText = typeof vars["query-text"] === "string" && vars["query-text"].length > 0
+        ? vars["query-text"]
+        : "免费开源视频动效模板";
+
+      const chars = Array.from(queryText);
+      const queryEl = document.getElementById("query-text-el");
+      const typingState = { progress: 0 };
+
+      queryEl.textContent = "";
+
+      // Initial deterministic states outside timeline
+      gsap.set("#search-pill", { scale: 0.88, opacity: 0 });
+      gsap.set("#typing-caret", { opacity: 0 });
+      gsap.set("#dropdown-panel", { opacity: 0, y: -18, scaleY: 0.92 });
+      gsap.set("#result-row-1", { opacity: 0, y: 12 });
+      gsap.set("#result-row-2", { opacity: 0, y: 12 });
+      gsap.set("#result-row-3", { opacity: 0, y: 12 });
+      gsap.set("#row1-highlight-bg", { opacity: 0 });
+      gsap.set("#row1-icon-tint", { opacity: 0 });
+      gsap.set("#row1-arrow", { opacity: 0, x: -10 });
+      gsap.set("#click-ripple", { opacity: 0, scale: 0.35 });
+      gsap.set("#vector-cursor", { opacity: 0, x: 240, y: 210, scale: 1 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Search pill expands smoothly from center
+      tl.fromTo(
+        "#search-pill",
+        { scale: 0.88, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.0
+      );
+
+      // 0.42s: Typing caret appears
+      tl.fromTo(
+        "#typing-caret",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.08, ease: "none" },
+        0.42
+      );
+
+      // 0.50 - 1.80s: Deterministic character-by-character typing via GSAP onUpdate
+      tl.fromTo(
+        typingState,
+        { progress: 0 },
+        {
+          progress: 1,
+          duration: 1.3,
+          ease: "none",
+          onUpdate: function () {
+            const count = Math.round(typingState.progress * chars.length);
+            queryEl.textContent = chars.slice(0, count).join("");
+          }
+        },
+        0.5
+      );
+
+      // 1.86s: Caret fades away cleanly before dropdown unfurls
+      tl.fromTo(
+        "#typing-caret",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.12, ease: "power1.out", immediateRender: false },
+        1.86
+      );
+
+      // 1.95 - 2.42s: Sleek 3-row dropdown unfurls below the bar
+      tl.fromTo(
+        "#dropdown-panel",
+        { opacity: 0, y: -18, scaleY: 0.92 },
+        { opacity: 1, y: 0, scaleY: 1, duration: 0.45, ease: "power3.out" },
+        1.95
+      );
+      tl.fromTo(
+        "#result-row-1",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        2.05
+      );
+      tl.fromTo(
+        "#result-row-2",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        2.14
+      );
+      tl.fromTo(
+        "#result-row-3",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        2.23
+      );
+
+      // 2.65 - 2.90s: Crisp vector cursor glides in onto Row 1
+      tl.fromTo(
+        "#vector-cursor",
+        { opacity: 0, x: 240, y: 210, scale: 1 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.25, ease: "power3.out" },
+        2.65
+      );
+
+      // 2.90 - 3.08s: Click press & release + soft blue Row 1 highlight
+      tl.fromTo(
+        "#vector-cursor",
+        { scale: 1 },
+        { scale: 0.84, duration: 0.08, ease: "power2.in", immediateRender: false },
+        2.9
+      );
+      tl.fromTo(
+        "#vector-cursor",
+        { scale: 0.84 },
+        { scale: 1, duration: 0.1, ease: "back.out(2)", immediateRender: false },
+        2.98
+      );
+
+      // Soft blue highlight + icon accent + arrow reveal on Row 1
+      tl.fromTo(
+        "#row1-highlight-bg",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: "power2.out" },
+        2.92
+      );
+      tl.fromTo(
+        "#row1-icon-tint",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: "power2.out" },
+        2.92
+      );
+      tl.fromTo(
+        "#row1-icon-svg",
+        { color: "#6E6E73" },
+        { color: "#FFFFFF", duration: 0.16, ease: "power2.out" },
+        2.92
+      );
+      tl.fromTo(
+        "#row1-arrow",
+        { opacity: 0, x: -10 },
+        { opacity: 1, x: 0, duration: 0.18, ease: "power2.out" },
+        2.92
+      );
+
+      // Subtle click ripple pulse
+      tl.fromTo(
+        "#click-ripple",
+        { opacity: 0.75, scale: 0.35 },
+        { opacity: 0, scale: 1.45, duration: 0.22, ease: "power2.out" },
+        2.9
+      );
+
+      // Anchor timeline duration to 5.0s for clean hold 3.10 - 5.00s
+      tl.to({}, { duration: 0.01 }, 4.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
