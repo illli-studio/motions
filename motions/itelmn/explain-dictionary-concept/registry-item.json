@@ -1,0 +1,38 @@
+{
+  "name": "explain-dictionary-concept",
+  "type": "hyperframes:block",
+  "title": "牛津词典风概念词条卡",
+  "description": "Classic Oxford Lexicon Print concept explainer card on archival paper #FAF7F0 with 3px/1px top masthead rules, monumental 110px headword, mono phonetic/part-of-speech tag, two numbered editorial definitions, and a sweeping hand-drawn crimson #BE123C underline.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "explainer",
+    "dictionary",
+    "lexicon",
+    "oxford",
+    "editorial",
+    "typography",
+    "concept-card"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-dictionary-concept.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

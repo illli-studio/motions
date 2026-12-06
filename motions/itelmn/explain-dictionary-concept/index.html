@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"term","type":"string","label":"词条主标题","default":"确定性渲染"},
+    {"id":"phonetic","type":"string","label":"音标与词性标注","default":"[Deterministic Render] · n."},
+    {"id":"def-1","type":"string","label":"义项 01","default":"给定任意时间点 t，同一输入状态在任意设备上均生成像素级完全一致的画面输出。"},
+    {"id":"def-2","type":"string","label":"义项 02","default":"消除随机帧率抖动与实时时钟依赖，使动效可被逐帧精确寻址、复现与离线渲染。"},
+    {"id":"color-accent","type":"color","label":"牛津绯红强调色","default":"#BE123C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>牛津词典风概念词条卡 · Oxford Lexicon Concept</title>
+  <style>
+    :root {
+      --color-accent: #BE123C;
+      --paper-base: #FAF7F0;
+      --paper-edge: #EFE9DC;
+      --ink-primary: #181614;
+      --ink-body: #25211D;
+      --ink-muted: #5C544B;
+      --rule-heavy: #181614;
+      --rule-fine: #C8BFB0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-base);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, #FAF7F0 0%, #F6F1E6 68%, #EDE5D5 100%);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Subtle archival rag-paper grain & editorial register lines */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+
+    /* Left archival crimson ribbon bookmark & binding gutter */
+    .binding-gutter {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 1080px;
+      background: linear-gradient(90deg, rgba(24, 22, 20, 0.08) 0%, rgba(24, 22, 20, 0) 100%);
+      pointer-events: none;
+    }
+
+    .bookmark-ribbon {
+      position: absolute;
+      top: 0;
+      right: 112px;
+      width: 44px;
+      height: 118px;
+      pointer-events: none;
+      transform-origin: top center;
+    }
+
+    /* Main archival broadsheet container */
+    .sheet {
+      position: absolute;
+      inset: 58px 96px 56px 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Classic Oxford 3px / 1px top masthead rules */
+    .masthead {
+      width: 100%;
+    }
+
+    .rule-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .rule-thick {
+      width: 100%;
+      height: 3px;
+      background: var(--rule-heavy);
+      transform-origin: left center;
+    }
+
+    .rule-thin {
+      width: 100%;
+      height: 1px;
+      background: var(--rule-heavy);
+      transform-origin: left center;
+    }
+
+    .masthead-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule-fine);
+    }
+
+    .masthead-entry {
+      color: var(--ink-primary);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .masthead-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--color-accent);
+      display: inline-block;
+    }
+
+    .masthead-folio {
+      color: var(--ink-muted);
+    }
+
+    /* Center monumental headword + editorial definitions */
+    .entry-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 0 12px 0;
+      position: relative;
+    }
+
+    .headword-block {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 34px;
+    }
+
+    .headword-left {
+      max-width: 1380px;
+    }
+
+    .headword-mask {
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
+
+    .headword-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 110px;
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .phonetic-row {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .phonetic-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--ink-muted);
+    }
+
+    .part-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-accent);
+      border: 2px solid var(--color-accent);
+      padding: 4px 16px;
+      letter-spacing: 0.06em;
+      background: rgba(190, 18, 60, 0.05);
+    }
+
+    /* Embossed circular lexicon seal on upper right */
+    .lexicon-seal {
+      width: 196px;
+      height: 196px;
+      flex-shrink: 0;
+      margin-right: 12px;
+      margin-bottom: 6px;
+    }
+
+    /* Ornamental section divider */
+    .fleuron-divider {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 38px;
+    }
+
+    .fleuron-line {
+      flex: 1;
+      height: 1.5px;
+      background: var(--rule-fine);
+      transform-origin: left center;
+    }
+
+    .fleuron-diamond {
+      width: 14px;
+      height: 14px;
+      background: var(--color-accent);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    /* Two numbered editorial definitions */
+    .definitions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 38px;
+      position: relative;
+    }
+
+    .def-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      align-items: start;
+      gap: 24px;
+      position: relative;
+    }
+
+    .def-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--color-accent);
+      letter-spacing: -0.02em;
+      padding-top: 2px;
+      border-right: 2px solid var(--rule-fine);
+      padding-right: 24px;
+    }
+
+    .def-num.secondary {
+      color: var(--ink-muted);
+    }
+
+    .def-content {
+      position: relative;
+      padding-bottom: 24px;
+    }
+
+    .def-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 38px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--ink-body);
+      letter-spacing: -0.01em;
+    }
+
+    /* Hand-drawn crimson SVG underline sweeping under core takeaway */
+    .underline-svg {
+      position: absolute;
+      left: -6px;
+      bottom: -4px;
+      width: 1020px;
+      height: 28px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .takeaway-flag {
+      position: absolute;
+      right: 0;
+      bottom: -8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-accent);
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bottom archival colophon footer */
+    .colophon {
+      border-top: 1px solid var(--rule-fine);
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .colophon-strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-dictionary-concept"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="scene-clip clip" data-start="0" data-duration="5.5">
+      <!-- Archival Paper Subtle Texture + Margin Register Marks -->
+      <svg class="paper-grain" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="editorialDots" width="48" height="48" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.9" fill="#8C8170" opacity="0.28" />
+          </pattern>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#editorialDots)" />
+        <!-- Corner print crop/register marks -->
+        <g stroke="#B8AE9E" stroke-width="1.5" opacity="0.75">
+          <line x1="42" y1="58" x2="72" y2="58" />
+          <line x1="58" y1="42" x2="58" y2="72" />
+          <line x1="1848" y1="58" x2="1878" y2="58" />
+          <line x1="1862" y1="42" x2="1862" y2="72" />
+          <line x1="42" y1="1024" x2="72" y2="1024" />
+          <line x1="58" y1="1008" x2="58" y2="1038" />
+          <line x1="1848" y1="1024" x2="1878" y2="1024" />
+          <line x1="1862" y1="1008" x2="1862" y2="1038" />
+        </g>
+      </svg>
+
+      <div class="binding-gutter"></div>
+
+      <!-- Crimson Silk Bookmark Ribbon -->
+      <svg id="bookmark-ribbon" class="bookmark-ribbon" viewBox="0 0 44 118" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0 H44 V116 L22 96 L0 116 Z" fill="var(--color-accent)" />
+        <line x1="8" y1="0" x2="8" y2="102" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+        <line x1="36" y1="0" x2="36" y2="102" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+      </svg>
+
+      <!-- Full-Bleed Oxford Editorial Sheet -->
+      <main class="sheet">
+        <!-- TOP MASTHEAD: 3px / 1px Classic Rules -->
+        <header class="masthead">
+          <div class="rule-stack">
+            <div id="rule-thick" class="rule-thick"></div>
+            <div id="rule-thin" class="rule-thin"></div>
+          </div>
+          <div id="masthead-row" class="masthead-row">
+            <div class="masthead-entry">
+              <span class="masthead-dot"></span>
+              <span>LEXICON // ENTRY 042</span>
+            </div>
+            <div class="masthead-folio">OXFORD TECHNICAL EDITION · FOLIO 042</div>
+          </div>
+        </header>
+
+        <!-- CORE LEXICON ENTRY -->
+        <section class="entry-body">
+          <div class="headword-block">
+            <div class="headword-left">
+              <div class="headword-mask">
+                <h1 id="headword-text" class="headword-text" data-var-text="term">确定性渲染</h1>
+              </div>
+              <div id="phonetic-row" class="phonetic-row">
+                <span class="phonetic-tag" data-var-text="phonetic">[Deterministic Render] · n.</span>
+                <span class="part-badge">CORE TERM</span>
+              </div>
+            </div>
+
+            <!-- Subtle Archival Seal Stamp -->
+            <svg id="lexicon-seal" class="lexicon-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="90" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-dasharray="6 4" opacity="0.55" />
+              <circle cx="100" cy="100" r="76" fill="none" stroke="var(--color-accent)" stroke-width="1.8" opacity="0.7" />
+              <line x1="34" y1="100" x2="166" y2="100" stroke="var(--color-accent)" stroke-width="1.5" opacity="0.45" />
+              <text x="100" y="88" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700" fill="var(--color-accent)" letter-spacing="2">OXF</text>
+              <text x="100" y="130" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700" fill="var(--color-accent)" letter-spacing="2">042</text>
+            </svg>
+          </div>
+
+          <!-- Ornamental Rule + Crimson Diamond Fleuron -->
+          <div class="fleuron-divider">
+            <div id="fleuron-line-l" class="fleuron-line"></div>
+            <div id="fleuron-diamond" class="fleuron-diamond"></div>
+            <div id="fleuron-line-r" class="fleuron-line"></div>
+          </div>
+
+          <!-- Two Numbered Editorial Definitions -->
+          <div class="definitions-list">
+            <article id="def-row-1" class="def-row">
+              <div class="def-num">01</div>
+              <div class="def-content">
+                <p class="def-text" data-var-text="def-1">给定任意时间点 t，同一输入状态在任意设备上均生成像素级完全一致的画面输出。</p>
+                <!-- Hand-drawn crimson fountain-pen underline (sweeps 2.2s - 2.9s) -->
+                <svg class="underline-svg" viewBox="0 0 1020 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    id="hand-underline-main"
+                    d="M 4 15 C 170 21, 360 8, 540 14 C 710 19, 870 9, 1014 13"
+                    stroke="var(--color-accent)"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    id="hand-underline-echo"
+                    d="M 28 24 C 220 27, 460 19, 710 23 C 830 25, 925 20, 992 22"
+                    stroke="var(--color-accent)"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    opacity="0.65"
+                  />
+                </svg>
+                <div id="takeaway-flag" class="takeaway-flag">★ KEY TAKEAWAY</div>
+              </div>
+            </article>
+
+            <article id="def-row-2" class="def-row">
+              <div class="def-num secondary">02</div>
+              <div class="def-content">
+                <p class="def-text" data-var-text="def-2">消除随机帧率抖动与实时时钟依赖，使动效可被逐帧精确寻址、复现与离线渲染。</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- BOTTOM ARCHIVAL COLOPHON -->
+        <footer id="colophon" class="colophon">
+          <div><span class="colophon-strong">SEE ALSO:</span> FRAME-EXACT · SEEK-SAFE · DETERMINISM</div>
+          <div>ARCHIVE // REV. 2026</div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-dictionary-concept";
+
+      // Measure hand-drawn crimson SVG paths for exact deterministic stroke draw
+      const mainStroke = document.getElementById("hand-underline-main");
+      const echoStroke = document.getElementById("hand-underline-echo");
+      const mainLen = mainStroke.getTotalLength();
+      const echoLen = echoStroke.getTotalLength();
+
+      mainStroke.style.strokeDasharray = String(mainLen);
+      echoStroke.style.strokeDasharray = String(echoLen);
+
+      // Deterministic initial states outside timeline
+      gsap.set("#rule-thick", { scaleX: 0, transformOrigin: "left center" });
+      gsap.set("#rule-thin", { scaleX: 0, transformOrigin: "left center" });
+      gsap.set("#masthead-row", { opacity: 0, y: -12 });
+      gsap.set("#bookmark-ribbon", { scaleY: 0, transformOrigin: "top center" });
+
+      gsap.set("#headword-text", { yPercent: 112, opacity: 0 });
+      gsap.set("#phonetic-row", { opacity: 0, x: -24 });
+      gsap.set("#lexicon-seal", { opacity: 0, scale: 1.22, rotation: -18, transformOrigin: "center center" });
+
+      gsap.set(["#fleuron-line-l", "#fleuron-line-r"], { scaleX: 0, transformOrigin: "left center" });
+      gsap.set("#fleuron-diamond", { scale: 0, rotation: 45, transformOrigin: "center center" });
+
+      gsap.set("#def-row-1", { opacity: 0, y: 24 });
+      gsap.set("#def-row-2", { opacity: 0, y: 24 });
+
+      gsap.set(mainStroke, { strokeDashoffset: mainLen });
+      gsap.set(echoStroke, { strokeDashoffset: echoLen });
+      gsap.set("#takeaway-flag", { opacity: 0, x: -16 });
+      gsap.set("#colophon", { opacity: 0, y: 12 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Classic 3px / 1px Oxford masthead rules draw + silk bookmark drop
+      tl.fromTo("#rule-thick", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.0);
+      tl.fromTo("#rule-thin", { scaleX: 0 }, { scaleX: 1, duration: 0.38, ease: "power3.out" }, 0.08);
+      tl.fromTo("#masthead-row", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 0.14);
+      tl.fromTo("#bookmark-ribbon", { scaleY: 0 }, { scaleY: 1, duration: 0.46, ease: "power3.out" }, 0.12);
+
+      // 0.35 - 1.05s: Monumental 110px headword rises from baseline + mono phonetic tag
+      tl.fromTo(
+        "#headword-text",
+        { yPercent: 112, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.58, ease: "power4.out" },
+        0.35
+      );
+      tl.fromTo(
+        "#phonetic-row",
+        { opacity: 0, x: -24 },
+        { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" },
+        0.68
+      );
+
+      // 0.95 - 1.32s: Ornamental fleuron divider sweeps across
+      tl.fromTo("#fleuron-line-l", { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: "power2.out" }, 0.95);
+      tl.fromTo("#fleuron-diamond", { scale: 0, rotation: 0 }, { scale: 1, rotation: 45, duration: 0.28, ease: "back.out(2)" }, 1.08);
+      tl.fromTo("#fleuron-line-r", { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: "power2.out" }, 1.12);
+
+      // 1.25 - 2.10s: Two numbered editorial definitions (01 / 02) enter with crisp cadence
+      tl.fromTo("#def-row-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 1.25);
+      tl.fromTo("#def-row-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 1.62);
+      tl.fromTo("#colophon", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, 1.88);
+
+      // 2.20 - 2.90s: Crimson #BE123C hand-drawn underline sweeps under core takeaway
+      tl.fromTo(
+        mainStroke,
+        { strokeDashoffset: mainLen },
+        { strokeDashoffset: 0, duration: 0.62, ease: "power2.inOut" },
+        2.2
+      );
+      tl.fromTo(
+        echoStroke,
+        { strokeDashoffset: echoLen },
+        { strokeDashoffset: 0, duration: 0.54, ease: "power2.out" },
+        2.36
+      );
+
+      // 2.75 - 3.25s: Margin takeaway mark + archival Oxford seal stamp settle in
+      tl.fromTo("#takeaway-flag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 2.75);
+      tl.fromTo(
+        "#lexicon-seal",
+        { opacity: 0, scale: 1.22, rotation: -18 },
+        { opacity: 0.92, scale: 1, rotation: -6, duration: 0.42, ease: "back.out(1.6)" },
+        2.82
+      );
+
+      // 3.30 - 5.50s: Clean, rock-steady editorial hold
+      tl.to({}, { duration: 2.2 }, 3.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
