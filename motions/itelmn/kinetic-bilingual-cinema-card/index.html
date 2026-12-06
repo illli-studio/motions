@@ -1,0 +1,497 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"en-title","type":"string","label":"English Super-Title","default":"THE ARCHITECTURE OF MOTION"},
+    {"id":"zh-title","type":"string","label":"Chinese Main Title","default":"动效的建筑学"},
+    {"id":"credit-left","type":"string","label":"Left Credit","default":"OPEN SOURCE EDITION"},
+    {"id":"credit-right","type":"string","label":"Right Credit","default":"SERIES 2026"},
+    {"id":"color-accent","type":"color","label":"Champagne Gold Accent","default":"#D4AF37"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>kinetic-bilingual-cinema-card</title>
+    <style>
+      :root {
+        --color-accent: #d4af37;
+        --color-petrol: #0c141a;
+        --color-petrol-deep: #070c10;
+        --color-petrol-lift: #13212b;
+        --color-ivory: #f4f1ea;
+        --color-ivory-muted: rgba(244, 241, 234, 0.72);
+        --color-hairline: rgba(212, 175, 55, 0.28);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-petrol);
+        font-family: var(--font-sans);
+        color: var(--color-ivory);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-petrol);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 70% 64% at 50% 46%,
+            var(--color-petrol-lift) 0%,
+            var(--color-petrol) 62%,
+            var(--color-petrol-deep) 100%
+          );
+      }
+
+      /* Subtle architectural projection grid lines */
+      .arch-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(
+            90deg,
+            rgba(212, 175, 55, 0.03) 0px,
+            rgba(212, 175, 55, 0.03) 1px,
+            transparent 1px,
+            transparent 320px
+          ),
+          linear-gradient(
+            180deg,
+            rgba(212, 175, 55, 0.025) 0px,
+            rgba(212, 175, 55, 0.025) 1px,
+            transparent 1px,
+            transparent 270px
+          );
+        background-position: center center;
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* 1px Champagne Gold Architectural Letterbox Frame */
+      .letterbox-frame {
+        position: absolute;
+        top: 68px;
+        bottom: 68px;
+        left: 84px;
+        right: 84px;
+        border: 1px solid var(--color-accent);
+        pointer-events: none;
+      }
+
+      /* Inner architectural hairline matte */
+      .letterbox-inner {
+        position: absolute;
+        top: 84px;
+        bottom: 84px;
+        left: 100px;
+        right: 100px;
+        border: 1px solid rgba(244, 241, 234, 0.07);
+        pointer-events: none;
+      }
+
+      /* Corner Aperture Ticks & Center Optical Notches */
+      .aperture-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+      }
+
+      .aperture-stroke {
+        stroke: var(--color-accent);
+        fill: none;
+      }
+
+      /* Central Cinema Title Architecture */
+      .title-lockup {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 140px 44px 140px;
+        text-align: center;
+      }
+
+      .en-title-wrap {
+        margin-bottom: 34px;
+        overflow: hidden;
+        padding: 6px 0;
+      }
+
+      .en-title {
+        font-family: var(--font-sans);
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.25;
+        text-transform: uppercase;
+        color: var(--color-accent);
+        letter-spacing: 0.4em;
+        padding-left: 0.4em;
+        white-space: nowrap;
+      }
+
+      .en-char {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      /* Champagne Horizontal Divider with Center Diamond */
+      .divider-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 580px;
+        margin-bottom: 42px;
+      }
+
+      .divider-line {
+        flex: 1;
+        height: 1px;
+        background: var(--color-accent);
+      }
+
+      .divider-diamond {
+        width: 8px;
+        height: 8px;
+        margin: 0 18px;
+        background: var(--color-accent);
+        transform: rotate(45deg);
+        flex-shrink: 0;
+      }
+
+      /* Masked Hairline Baseline for Chinese Main Title */
+      .zh-title-stage {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .zh-title-mask {
+        overflow: hidden;
+        padding: 12px 24px 18px 24px;
+      }
+
+      .zh-title {
+        font-family: var(--font-sans);
+        font-size: 120px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: 0.14em;
+        padding-left: 0.14em;
+        color: var(--color-ivory);
+        white-space: nowrap;
+      }
+
+      .zh-baseline {
+        width: 100%;
+        height: 1px;
+        background: var(--color-accent);
+        opacity: 0.55;
+      }
+
+      /* Minimal Director / Year Credit Footer */
+      .credit-footer {
+        position: absolute;
+        left: 144px;
+        right: 144px;
+        bottom: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .credit-left {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--color-ivory-muted);
+        white-space: nowrap;
+      }
+
+      .credit-rail {
+        flex: 1;
+        height: 1px;
+        background: rgba(212, 175, 55, 0.24);
+      }
+
+      .credit-right {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-accent);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="kinetic-bilingual-cinema-card"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="5"></div>
+      <div class="arch-grid"></div>
+
+      <div id="scene-stage" class="scene-stage">
+        <!-- Architectural Letterbox Borders -->
+        <div id="letterbox-frame" class="letterbox-frame"></div>
+        <div id="letterbox-inner" class="letterbox-inner"></div>
+
+        <!-- Precision Corner Aperture Ticks & Optical Axis Marks -->
+        <svg
+          id="aperture-svg"
+          class="aperture-svg"
+          viewBox="0 0 1920 1080"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Top-Left Aperture -->
+          <path class="aperture-stroke" d="M 52 96 L 52 38 L 110 38" stroke-width="2" />
+          <line class="aperture-stroke" x1="84" y1="54" x2="84" y2="68" stroke-width="1.5" opacity="0.7" />
+          <line class="aperture-stroke" x1="70" y1="68" x2="84" y2="68" stroke-width="1.5" opacity="0.7" />
+
+          <!-- Top-Right Aperture -->
+          <path class="aperture-stroke" d="M 1868 96 L 1868 38 L 1810 38" stroke-width="2" />
+          <line class="aperture-stroke" x1="1836" y1="54" x2="1836" y2="68" stroke-width="1.5" opacity="0.7" />
+          <line class="aperture-stroke" x1="1836" y1="68" x2="1850" y2="68" stroke-width="1.5" opacity="0.7" />
+
+          <!-- Bottom-Left Aperture -->
+          <path class="aperture-stroke" d="M 52 984 L 52 1042 L 110 1042" stroke-width="2" />
+          <line class="aperture-stroke" x1="84" y1="1012" x2="84" y2="1026" stroke-width="1.5" opacity="0.7" />
+          <line class="aperture-stroke" x1="70" y1="1012" x2="84" y2="1012" stroke-width="1.5" opacity="0.7" />
+
+          <!-- Bottom-Right Aperture -->
+          <path class="aperture-stroke" d="M 1868 984 L 1868 1042 L 1810 1042" stroke-width="2" />
+          <line class="aperture-stroke" x1="1836" y1="1012" x2="1836" y2="1026" stroke-width="1.5" opacity="0.7" />
+          <line class="aperture-stroke" x1="1836" y1="1012" x2="1850" y2="1012" stroke-width="1.5" opacity="0.7" />
+
+          <!-- Center Top & Bottom Optical Registration Ticks -->
+          <line class="aperture-stroke" x1="960" y1="46" x2="960" y2="68" stroke-width="1.5" opacity="0.85" />
+          <line class="aperture-stroke" x1="960" y1="1012" x2="960" y2="1034" stroke-width="1.5" opacity="0.85" />
+          <line class="aperture-stroke" x1="62" y1="540" x2="84" y2="540" stroke-width="1.5" opacity="0.55" />
+          <line class="aperture-stroke" x1="1836" y1="540" x2="1858" y2="540" stroke-width="1.5" opacity="0.55" />
+        </svg>
+
+        <!-- Center Bilingual Title Lockup -->
+        <div class="title-lockup">
+          <div class="en-title-wrap">
+            <p id="en-title" class="en-title" data-var-text="en-title">
+              THE ARCHITECTURE OF MOTION
+            </p>
+          </div>
+
+          <div class="divider-row">
+            <div id="divider-left" class="divider-line"></div>
+            <div id="divider-diamond" class="divider-diamond"></div>
+            <div id="divider-right" class="divider-line"></div>
+          </div>
+
+          <div class="zh-title-stage">
+            <div class="zh-title-mask">
+              <h1 id="zh-title" class="zh-title" data-var-text="zh-title">动效的建筑学</h1>
+            </div>
+            <div id="zh-baseline" class="zh-baseline"></div>
+          </div>
+        </div>
+
+        <!-- Minimal Director / Year Credit Footer -->
+        <footer id="credit-footer" class="credit-footer">
+          <span id="credit-left" class="credit-left" data-var-text="credit-left">
+            OPEN SOURCE EDITION
+          </span>
+          <span id="credit-rail" class="credit-rail"></span>
+          <span id="credit-right" class="credit-right" data-var-text="credit-right">
+            SERIES 2026
+          </span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Split English super-title into per-glyph spans for sub-pixel smooth tracking expansion
+        var enEl = document.getElementById('en-title');
+        var enChars = [];
+        if (enEl) {
+          var rawText = (enEl.textContent || '').trim();
+          enEl.textContent = '';
+          for (var i = 0; i < rawText.length; i++) {
+            var span = document.createElement('span');
+            span.className = 'en-char';
+            span.textContent = rawText[i] === ' ' ? '\u00A0' : rawText[i];
+            enEl.appendChild(span);
+            enChars.push(span);
+          }
+        }
+        var enMid = (enChars.length - 1) / 2;
+
+        // Initial states outside timeline: Frame 0 shows calm midnight petrol & poised architectural gate
+        gsap.set('#letterbox-frame', { opacity: 0.14, scale: 1.015, transformOrigin: 'center center' });
+        gsap.set('#letterbox-inner', { opacity: 0 });
+        gsap.set('#aperture-svg', { opacity: 0.18, scale: 1.02, transformOrigin: 'center center' });
+
+        gsap.set(enChars, {
+          opacity: 0,
+          y: 14,
+          x: function (idx) {
+            return (idx - enMid) * -7.5;
+          }
+        });
+
+        gsap.set('#divider-left', { scaleX: 0, transformOrigin: 'right center', opacity: 0.9 });
+        gsap.set('#divider-right', { scaleX: 0, transformOrigin: 'left center', opacity: 0.9 });
+        gsap.set('#divider-diamond', { scale: 0, opacity: 0, rotation: 45, transformOrigin: 'center center' });
+
+        gsap.set('#zh-title', { yPercent: 112, opacity: 0 });
+        gsap.set('#zh-baseline', { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
+
+        gsap.set('#credit-left', { y: 18, opacity: 0 });
+        gsap.set('#credit-right', { y: 18, opacity: 0 });
+        gsap.set('#credit-rail', { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.10s - 1.35s: Architectural champagne letterbox border & corner aperture ticks settle
+        tl.fromTo(
+          '#letterbox-frame',
+          { opacity: 0.14, scale: 1.015 },
+          { opacity: 0.56, scale: 1, duration: 1.25, ease: 'power3.out' },
+          0.1
+        );
+        tl.fromTo(
+          '#letterbox-inner',
+          { opacity: 0 },
+          { opacity: 1, duration: 1.1, ease: 'power2.out' },
+          0.25
+        );
+        tl.fromTo(
+          '#aperture-svg',
+          { opacity: 0.18, scale: 1.02 },
+          { opacity: 0.9, scale: 1, duration: 1.15, ease: 'power3.out' },
+          0.12
+        );
+
+        // 0.30s - 2.20s: Wide-tracked uppercase English super-title expands gracefully via sub-pixel per-glyph x spread
+        tl.fromTo(
+          enChars,
+          {
+            opacity: 0,
+            y: 14,
+            x: function (idx) {
+              return (idx - enMid) * -7.5;
+            }
+          },
+          { opacity: 1, y: 0, x: 0, duration: 1.9, ease: 'power2.out' },
+          0.3
+        );
+
+        // 0.55s - 1.85s: Horizontal champagne divider draws outward from center diamond
+        tl.fromTo(
+          '#divider-diamond',
+          { scale: 0, opacity: 0, rotation: 45 },
+          { scale: 1, opacity: 1, rotation: 45, duration: 0.45, ease: 'power3.out' },
+          0.55
+        );
+        tl.fromTo(
+          '#divider-left',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 1.15, ease: 'power3.inOut' },
+          0.65
+        );
+        tl.fromTo(
+          '#divider-right',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 1.15, ease: 'power3.inOut' },
+          0.65
+        );
+
+        // 0.70s - 2.25s: Masked hairline baseline draws on; bold 120px Chinese title rises cleanly
+        tl.fromTo(
+          '#zh-baseline',
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 0.52, duration: 0.85, ease: 'power3.out' },
+          0.7
+        );
+        tl.fromTo(
+          '#zh-title',
+          { yPercent: 112, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 1.35, ease: 'power4.out' },
+          0.85
+        );
+        tl.fromTo(
+          '#zh-baseline',
+          { opacity: 0.52 },
+          { opacity: 0.18, duration: 0.75, ease: 'power2.out', immediateRender: false },
+          2.2
+        );
+
+        // 1.75s - 2.95s: Minimal director / year credit footer settles cleanly before 3.0s hold
+        tl.fromTo(
+          '#credit-left',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' },
+          1.75
+        );
+        tl.fromTo(
+          '#credit-right',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' },
+          1.85
+        );
+        tl.fromTo(
+          '#credit-rail',
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 1.0, ease: 'power3.inOut' },
+          1.9
+        );
+
+        // Clean cinematic hold from 3.00s to 5.00s
+        tl.to({}, { duration: 0.01 }, 4.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['kinetic-bilingual-cinema-card'] = tl;
+      })();
+    </script>
+  </body>
+</html>

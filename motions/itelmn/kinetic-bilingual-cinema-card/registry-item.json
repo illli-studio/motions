@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-bilingual-cinema-card",
+  "type": "hyperframes:block",
+  "title": "双语电影建筑感片头卡 (Bilingual Cinema Architectural Title Card)",
+  "description": "Cannes and Sundance inspired architectural film title card on deep midnight petrol with a 1px champagne gold letterbox frame, corner aperture ticks, expanding uppercase English super-title, masked-baseline Chinese main title, and minimal credit footer.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "kinetic",
+    "typography",
+    "bilingual",
+    "cinema",
+    "title-card",
+    "editorial",
+    "film"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-bilingual-cinema-card.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
