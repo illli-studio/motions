@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"headline-1","type":"string","label":"第一行主标题","default":"怕找不到了？"},
+    {"id":"headline-2","type":"string","label":"第二行强调标题","default":"先点赞收藏！"},
+    {"id":"pill-1","type":"string","label":"互动胶囊 1","default":"点赞支持"},
+    {"id":"pill-2","type":"string","label":"互动胶囊 2","default":"收藏备用"},
+    {"id":"pill-3","type":"string","label":"互动胶囊 3","default":"关注更新"},
+    {"id":"comment-tip","type":"string","label":"底部评论区引导","default":"评论区扣「模板」免费领全套"},
+    {"id":"color-accent","type":"color","label":"暖金强调色","default":"#EAB308"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏点赞收藏关注结尾引导 · Vert Follow Bookmark Outro</title>
+  <style>
+    :root {
+      --color-accent: #EAB308;
+      --bg-velvet: #111214;
+      --surface-pill: #1A1C20;
+      --ink-ivory: #F6F5F0;
+      --ink-secondary: #A6A8AE;
+      --hairline-dim: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-velvet);
+      color: var(--ink-ivory);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-velvet);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 176px 76px 256px 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Ambient warm spotlight */
+    .ambient-glow {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      width: 960px;
+      height: 960px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.14) 0%, rgba(17, 18, 20, 0) 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Architectural gold frame inside safe zone */
+    .arch-frame {
+      position: absolute;
+      top: 160px;
+      bottom: 240px;
+      left: 52px;
+      right: 52px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .frame-line {
+      position: absolute;
+      background: var(--color-accent);
+      opacity: 0.34;
+    }
+
+    .frame-top {
+      top: 0;
+      left: 36px;
+      right: 36px;
+      height: 2px;
+      transform-origin: center center;
+    }
+
+    .frame-bottom {
+      bottom: 0;
+      left: 36px;
+      right: 36px;
+      height: 2px;
+      transform-origin: center center;
+    }
+
+    .frame-left {
+      left: 0;
+      top: 36px;
+      bottom: 36px;
+      width: 2px;
+      transform-origin: top center;
+    }
+
+    .frame-right {
+      right: 0;
+      top: 36px;
+      bottom: 36px;
+      width: 2px;
+      transform-origin: bottom center;
+    }
+
+    .corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: var(--color-accent);
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .corner-tl {
+      top: 0;
+      left: 0;
+      border-top-width: 3px;
+      border-left-width: 3px;
+    }
+
+    .corner-tr {
+      top: 0;
+      right: 0;
+      border-top-width: 3px;
+      border-right-width: 3px;
+    }
+
+    .corner-bl {
+      bottom: 0;
+      left: 0;
+      border-bottom-width: 3px;
+      border-left-width: 3px;
+    }
+
+    .corner-br {
+      bottom: 0;
+      right: 0;
+      border-bottom-width: 3px;
+      border-right-width: 3px;
+    }
+
+    /* Header / Closing Hook */
+    .hook-section {
+      position: relative;
+      z-index: 2;
+      padding: 44px 32px 0 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--color-accent);
+      margin-bottom: 42px;
+    }
+
+    .kicker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+
+    .headline-mask {
+      overflow: hidden;
+      padding: 4px 0;
+    }
+
+    .headline-1 {
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink-ivory);
+    }
+
+    .headline-2 {
+      font-size: 94px;
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      color: var(--color-accent);
+      margin-top: 10px;
+    }
+
+    .headline-rule {
+      width: 340px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      margin-top: 28px;
+      transform-origin: center center;
+    }
+
+    /* Interactive 3-Pill Stack */
+    .pills-section {
+      position: relative;
+      z-index: 2;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin: 24px 0;
+    }
+
+    .action-pill {
+      position: relative;
+      height: 128px;
+      border-radius: 26px;
+      background: var(--surface-pill);
+      border: 2px solid var(--hairline-dim);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .pill-active-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      border: 2.5px solid var(--color-accent);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pill-active-tint {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      opacity: 0.14;
+    }
+
+    .pill-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .pill-icon-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pill-icon-active-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: var(--color-accent);
+    }
+
+    .pill-svg {
+      position: relative;
+      z-index: 2;
+    }
+
+    .pill-svg-active {
+      position: absolute;
+      z-index: 3;
+    }
+
+    .pill-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pill-label {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      color: var(--ink-ivory);
+    }
+
+    .pill-right {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pill-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .pill-check {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bottom Comment-Keyword Prompt */
+    .footer-section {
+      position: relative;
+      z-index: 2;
+      padding: 0 32px 36px 32px;
+    }
+
+    .comment-card {
+      position: relative;
+      padding: 34px 36px;
+      border-radius: 26px;
+      background: var(--color-accent);
+      color: var(--bg-velvet);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(234, 179, 8, 0.24);
+    }
+
+    .comment-sheen {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 240px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-18deg);
+      pointer-events: none;
+    }
+
+    .comment-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(17, 18, 20, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comment-text {
+      position: relative;
+      z-index: 2;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: var(--bg-velvet);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-follow-bookmark-outro"
+    data-start="0"
+    data-duration="5.2"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="outro-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.2"
+      data-track-index="0"
+    >
+      <div id="ambient-glow" class="ambient-glow"></div>
+
+      <div class="arch-frame">
+        <div id="frame-top" class="frame-line frame-top"></div>
+        <div id="frame-bottom" class="frame-line frame-bottom"></div>
+        <div id="frame-left" class="frame-line frame-left"></div>
+        <div id="frame-right" class="frame-line frame-right"></div>
+        <div id="corner-tl" class="corner corner-tl"></div>
+        <div id="corner-tr" class="corner corner-tr"></div>
+        <div id="corner-bl" class="corner corner-bl"></div>
+        <div id="corner-br" class="corner corner-br"></div>
+      </div>
+
+      <header class="hook-section">
+        <div id="kicker-pill" class="kicker-pill">
+          <span class="kicker-dot"></span>
+          <span>SAVE FOR LATER</span>
+        </div>
+
+        <div class="headline-mask">
+          <div id="headline-1" class="headline-1" data-var-text="headline-1">怕找不到了？</div>
+        </div>
+        <div class="headline-mask">
+          <div id="headline-2" class="headline-2" data-var-text="headline-2">先点赞收藏！</div>
+        </div>
+        <div id="headline-rule" class="headline-rule"></div>
+      </header>
+
+      <main class="pills-section">
+        <!-- Pill 1: Like -->
+        <div id="pill-card-1" class="action-pill">
+          <div id="pill-active-1" class="pill-active-layer">
+            <div class="pill-active-tint"></div>
+          </div>
+          <div class="pill-left">
+            <div id="pill-icon-1" class="pill-icon-box">
+              <div id="pill-icon-bg-1" class="pill-icon-active-bg"></div>
+              <svg class="pill-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A6A8AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <svg id="pill-svg-active-1" class="pill-svg-active" width="34" height="34" viewBox="0 0 24 24" fill="#111214" stroke="#111214" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </div>
+            <div class="pill-text-group">
+              <span id="pill-label-1" class="pill-label" data-var-text="pill-1">点赞支持</span>
+            </div>
+          </div>
+          <div class="pill-right">
+            <span class="pill-step">01</span>
+            <div id="pill-check-1" class="pill-check">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pill 2: Bookmark -->
+        <div id="pill-card-2" class="action-pill">
+          <div id="pill-active-2" class="pill-active-layer">
+            <div class="pill-active-tint"></div>
+          </div>
+          <div class="pill-left">
+            <div id="pill-icon-2" class="pill-icon-box">
+              <div id="pill-icon-bg-2" class="pill-icon-active-bg"></div>
+              <svg class="pill-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A6A8AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <svg id="pill-svg-active-2" class="pill-svg-active" width="34" height="34" viewBox="0 0 24 24" fill="#111214" stroke="#111214" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div class="pill-text-group">
+              <span id="pill-label-2" class="pill-label" data-var-text="pill-2">收藏备用</span>
+            </div>
+          </div>
+          <div class="pill-right">
+            <span class="pill-step">02</span>
+            <div id="pill-check-2" class="pill-check">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pill 3: Follow -->
+        <div id="pill-card-3" class="action-pill">
+          <div id="pill-active-3" class="pill-active-layer">
+            <div class="pill-active-tint"></div>
+          </div>
+          <div class="pill-left">
+            <div id="pill-icon-3" class="pill-icon-box">
+              <div id="pill-icon-bg-3" class="pill-icon-active-bg"></div>
+              <svg class="pill-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A6A8AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+              <svg id="pill-svg-active-3" class="pill-svg-active" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+            </div>
+            <div class="pill-text-group">
+              <span id="pill-label-3" class="pill-label" data-var-text="pill-3">关注更新</span>
+            </div>
+          </div>
+          <div class="pill-right">
+            <span class="pill-step">03</span>
+            <div id="pill-check-3" class="pill-check">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer-section">
+        <div id="comment-card" class="comment-card">
+          <div id="comment-sheen" class="comment-sheen"></div>
+          <div class="comment-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </div>
+          <span id="comment-tip" class="comment-text" data-var-text="comment-tip">评论区扣「模板」免费领全套</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-follow-bookmark-outro";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#ambient-glow", { opacity: 0, scale: 0.85 });
+      gsap.set(["#frame-top", "#frame-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set(["#frame-left", "#frame-right"], { scaleY: 0, opacity: 0 });
+      gsap.set(["#corner-tl", "#corner-tr", "#corner-bl", "#corner-br"], { opacity: 0, scale: 0.6 });
+
+      gsap.set("#kicker-pill", { opacity: 0, y: 18 });
+      gsap.set("#headline-1", { opacity: 0, y: 70 });
+      gsap.set("#headline-2", { opacity: 0, y: 84 });
+      gsap.set("#headline-rule", { scaleX: 0, opacity: 0 });
+
+      gsap.set(["#pill-card-1", "#pill-card-2", "#pill-card-3"], { opacity: 0, y: 36, scale: 1 });
+      gsap.set(["#pill-active-1", "#pill-active-2", "#pill-active-3"], { opacity: 0 });
+      gsap.set(["#pill-icon-bg-1", "#pill-icon-bg-2", "#pill-icon-bg-3"], { opacity: 0, scale: 0.5 });
+      gsap.set(["#pill-svg-active-1", "#pill-svg-active-2", "#pill-svg-active-3"], { opacity: 0, scale: 0.5 });
+      gsap.set(["#pill-check-1", "#pill-check-2", "#pill-check-3"], { opacity: 0, scale: 0.35 });
+
+      gsap.set("#comment-card", { opacity: 0, y: 40, scale: 0.96 });
+      gsap.set("#comment-sheen", { x: -320 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Architectural gold frame & ambient velvet glow
+      tl.fromTo(
+        "#ambient-glow",
+        { opacity: 0, scale: 0.85 },
+        { opacity: 1, scale: 1, duration: 0.7, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        ["#corner-tl", "#corner-tr", "#corner-bl", "#corner-br"],
+        { opacity: 0, scale: 0.6 },
+        { opacity: 1, scale: 1, duration: 0.36, stagger: 0.04, ease: "back.out(1.7)" },
+        0.04
+      );
+      tl.fromTo(
+        ["#frame-top", "#frame-bottom"],
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 0.34, duration: 0.48, ease: "power3.out" },
+        0.1
+      );
+      tl.fromTo(
+        ["#frame-left", "#frame-right"],
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 0.34, duration: 0.48, ease: "power3.out" },
+        0.12
+      );
+
+      // 0.16 - 0.88s: Closing hook two-beat typography + gold rule
+      tl.fromTo(
+        "#kicker-pill",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" },
+        0.16
+      );
+      tl.fromTo(
+        "#headline-1",
+        { opacity: 0, y: 70 },
+        { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" },
+        0.24
+      );
+      tl.fromTo(
+        "#headline-2",
+        { opacity: 0, y: 84 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.42
+      );
+      tl.fromTo(
+        "#headline-rule",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.42, ease: "power3.out" },
+        0.64
+      );
+
+      // 0.65 - 1.02s: 3 action pills land in standby matte state
+      tl.fromTo(
+        ["#pill-card-1", "#pill-card-2", "#pill-card-3"],
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.38, stagger: 0.08, ease: "power3.out" },
+        0.65
+      );
+
+      // 1.00 - 2.20s: Crisp 3-beat activation sequence (Like -> Bookmark -> Follow)
+      const beatTimes = [1.02, 1.42, 1.82];
+      for (let i = 0; i < 3; i++) {
+        const idx = i + 1;
+        const t = beatTimes[i];
+
+        tl.fromTo(
+          "#pill-card-" + idx,
+          { scale: 1 },
+          { scale: 1.032, duration: 0.14, ease: "power2.out", immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          "#pill-card-" + idx,
+          { scale: 1.032 },
+          { scale: 1, duration: 0.24, ease: "power2.inOut", immediateRender: false },
+          t + 0.14
+        );
+
+        tl.fromTo(
+          "#pill-active-" + idx,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.22, ease: "power2.out" },
+          t
+        );
+        tl.fromTo(
+          "#pill-icon-bg-" + idx,
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" },
+          t
+        );
+        tl.fromTo(
+          "#pill-svg-active-" + idx,
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" },
+          t + 0.02
+        );
+        tl.fromTo(
+          "#pill-check-" + idx,
+          { opacity: 0, scale: 0.35 },
+          { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(2.1)" },
+          t + 0.06
+        );
+      }
+
+      // 2.26 - 2.98s: Bottom comment-keyword prompt rises with editorial sheen sweep
+      tl.fromTo(
+        "#comment-card",
+        { opacity: 0, y: 40, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        2.26
+      );
+      tl.fromTo(
+        "#comment-sheen",
+        { x: -320 },
+        { x: 1080, duration: 0.56, ease: "power2.inOut", immediateRender: false },
+        2.48
+      );
+
+      // Hold 3.00 - 5.20s
+      tl.to({}, { duration: 0.01 }, 5.19);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
