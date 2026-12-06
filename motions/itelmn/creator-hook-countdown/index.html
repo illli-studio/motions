@@ -1,0 +1,493 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"Top Category Kicker","default":"干货教程 · 必看"},
+    {"id":"headline","type":"string","label":"Hook Headline","default":"别再从零做动画了！"},
+    {"id":"subline","type":"string","label":"Benefit Subline","default":"1 个开源模板，10 秒直接出片"},
+    {"id":"color-accent","type":"color","label":"Accent Color","default":"#E11D48"},
+    {"id":"color-ground","type":"color","label":"Paper Ground Color","default":"#F7F5F0"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>creator-hook-countdown</title>
+    <style>
+      :root {
+        --color-accent: #e11d48;
+        --color-ground: #f7f5f0;
+        --color-ink: #141413;
+        --color-ink-muted: #52524e;
+        --color-grid: rgba(20, 20, 19, 0.06);
+        --color-hairline: rgba(20, 20, 19, 0.16);
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-ground);
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--color-ground);
+        background-image:
+          linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background-color: var(--color-ground);
+        background-image:
+          linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Swiss editorial outer frame */
+      .editorial-frame {
+        position: absolute;
+        inset: 48px 64px;
+        border-top: 2px solid var(--color-ink);
+        border-bottom: 2px solid var(--color-ink);
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 0;
+      }
+
+      .frame-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--color-ink-muted);
+        text-transform: uppercase;
+      }
+
+      .frame-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .frame-dot {
+        width: 14px;
+        height: 14px;
+        background: var(--color-accent);
+        display: inline-block;
+      }
+
+      /* Phase 1: Flip-tile Countdown */
+      .countdown-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 44px;
+      }
+
+      .flip-shell {
+        position: relative;
+        width: 400px;
+        height: 460px;
+        background: var(--color-ink);
+        border: 3px solid var(--color-ink);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 28px 60px rgba(20, 20, 19, 0.16);
+      }
+
+      .flip-top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        background: var(--color-accent);
+        z-index: 4;
+      }
+
+      .flip-hinge {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 4px;
+        margin-top: -2px;
+        background: rgba(247, 245, 240, 0.18);
+        z-index: 3;
+      }
+
+      .flip-notch-left,
+      .flip-notch-right {
+        position: absolute;
+        top: 50%;
+        width: 16px;
+        height: 36px;
+        margin-top: -18px;
+        background: var(--color-ground);
+        z-index: 4;
+      }
+
+      .flip-notch-left {
+        left: -2px;
+        border-radius: 0 6px 6px 0;
+      }
+
+      .flip-notch-right {
+        right: -2px;
+        border-radius: 6px 0 0 6px;
+      }
+
+      .tile-digit {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 260px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #f7f5f0;
+        z-index: 2;
+      }
+
+      .tile-digit-final {
+        background: var(--color-accent);
+        color: #ffffff;
+      }
+
+      .countdown-pips {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .pip-item {
+        width: 88px;
+        height: 10px;
+        background: var(--color-hairline);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .pip-fill {
+        width: 100%;
+        height: 100%;
+        background: var(--color-accent);
+      }
+
+      /* Phase 2: Editorial Hook Lockup */
+      .hook-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 0 140px;
+      }
+
+      .hook-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 1640px;
+        gap: 34px;
+      }
+
+      .kicker-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 28px;
+        background: var(--color-accent);
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+      }
+
+      .headline-mask {
+        overflow: hidden;
+        padding: 8px 0 12px 0;
+      }
+
+      .hook-headline {
+        font-size: 96px;
+        font-weight: 900;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        color: var(--color-ink);
+      }
+
+      .accent-rule {
+        width: 180px;
+        height: 8px;
+        background: var(--color-accent);
+      }
+
+      .hook-subline {
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--color-ink-muted);
+        letter-spacing: 0.01em;
+      }
+
+      /* Full-bleed horizontal wipe curtain */
+      .wipe-curtain {
+        position: absolute;
+        inset: 0;
+        background: var(--color-accent);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 96px;
+      }
+
+      .wipe-stripe {
+        width: 24px;
+        height: 100%;
+        background: var(--color-ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-hook-countdown"
+      data-start="0"
+      data-duration="4.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="4.5"></div>
+      <div id="scene-stage" class="scene-stage">
+        <!-- Swiss Editorial Structural Frame -->
+        <div class="editorial-frame">
+          <div class="frame-bar">
+            <span class="frame-tag"><span class="frame-dot"></span>SWISS EDITION // 01</span>
+            <span>3-SEC HOOK</span>
+          </div>
+          <div class="frame-bar">
+            <span>1920 × 1080 // 30 FPS</span>
+            <span>READY TO PUBLISH</span>
+          </div>
+        </div>
+
+        <!-- Phase 1: Flip-tile Countdown (0.0s - 1.5s) -->
+        <div id="countdown-layer" class="countdown-layer">
+          <div id="flip-shell" class="flip-shell">
+            <div class="flip-top-bar"></div>
+            <div class="flip-hinge"></div>
+            <div class="flip-notch-left"></div>
+            <div class="flip-notch-right"></div>
+            <div id="tile-3" class="tile-digit">3</div>
+            <div id="tile-2" class="tile-digit">2</div>
+            <div id="tile-1" class="tile-digit tile-digit-final">1</div>
+          </div>
+
+          <div class="countdown-pips">
+            <div class="pip-item"><div id="pip-1" class="pip-fill"></div></div>
+            <div class="pip-item"><div id="pip-2" class="pip-fill"></div></div>
+            <div class="pip-item"><div id="pip-3" class="pip-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Phase 2: Editorial Hook Lockup (1.5s - 4.5s) -->
+        <div id="hook-layer" class="hook-layer">
+          <div class="hook-stack">
+            <div id="hook-kicker" class="kicker-badge" data-var-text="kicker">干货教程 · 必看</div>
+            <div class="headline-mask">
+              <h1 id="hook-headline" class="hook-headline" data-var-text="headline">别再从零做动画了！</h1>
+            </div>
+            <div id="accent-rule" class="accent-rule"></div>
+            <p id="hook-subline" class="hook-subline" data-var-text="subline">1 个开源模板，10 秒直接出片</p>
+          </div>
+        </div>
+
+        <!-- Red Horizontal Wipe Curtain -->
+        <div id="wipe-curtain" class="wipe-curtain">
+          <div class="wipe-stripe"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states set outside the timeline for deterministic frame 0
+        gsap.set('#countdown-layer', { opacity: 1, scale: 1 });
+        gsap.set('#flip-shell', { scale: 1 });
+        gsap.set('#tile-3', { y: 0, scale: 1, opacity: 1 });
+        gsap.set('#tile-2', { y: 64, scale: 0.82, opacity: 0 });
+        gsap.set('#tile-1', { y: 64, scale: 0.82, opacity: 0 });
+
+        gsap.set('#pip-1', { scaleX: 1, transformOrigin: 'left center' });
+        gsap.set('#pip-2', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#pip-3', { scaleX: 0, transformOrigin: 'left center' });
+
+        gsap.set('#hook-layer', { opacity: 0 });
+        gsap.set('#hook-kicker', { y: 28, opacity: 0 });
+        gsap.set('#hook-headline', { yPercent: 108, opacity: 0 });
+        gsap.set('#accent-rule', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#hook-subline', { y: 24, opacity: 0 });
+
+        gsap.set('#wipe-curtain', { xPercent: -102 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // Beat 1: Tile 3 holds vivid from Frame 0, exits cleanly before 0.5s
+        tl.fromTo(
+          '#tile-3',
+          { y: 0, scale: 1, opacity: 1 },
+          { y: -56, scale: 0.86, opacity: 0, duration: 0.11, ease: 'power3.in' },
+          0.4
+        );
+
+        // Beat 2: Tile 2 punches in at 0.48s
+        tl.fromTo(
+          '#flip-shell',
+          { scale: 0.94 },
+          { scale: 1, duration: 0.24, ease: 'back.out(1.5)' },
+          0.48
+        );
+        tl.fromTo(
+          '#tile-2',
+          { y: 64, scale: 0.82, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.24, ease: 'back.out(1.5)' },
+          0.48
+        );
+        tl.fromTo(
+          '#pip-2',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.2, ease: 'power2.out' },
+          0.48
+        );
+        tl.fromTo(
+          '#tile-2',
+          { y: 0, scale: 1, opacity: 1 },
+          { y: -56, scale: 0.86, opacity: 0, duration: 0.11, ease: 'power3.in', immediateRender: false },
+          0.9
+        );
+
+        // Beat 3: Tile 1 (Signal Red) punches in at 0.98s
+        tl.fromTo(
+          '#flip-shell',
+          { scale: 0.93 },
+          { scale: 1, duration: 0.24, ease: 'back.out(1.5)', immediateRender: false },
+          0.98
+        );
+        tl.fromTo(
+          '#tile-1',
+          { y: 64, scale: 0.82, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.24, ease: 'back.out(1.5)' },
+          0.98
+        );
+        tl.fromTo(
+          '#pip-3',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.2, ease: 'power2.out' },
+          0.98
+        );
+
+        // Phase 2: Bold Signal-Red Horizontal Wipe (1.46s - 1.98s)
+        tl.fromTo(
+          '#wipe-curtain',
+          { xPercent: -102 },
+          { xPercent: 0, duration: 0.24, ease: 'power4.inOut' },
+          1.46
+        );
+        tl.fromTo(
+          '#countdown-layer',
+          { opacity: 1, scale: 1 },
+          { opacity: 0, scale: 0.94, duration: 0.04, ease: 'none' },
+          1.68
+        );
+        tl.fromTo(
+          '#hook-layer',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.02, ease: 'none' },
+          1.69
+        );
+        tl.fromTo(
+          '#wipe-curtain',
+          { xPercent: 0 },
+          { xPercent: 102, duration: 0.28, ease: 'power4.inOut', immediateRender: false },
+          1.72
+        );
+
+        // Editorial Hook Lockup Reveal (completes by 2.20s, holds dead still 2.20s - 4.50s)
+        tl.fromTo(
+          '#hook-kicker',
+          { y: 28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out' },
+          1.78
+        );
+        tl.fromTo(
+          '#hook-headline',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.34, ease: 'power4.out' },
+          1.82
+        );
+        tl.fromTo(
+          '#accent-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.26, ease: 'power3.out' },
+          1.92
+        );
+        tl.fromTo(
+          '#hook-subline',
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
+          1.96
+        );
+
+        // Ensure timeline spans full 4.5s duration
+        tl.to({}, { duration: 0.01 }, 4.49);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['creator-hook-countdown'] = tl;
+      })();
+    </script>
+  </body>
+</html>

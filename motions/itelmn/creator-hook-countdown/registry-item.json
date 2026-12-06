@@ -1,0 +1,38 @@
+{
+  "name": "creator-hook-countdown",
+  "type": "hyperframes:block",
+  "title": "爆款 3 秒倒计时开场钩子 (Swiss Editorial Countdown Hook)",
+  "description": "Swiss editorial poster 3-2-1 flip-tile countdown hook with a bold signal-red horizontal wipe revealing a giant 96px headline, category kicker, and benefit subline.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.5,
+  "tags": [
+    "creator",
+    "hook",
+    "countdown",
+    "intro",
+    "swiss",
+    "editorial",
+    "typography"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-hook-countdown.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
