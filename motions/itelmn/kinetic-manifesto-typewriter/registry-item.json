@@ -1,0 +1,39 @@
+{
+  "name": "kinetic-manifesto-typewriter",
+  "type": "hyperframes:block",
+  "title": "Olivetti 档案宣言打字机",
+  "description": "Archival Olivetti / Monocle editorial manifesto on raw cotton paper with warm charcoal ink, crimson ribbon margin rule, carriage-return index ticks, deterministic character-by-character typewriter with blinking block cursor, hand-crafted crimson SVG frame/underline, and stamped colophon.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "kinetic",
+    "typography",
+    "typewriter",
+    "manifesto",
+    "editorial",
+    "olivetti",
+    "monocle",
+    "archival"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-manifesto-typewriter.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

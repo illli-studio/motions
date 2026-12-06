@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部刊头编号","default":"CREATOR MANIFESTO // 2026"},
+    {"id":"line-1","type":"string","label":"宣言第一行","default":"好工具不该把你困在时间轴里，"},
+    {"id":"line-2","type":"string","label":"宣言第二行","default":"而该让每一个好想法"},
+    {"id":"highlight","type":"string","label":"高潮强调短语","default":"三分钟内成片。"},
+    {"id":"color-accent","type":"color","label":"朱红墨带强调色","default":"#C81E1E"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olivetti 档案宣言打字机 · Kinetic Manifesto Typewriter</title>
+  <style>
+    :root {
+      --paper-cotton: #F6F2E9;
+      --paper-edge: #EAE3D2;
+      --ink-charcoal: #1A1917;
+      --ink-muted: rgba(26, 25, 23, 0.56);
+      --ink-rule: rgba(26, 25, 23, 0.18);
+      --ink-rule-strong: rgba(26, 25, 23, 0.72);
+      --color-accent: #C81E1E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-cotton);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink-charcoal);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-cotton);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--paper-cotton);
+      background-image:
+        radial-gradient(ellipse 86% 80% at 50% 45%, rgba(255, 253, 248, 0.55) 0%, rgba(234, 227, 210, 0.42) 100%);
+    }
+
+    /* Subtle cotton ledger horizontal paper lines */
+    .paper-ledger {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 53px,
+          rgba(26, 25, 23, 0.08) 53px,
+          rgba(26, 25, 23, 0.08) 54px
+        );
+    }
+
+    /* Outer archival sheet border */
+    .sheet-border {
+      position: absolute;
+      inset: 36px;
+      border: 1.5px solid var(--ink-rule);
+      pointer-events: none;
+    }
+
+    /* Crimson ribbon double margin rule */
+    .margin-rule-primary {
+      position: absolute;
+      top: 36px;
+      bottom: 36px;
+      left: 204px;
+      width: 3px;
+      background: var(--color-accent);
+      pointer-events: none;
+    }
+
+    .margin-rule-secondary {
+      position: absolute;
+      top: 36px;
+      bottom: 36px;
+      left: 213px;
+      width: 1px;
+      background: rgba(200, 30, 30, 0.36);
+      pointer-events: none;
+    }
+
+    /* Top editorial header band */
+    .header-band {
+      position: absolute;
+      top: 68px;
+      left: 256px;
+      right: 96px;
+      padding-bottom: 24px;
+      border-bottom: 1.5px solid var(--ink-rule-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kicker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .kicker-tab {
+      width: 14px;
+      height: 28px;
+      background: var(--color-accent);
+      display: inline-block;
+    }
+
+    .kicker-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .edition-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* Carriage-return index ticks along the left margin */
+    .carriage-tick {
+      position: absolute;
+      left: 76px;
+      width: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: rgba(26, 25, 23, 0.3);
+      pointer-events: none;
+    }
+
+    .carriage-tick-bar {
+      width: 34px;
+      height: 2px;
+      background: rgba(26, 25, 23, 0.28);
+      display: inline-block;
+    }
+
+    .carriage-tick.active-color {
+      color: var(--color-accent);
+    }
+
+    #tick-1 { top: 286px; }
+    #tick-2 { top: 432px; }
+    #tick-3 { top: 586px; }
+
+    /* Main editorial typewriter stage */
+    .typewriter-stage {
+      position: absolute;
+      top: 248px;
+      left: 256px;
+      right: 96px;
+      height: 520px;
+    }
+
+    .manifesto-line {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 1.42;
+      letter-spacing: -0.02em;
+      color: var(--ink-charcoal);
+      white-space: nowrap;
+      margin-bottom: 40px;
+    }
+
+    .manifesto-line-3 {
+      margin-bottom: 0;
+      margin-top: 8px;
+    }
+
+    .tw-char {
+      display: inline-block;
+      white-space: pre;
+    }
+
+    /* Climax phrase wrapper with dynamic crimson SVG editorial frame + underline */
+    .highlight-box {
+      position: relative;
+      display: inline-block;
+      padding: 6px 22px 14px 10px;
+      color: var(--ink-charcoal);
+    }
+
+    .highlight-wash {
+      position: absolute;
+      inset: 4px 0 8px 0;
+      background: rgba(200, 30, 30, 0.08);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #line-3-text {
+      position: relative;
+      z-index: 2;
+    }
+
+    .editorial-mark-svg {
+      position: absolute;
+      left: -18px;
+      top: -14px;
+      width: calc(100% + 36px);
+      height: calc(100% + 32px);
+      overflow: visible;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Mechanical Olivetti crimson block cursor */
+    .tw-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 76px;
+      background: var(--color-accent);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Bottom archival colophon band */
+    .footer-band {
+      position: absolute;
+      bottom: 68px;
+      left: 256px;
+      right: 96px;
+      padding-top: 26px;
+      border-top: 1.5px solid var(--ink-rule-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Ink-stamped archival colophon */
+    .colophon-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 26px;
+      border: 3px solid var(--color-accent);
+      outline: 1.5px solid rgba(200, 30, 30, 0.42);
+      outline-offset: 4px;
+      color: var(--color-accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(200, 30, 30, 0.04);
+      transform: rotate(-1.6deg);
+    }
+
+    .stamp-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--color-accent);
+      display: inline-block;
+    }
+
+    .colophon-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="kinetic-manifesto-typewriter"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="manifesto-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div class="paper-ledger"></div>
+      <div id="sheet-border" class="sheet-border"></div>
+
+      <!-- Crimson ribbon margin rules -->
+      <div id="margin-primary" class="margin-rule-primary"></div>
+      <div id="margin-secondary" class="margin-rule-secondary"></div>
+
+      <!-- Carriage-return margin index ticks (28px mono) -->
+      <div id="tick-1" class="carriage-tick">
+        <span>01</span>
+        <span id="tick-bar-1" class="carriage-tick-bar"></span>
+      </div>
+      <div id="tick-2" class="carriage-tick">
+        <span>02</span>
+        <span id="tick-bar-2" class="carriage-tick-bar"></span>
+      </div>
+      <div id="tick-3" class="carriage-tick">
+        <span>03</span>
+        <span id="tick-bar-3" class="carriage-tick-bar"></span>
+      </div>
+
+      <!-- Top archival editorial header -->
+      <div id="header-band" class="header-band">
+        <div class="kicker-wrap">
+          <span class="kicker-tab"></span>
+          <span id="kicker-text" class="kicker-label" data-var-text="kicker">CREATOR MANIFESTO // 2026</span>
+        </div>
+        <span class="edition-meta">EDITION IV · ARCHIVAL PRESS</span>
+      </div>
+
+      <!-- Central typewriter editorial stage -->
+      <div id="typewriter-stage" class="typewriter-stage">
+        <div id="line-1-el" class="manifesto-line" data-var-text="line-1">好工具不该把你困在时间轴里，</div>
+        <div id="line-2-el" class="manifesto-line" data-var-text="line-2">而该让每一个好想法</div>
+        <div class="manifesto-line manifesto-line-3">
+          <span id="highlight-box" class="highlight-box">
+            <span id="highlight-wash" class="highlight-wash"></span>
+            <span id="line-3-text" data-var-text="highlight">三分钟内成片。</span>
+
+            <!-- Hand-crafted crimson SVG editorial frame + double underline -->
+            <svg
+              id="editorial-mark-svg"
+              class="editorial-mark-svg"
+              viewBox="0 0 600 140"
+              preserveAspectRatio="none"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- Editorial hand-drawn frame around climax phrase -->
+              <path
+                id="editorial-frame-path"
+                d="M 14 24 L 584 18 L 592 114 L 10 118 L 12 12"
+                stroke="var(--color-accent)"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <!-- Primary crimson underline sweep -->
+              <path
+                id="editorial-underline-1"
+                d="M 6 130 Q 290 123 594 128"
+                stroke="var(--color-accent)"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <!-- Secondary archival hairline underline -->
+              <path
+                id="editorial-underline-2"
+                d="M 28 139 Q 310 134 576 138"
+                stroke="var(--color-accent)"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-opacity="0.72"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </span>
+        </div>
+
+        <!-- Mechanical crimson block cursor -->
+        <div id="tw-cursor" class="tw-cursor"></div>
+      </div>
+
+      <!-- Bottom archival colophon footer -->
+      <div id="footer-band" class="footer-band">
+        <div id="colophon-stamp" class="colophon-stamp">
+          <span class="stamp-dot"></span>
+          <span>MANIFESTO // NO.04</span>
+        </div>
+        <div id="colophon-right" class="colophon-right">OLIVETTI ARCHIVE · 30FPS PROOF</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "kinetic-manifesto-typewriter";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Hydrate text variables BEFORE character splitting
+      const kickerText = vars["kicker"] || "CREATOR MANIFESTO // 2026";
+      const line1Text = vars["line-1"] || "好工具不该把你困在时间轴里，";
+      const line2Text = vars["line-2"] || "而该让每一个好想法";
+      const line3Text = vars["highlight"] || "三分钟内成片。";
+
+      const kickerEl = document.getElementById("kicker-text");
+      const line1El = document.getElementById("line-1-el");
+      const line2El = document.getElementById("line-2-el");
+      const line3El = document.getElementById("line-3-text");
+
+      kickerEl.textContent = kickerText;
+
+      function splitToSpans(container, text) {
+        container.textContent = "";
+        const spans = [];
+        Array.from(text).forEach(function (ch) {
+          const span = document.createElement("span");
+          span.className = "tw-char";
+          span.textContent = ch;
+          container.appendChild(span);
+          spans.push(span);
+        });
+        return spans;
+      }
+
+      const chars1 = splitToSpans(line1El, line1Text);
+      const chars2 = splitToSpans(line2El, line2Text);
+      const chars3 = splitToSpans(line3El, line3Text);
+      const allChars = chars1.concat(chars2, chars3);
+
+      // Measure deterministic character positions relative to #typewriter-stage
+      const stageEl = document.getElementById("typewriter-stage");
+      const stageRect = stageEl.getBoundingClientRect();
+
+      function getCursorPosAfter(span) {
+        const r = span.getBoundingClientRect();
+        return {
+          x: Math.round(r.right - stageRect.left + 4),
+          y: Math.round(r.top - stageRect.top + (r.height - 76) / 2)
+        };
+      }
+
+      function getCursorStartPos(span) {
+        const r = span.getBoundingClientRect();
+        return {
+          x: Math.round(r.left - stageRect.left),
+          y: Math.round(r.top - stageRect.top + (r.height - 76) / 2)
+        };
+      }
+
+      const initialCursor = chars1.length > 0 ? getCursorStartPos(chars1[0]) : { x: 0, y: 14 };
+
+      // Measure SVG stroke lengths
+      const framePath = document.getElementById("editorial-frame-path");
+      const ul1Path = document.getElementById("editorial-underline-1");
+      const ul2Path = document.getElementById("editorial-underline-2");
+      const frameLen = framePath ? framePath.getTotalLength() : 1400;
+      const ul1Len = ul1Path ? ul1Path.getTotalLength() : 600;
+      const ul2Len = ul2Path ? ul2Path.getTotalLength() : 560;
+
+      // Deterministic initial states outside timeline
+      gsap.set("#sheet-border", { opacity: 0 });
+      gsap.set(["#margin-primary", "#margin-secondary"], { scaleY: 0, transformOrigin: "50% 0%" });
+      gsap.set("#header-band", { opacity: 0, y: -14 });
+      gsap.set(["#tick-1", "#tick-2", "#tick-3"], { opacity: 0, x: -12 });
+      gsap.set(allChars, { opacity: 0 });
+      gsap.set("#tw-cursor", { x: initialCursor.x, y: initialCursor.y, opacity: 0 });
+      gsap.set("#highlight-wash", { scaleX: 0, opacity: 0, transformOrigin: "0% 50%" });
+      gsap.set(framePath, { strokeDasharray: frameLen, strokeDashoffset: frameLen, opacity: 0 });
+      gsap.set(ul1Path, { strokeDasharray: ul1Len, strokeDashoffset: ul1Len, opacity: 0 });
+      gsap.set(ul2Path, { strokeDasharray: ul2Len, strokeDashoffset: ul2Len, opacity: 0 });
+      gsap.set("#footer-band", { opacity: 0 });
+      gsap.set("#colophon-stamp", { opacity: 0, scale: 1.24, rotation: -5, transformOrigin: "50% 50%" });
+      gsap.set("#colophon-right", { opacity: 0, x: 18 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.30s: Archival cotton sheet, crimson ribbon margin & editorial header establish
+      tl.fromTo("#sheet-border", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.0);
+      tl.fromTo(
+        ["#margin-primary", "#margin-secondary"],
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.32, stagger: 0.04, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#header-band",
+        { opacity: 0, y: -14 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" },
+        0.04
+      );
+      tl.fromTo(
+        ["#tick-1", "#tick-2", "#tick-3"],
+        { opacity: 0, x: -12 },
+        { opacity: 1, x: 0, duration: 0.24, stagger: 0.04, ease: "power2.out" },
+        0.08
+      );
+      tl.set("#tw-cursor", { opacity: 1 }, 0.14);
+
+      // 0.30 - 2.50s: Crisp character-by-character typewriter with carriage-return pauses
+      const typeStart = 0.3;
+      const typeEnd = 2.48;
+      const carriagePause = 0.1;
+      const totalChars = Math.max(1, allChars.length);
+      const typingWindow = (typeEnd - typeStart) - carriagePause * 2;
+      const stepTime = typingWindow / totalChars;
+
+      let cursorTime = typeStart;
+      const accentColor = vars["color-accent"] || "#C81E1E";
+
+      const linesMeta = [
+        { spans: chars1, tickId: "#tick-1", barId: "#tick-bar-1" },
+        { spans: chars2, tickId: "#tick-2", barId: "#tick-bar-2" },
+        { spans: chars3, tickId: "#tick-3", barId: "#tick-bar-3" }
+      ];
+
+      linesMeta.forEach(function (lineObj, lineIdx) {
+        // Light up carriage-return index tick as carriage enters this line
+        tl.to(lineObj.tickId, { color: accentColor, duration: 0.12, ease: "power1.out" }, cursorTime);
+        tl.to(lineObj.barId, { backgroundColor: accentColor, width: 46, duration: 0.14, ease: "power2.out" }, cursorTime);
+
+        if (lineIdx > 0 && lineObj.spans.length > 0) {
+          const lineStartPos = getCursorStartPos(lineObj.spans[0]);
+          tl.set("#tw-cursor", { x: lineStartPos.x, y: lineStartPos.y }, Math.max(0.3, cursorTime - 0.04));
+        }
+
+        lineObj.spans.forEach(function (span) {
+          const pos = getCursorPosAfter(span);
+          tl.set(span, { opacity: 1 }, cursorTime);
+          tl.set("#tw-cursor", { x: pos.x, y: pos.y }, cursorTime);
+          cursorTime += stepTime;
+        });
+
+        if (lineIdx < linesMeta.length - 1) {
+          cursorTime += carriagePause;
+        }
+      });
+
+      // Deterministic blinking block cursor from 2.55s to 5.50s
+      const blinkTimes = [2.65, 3.05, 3.45, 3.85, 4.25, 4.65, 5.05];
+      blinkTimes.forEach(function (bt, idx) {
+        tl.set("#tw-cursor", { opacity: idx % 2 === 0 ? 0 : 1 }, bt);
+      });
+
+      // 2.60 - 3.30s: Hand-crafted crimson SVG editorial frame & double underline draw around climax phrase
+      tl.fromTo(
+        "#highlight-wash",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.42, ease: "power2.out" },
+        2.58
+      );
+      tl.fromTo(
+        framePath,
+        { strokeDashoffset: frameLen, opacity: 0 },
+        { strokeDashoffset: 0, opacity: 1, duration: 0.56, ease: "power2.inOut" },
+        2.6
+      );
+      tl.fromTo(
+        ul1Path,
+        { strokeDashoffset: ul1Len, opacity: 0 },
+        { strokeDashoffset: 0, opacity: 1, duration: 0.38, ease: "power3.out" },
+        2.86
+      );
+      tl.fromTo(
+        ul2Path,
+        { strokeDashoffset: ul2Len, opacity: 0 },
+        { strokeDashoffset: 0, opacity: 1, duration: 0.34, ease: "power2.out" },
+        2.98
+      );
+
+      // 3.15 - 3.55s: Archival colophon stamp punches onto bottom footer
+      tl.fromTo(
+        "#footer-band",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.24, ease: "power2.out" },
+        3.12
+      );
+      tl.fromTo(
+        "#colophon-stamp",
+        { opacity: 0, scale: 1.24, rotation: -5 },
+        { opacity: 1, scale: 1, rotation: -1.6, duration: 0.34, ease: "power4.out" },
+        3.18
+      );
+      tl.fromTo(
+        "#colophon-right",
+        { opacity: 0, x: 18 },
+        { opacity: 1, x: 0, duration: 0.32, ease: "power2.out" },
+        3.24
+      );
+
+      // 3.50 - 5.50s: Clean archival manifesto hold
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
