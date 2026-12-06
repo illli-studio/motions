@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-slot-machine-reel",
+  "type": "hyperframes:block",
+  "title": "博朗机械滚轮词机",
+  "description": "Braun / Solari split-reel typographic machine on warm cream canvas with recessed deep graphite viewports, staggered rolling word drums, mechanical back.out(1.6) detent snap-lock, and amber-to-green LED ignition.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.0,
+  "tags": [
+    "kinetic",
+    "typography",
+    "slot-machine",
+    "reel",
+    "braun",
+    "solari",
+    "mechanical"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-slot-machine-reel.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

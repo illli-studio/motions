@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"prefix","type":"string","label":"静态前缀","default":"把你的"},
+    {"id":"target-1","type":"string","label":"一号滚轮目标词","default":"灵感"},
+    {"id":"target-2","type":"string","label":"二号滚轮目标词","default":"铸成"},
+    {"id":"target-3","type":"string","label":"三号滚轮目标词","default":"电影动效"},
+    {"id":"color-accent","type":"color","label":"琥珀指示色","default":"#D97706"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博朗机械滚轮词机 · Braun Split-Reel</title>
+  <style>
+    :root {
+      --color-accent: #D97706;
+      --color-locked: #16A34A;
+      --bg-cream: #F4F1EA;
+      --surface-panel: #EBE7DC;
+      --graphite-deep: #161614;
+      --graphite-rim: #2A2925;
+      --ink-primary: #161614;
+      --ink-muted: #5C5950;
+      --hairline: #CFC9BC;
+      --hairline-strong: #B8B1A2;
+      --slot-height: 224px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-cream);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-cream);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 96px;
+    }
+
+    /* Braun / Solari outer instrument frame */
+    .chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--hairline-strong);
+      border-radius: 24px;
+      background: var(--bg-cream);
+      padding: 52px 68px 48px 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    /* Corner registration pins */
+    .reg-pin {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--hairline-strong);
+      box-shadow: inset 0 1px 2px rgba(22, 22, 20, 0.35);
+    }
+    .pin-tl { top: 22px; left: 22px; }
+    .pin-tr { top: 22px; right: 22px; }
+    .pin-bl { bottom: 22px; left: 22px; }
+    .pin-br { bottom: 22px; right: 22px; }
+
+    /* Top machined header bar */
+    .machine-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 26px;
+      border-bottom: 2px solid var(--hairline);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .brand-bar {
+      width: 36px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--color-accent);
+    }
+
+    .status-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .master-led {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #C7C2B6;
+      border: 2px solid #9B9588;
+    }
+
+    /* Middle Stage: Static Prefix + 3 Recessed Graphite Reel Windows */
+    .reel-assembly {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 34px;
+    }
+
+    .prefix-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .prefix-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 70px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .prefix-spec {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    /* Recessed Instrument Bank */
+    .reel-bank {
+      display: grid;
+      grid-template-columns: 360px 360px 1fr;
+      gap: 28px;
+      padding: 28px;
+      border-radius: 20px;
+      background: var(--surface-panel);
+      border: 2px solid var(--hairline);
+      box-shadow: inset 0 2px 8px rgba(22, 22, 20, 0.06);
+    }
+
+    .reel-module {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .reel-viewport {
+      position: relative;
+      height: var(--slot-height);
+      border-radius: 14px;
+      background: var(--graphite-deep);
+      border: 3px solid var(--graphite-rim);
+      overflow: hidden;
+      box-shadow:
+        inset 0 18px 28px rgba(0, 0, 0, 0.65),
+        inset 0 -18px 28px rgba(0, 0, 0, 0.65),
+        0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Cylindrical drum shading & Solari split-flap center hairline */
+    .reel-viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 10, 9, 0.72) 0%,
+        rgba(10, 10, 9, 0.0) 24%,
+        rgba(10, 10, 9, 0.0) 76%,
+        rgba(10, 10, 9, 0.72) 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .split-hairline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      margin-top: -1px;
+      background: rgba(244, 241, 234, 0.14);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .viewport-notch-l,
+    .viewport-notch-r {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 18px;
+      margin-top: -9px;
+      background: #2E2D28;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .viewport-notch-l { left: 0; border-radius: 0 3px 3px 0; }
+    .viewport-notch-r { right: 0; border-radius: 3px 0 0 3px; }
+
+    .reel-track {
+      position: relative;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    .reel-item {
+      height: var(--slot-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 92px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #F4F1EA;
+      white-space: nowrap;
+      padding: 0 20px;
+    }
+
+    .reel-item-wide {
+      font-size: 86px;
+    }
+
+    /* Per-reel LED lock indicator footer */
+    .reel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .reel-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .led-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .led-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .led-lamp {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #B8B2A4;
+      border: 2px solid #8F897B;
+    }
+
+    /* Bottom brushed hairline & progress bar */
+    .machine-footer {
+      position: relative;
+      padding-top: 26px;
+      border-top: 2px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lock-bar-track {
+      position: absolute;
+      top: -3px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .lock-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .footer-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .footer-ready {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-locked);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="kinetic-slot-machine-reel"
+    data-start="0"
+    data-duration="5.0"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="reel-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.0"
+      data-track-index="0"
+    >
+      <div id="chassis" class="chassis">
+        <span class="reg-pin pin-tl"></span>
+        <span class="reg-pin pin-tr"></span>
+        <span class="reg-pin pin-bl"></span>
+        <span class="reg-pin pin-br"></span>
+
+        <!-- Top Instrument Strip -->
+        <header id="machine-header" class="machine-header">
+          <div class="brand-mark">
+            <span class="brand-bar"></span>
+            <span>SOLARI // REEL-03</span>
+          </div>
+          <div class="status-cluster">
+            <span id="status-text">SPINNING</span>
+            <span id="master-led" class="master-led"></span>
+          </div>
+        </header>
+
+        <!-- Center Split-Reel Assembly -->
+        <main class="reel-assembly">
+          <div id="prefix-row" class="prefix-row">
+            <div id="prefix-label" class="prefix-label" data-var-text="prefix">把你的</div>
+            <div class="prefix-spec">DRUM 01 — 02 — 03</div>
+          </div>
+
+          <div id="reel-bank" class="reel-bank">
+            <!-- Reel 1 -->
+            <div id="reel-mod-1" class="reel-module">
+              <div id="viewport-1" class="reel-viewport">
+                <div class="split-hairline"></div>
+                <div class="viewport-notch-l"></div>
+                <div class="viewport-notch-r"></div>
+                <div id="track-1" class="reel-track"></div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-code">01</span>
+                <div class="led-pill">
+                  <span id="led-label-1" class="led-label">RUN</span>
+                  <span id="led-1" class="led-lamp"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reel 2 -->
+            <div id="reel-mod-2" class="reel-module">
+              <div id="viewport-2" class="reel-viewport">
+                <div class="split-hairline"></div>
+                <div class="viewport-notch-l"></div>
+                <div class="viewport-notch-r"></div>
+                <div id="track-2" class="reel-track"></div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-code">02</span>
+                <div class="led-pill">
+                  <span id="led-label-2" class="led-label">RUN</span>
+                  <span id="led-2" class="led-lamp"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reel 3 -->
+            <div id="reel-mod-3" class="reel-module">
+              <div id="viewport-3" class="reel-viewport">
+                <div class="split-hairline"></div>
+                <div class="viewport-notch-l"></div>
+                <div class="viewport-notch-r"></div>
+                <div id="track-3" class="reel-track"></div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-code">03</span>
+                <div class="led-pill">
+                  <span id="led-label-3" class="led-label">RUN</span>
+                  <span id="led-3" class="led-lamp"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Bottom Machined Footer -->
+        <footer id="machine-footer" class="machine-footer">
+          <div class="lock-bar-track">
+            <div id="lock-bar-fill" class="lock-bar-fill"></div>
+          </div>
+          <span class="footer-note">MECHANICAL TYPE // 30FPS</span>
+          <span id="footer-ready" class="footer-ready">ALL REELS LOCKED</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "kinetic-slot-machine-reel";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const accentColor = vars["color-accent"] || "#D97706";
+      const lockedGreen = "#16A34A";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      const target1 = vars["target-1"] || "灵感";
+      const target2 = vars["target-2"] || "铸成";
+      const target3 = vars["target-3"] || "电影动效";
+
+      const SLOT_H = 224;
+
+      // Build deterministic drum strips: repeated words ending on exact target + 1 trailing buffer item for overshoot safety
+      const strip1 = ["想法", "草稿", target1, "想法", "草稿", target1, "想法"];
+      const strip2 = ["变成", "编译", target2, "变成", "编译", target2, "变成", "编译", target2, "变成"];
+      const strip3 = [
+        "爆款视频", "开源模板", target3,
+        "爆款视频", "开源模板", target3,
+        "爆款视频", "开源模板", "爆款视频", "开源模板",
+        target3,
+        "爆款视频"
+      ];
+
+      function populateTrack(elId, items, isWide) {
+        const track = document.getElementById(elId);
+        track.innerHTML = "";
+        items.forEach(function (word) {
+          const div = document.createElement("div");
+          div.className = isWide ? "reel-item reel-item-wide" : "reel-item";
+          div.textContent = word;
+          track.appendChild(div);
+        });
+      }
+
+      populateTrack("track-1", strip1, false);
+      populateTrack("track-2", strip2, false);
+      populateTrack("track-3", strip3, true);
+
+      // Final landing index is length - 2 (leaving 1 buffer item below so back.out overshoot stays filled)
+      const landIndex1 = strip1.length - 2; // 5
+      const landIndex2 = strip2.length - 2; // 8
+      const landIndex3 = strip3.length - 2; // 10
+
+      const statusTextEl = document.getElementById("status-text");
+      const ledLabels = [
+        document.getElementById("led-label-1"),
+        document.getElementById("led-label-2"),
+        document.getElementById("led-label-3")
+      ];
+
+      // Deterministic initial states outside timeline
+      gsap.set("#chassis", { opacity: 0, scale: 0.985 });
+      gsap.set("#prefix-row", { opacity: 0, y: 18 });
+      gsap.set(["#reel-mod-1", "#reel-mod-2", "#reel-mod-3"], { opacity: 0, y: 24 });
+      gsap.set(["#track-1", "#track-2", "#track-3"], { y: 0 });
+      gsap.set("#lock-bar-fill", { scaleX: 0 });
+      gsap.set("#footer-ready", { opacity: 0, x: 16 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s - 0.30s: Chassis & 3 graphite viewports enter cleanly
+      tl.fromTo(
+        "#chassis",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#prefix-row",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+        0.06
+      );
+      tl.fromTo(
+        ["#reel-mod-1", "#reel-mod-2", "#reel-mod-3"],
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power3.out" },
+        0.08
+      );
+
+      // Helper: Two-stage mechanical drum roll + back.out(1.6) detent snap-lock + amber LED ignition
+      function addDrumSpin(drumNum, landIdx, spinStart, rollDur, lockDur) {
+        const trackSel = "#track-" + drumNum;
+        const viewportSel = "#viewport-" + drumNum;
+        const ledSel = "#led-" + drumNum;
+        const labelEl = ledLabels[drumNum - 1];
+        const preTargetY = -(landIdx - 1) * SLOT_H;
+        const finalY = -landIdx * SLOT_H;
+        const lockStart = spinStart + rollDur;
+        const lockEnd = lockStart + lockDur;
+
+        // Stage 1: High-speed drum roll
+        tl.fromTo(
+          trackSel,
+          { y: 0 },
+          { y: preTargetY, duration: rollDur, ease: "power2.inOut", immediateRender: false },
+          spinStart
+        );
+
+        // Stage 2: Mechanical detent snap-lock with back.out(1.6)
+        tl.fromTo(
+          trackSel,
+          { y: preTargetY },
+          { y: finalY, duration: lockDur, ease: "back.out(1.6)", immediateRender: false },
+          lockStart
+        );
+
+        // Subtle viewport rim amber flash on lock
+        tl.fromTo(
+          viewportSel,
+          { borderColor: "#2A2925" },
+          { borderColor: accentColor, duration: 0.14, ease: "power2.out", immediateRender: false },
+          lockStart + lockDur * 0.45
+        );
+        tl.fromTo(
+          viewportSel,
+          { borderColor: accentColor },
+          { borderColor: "#2A2925", duration: 0.36, ease: "power2.out", immediateRender: false },
+          lockEnd
+        );
+
+        // Amber LED ignition on lock
+        tl.fromTo(
+          ledSel,
+          {
+            backgroundColor: "#B8B2A4",
+            borderColor: "#8F897B",
+            boxShadow: "0 0 0px rgba(217, 119, 6, 0)"
+          },
+          {
+            backgroundColor: accentColor,
+            borderColor: accentColor,
+            boxShadow: "0 0 14px rgba(217, 119, 6, 0.72)",
+            duration: 0.2,
+            ease: "power2.out",
+            immediateRender: false
+          },
+          lockStart + lockDur * 0.45
+        );
+
+        // Deterministic label update (seek-safe via onUpdate on a dummy progress tween)
+        const state = { locked: 0 };
+        tl.fromTo(
+          state,
+          { locked: 0 },
+          {
+            locked: 1,
+            duration: 0.02,
+            immediateRender: false,
+            onUpdate: function () {
+              labelEl.textContent = state.locked >= 0.5 ? "LOCK" : "RUN";
+              labelEl.style.color = state.locked >= 0.5 ? "#161614" : "#5C5950";
+            }
+          },
+          lockStart + lockDur * 0.45
+        );
+      }
+
+      // Staggered reel spin & lock across 0.30s - 2.60s
+      addDrumSpin(1, landIndex1, 0.30, 0.85, 0.35); // locks at 1.50s
+      addDrumSpin(2, landIndex2, 0.45, 1.15, 0.40); // locks at 2.00s
+      addDrumSpin(3, landIndex3, 0.60, 1.55, 0.45); // locks at 2.60s
+
+      // 2.62s - 2.98s: All 3 reels locked -> green LED ignition + bottom lock bar sweep
+      tl.fromTo(
+        ["#led-1", "#led-2", "#led-3", "#master-led"],
+        {
+          backgroundColor: accentColor,
+          borderColor: accentColor,
+          boxShadow: "0 0 14px rgba(217, 119, 6, 0.72)"
+        },
+        {
+          backgroundColor: lockedGreen,
+          borderColor: lockedGreen,
+          boxShadow: "0 0 16px rgba(22, 163, 74, 0.65)",
+          duration: 0.28,
+          stagger: 0.04,
+          ease: "power2.out",
+          immediateRender: false
+        },
+        2.62
+      );
+
+      const masterState = { done: 0 };
+      tl.fromTo(
+        masterState,
+        { done: 0 },
+        {
+          done: 1,
+          duration: 0.02,
+          immediateRender: false,
+          onUpdate: function () {
+            statusTextEl.textContent = masterState.done >= 0.5 ? "LOCKED 03/03" : "SPINNING";
+            statusTextEl.style.color = masterState.done >= 0.5 ? lockedGreen : "#5C5950";
+          }
+        },
+        2.66
+      );
+
+      tl.fromTo(
+        "#lock-bar-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.38, ease: "power3.inOut", immediateRender: false },
+        2.6
+      );
+      tl.fromTo(
+        "#footer-ready",
+        { opacity: 0, x: 16 },
+        { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false },
+        2.7
+      );
+
+      // Clean hold 3.00s - 5.00s
+      tl.to({}, { duration: 0.01 }, 4.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
