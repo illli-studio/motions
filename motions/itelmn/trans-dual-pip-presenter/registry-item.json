@@ -1,0 +1,38 @@
+{
+  "name": "trans-dual-pip-presenter",
+  "type": "hyperframes:block",
+  "title": "演播室双画中画讲师布局 (Studio Broadcast Dual-PIP Presenter)",
+  "description": "Warm stone architectural broadcast dual-panel layout with 2px deep ink borders, a 1220x686 16:9 main showcase viewport, a 500x500 square presenter camera frame, synchronized lower topic/speaker bar, and animated vermilion LIVE / REC studio tally light.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "transition",
+    "pip",
+    "presenter",
+    "broadcast",
+    "studio",
+    "dual-panel",
+    "tutorial"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-dual-pip-presenter.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
