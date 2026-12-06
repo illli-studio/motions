@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-radar-capability",
+  "type": "hyperframes:block",
+  "title": "日系建筑风六维能力雷达图",
+  "description": "Casa BRUTUS inspired Japanese architectural six-axis capability radar chart on cool concrete stone with translucent electric ultramarine polygon, concentric hexagonal hairlines, monumental average score, and synced horizontal mini-meter bars.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "dataviz",
+    "radar",
+    "chart",
+    "capability",
+    "architectural",
+    "japanese",
+    "editorial"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-radar-capability.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
