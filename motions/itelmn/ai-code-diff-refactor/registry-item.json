@@ -1,0 +1,39 @@
+{
+  "name": "ai-code-diff-refactor",
+  "type": "hyperframes:block",
+  "title": "优雅代码 Diff 重构对比",
+  "description": "GitHub Dark Editorial x Mono split-diff refactoring template on matte obsidian (#12141A) with hairline split panes, crimson deletion strikethrough sweeps, emerald AI-refactored code wipes, and a bold verified result stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "ai",
+    "code",
+    "diff",
+    "refactor",
+    "developer",
+    "github",
+    "mono",
+    "editorial"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-code-diff-refactor.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

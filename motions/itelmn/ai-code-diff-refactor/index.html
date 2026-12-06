@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"filename","type":"string","label":"文件头部标识","default":"refactor.ts · -42 +6"},
+    {"id":"summary-badge","type":"string","label":"重构结果印章","default":"-85% 代码量 · 零报错"},
+    {"id":"old-label","type":"string","label":"左侧旧代码标签","default":"重构前 · 冗余嵌套"},
+    {"id":"new-label","type":"string","label":"右侧新代码标签","default":"重构后 · AI 精简"},
+    {"id":"color-add","type":"color","label":"新增代码强调色","default":"#10B981"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>优雅代码 Diff 重构对比 · AI Code Diff Refactor</title>
+  <style>
+    :root {
+      --bg-obsidian: #12141A;
+      --bg-surface: #171A22;
+      --bg-elevated: #1D212B;
+      --hairline: #282D3A;
+      --hairline-strong: #343B4D;
+      --ink-primary: #F1F5F9;
+      --ink-secondary: #94A3B8;
+      --ink-gutter: #64748B;
+      --crimson: #F43F5E;
+      --crimson-soft: rgba(244, 63, 94, 0.11);
+      --crimson-gutter: rgba(244, 63, 94, 0.18);
+      --color-add: #10B981;
+      --add-soft: rgba(16, 185, 129, 0.12);
+      --add-gutter: rgba(16, 185, 129, 0.2);
+      --syn-kw: #C084FC;
+      --syn-fn: #FBBF24;
+      --syn-type: #38BDF8;
+      --syn-num: #FB923C;
+      --syn-str: #34D399;
+      --syn-cmt: #7C8AA0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 58% at 14% 12%, rgba(244, 63, 94, 0.075) 0%, rgba(18, 20, 26, 0) 62%),
+        radial-gradient(ellipse 68% 64% at 86% 84%, rgba(16, 185, 129, 0.085) 0%, rgba(18, 20, 26, 0) 64%),
+        var(--bg-obsidian);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle obsidian architectural grid */
+    .obsidian-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.028) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    /* ================= TOP FILE HEADER ================= */
+    .top-header {
+      position: relative;
+      z-index: 4;
+      height: 112px;
+      width: 100%;
+      padding: 0 48px;
+      background: rgba(23, 26, 34, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-bottom-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--hairline-strong);
+      transform-origin: left center;
+    }
+
+    .file-cluster {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .file-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .filename-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .header-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .diff-stat-blocks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diff-pip {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+    }
+
+    .diff-pip.del {
+      background: var(--crimson);
+      opacity: 0.85;
+    }
+
+    .diff-pip.add {
+      background: var(--color-add);
+    }
+
+    .header-meta-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    /* ================= SPLIT DIFF WORKSPACE ================= */
+    .diff-stage {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .center-divider {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--hairline-strong);
+      transform-origin: top center;
+      z-index: 8;
+    }
+
+    .center-divider-glow {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--color-add);
+      box-shadow: 0 0 18px var(--color-add);
+      transform-origin: top center;
+      z-index: 9;
+    }
+
+    .diff-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pane-left {
+      background: rgba(18, 20, 26, 0.72);
+    }
+
+    .pane-right {
+      background: rgba(20, 24, 31, 0.82);
+    }
+
+    .pane-subheader {
+      position: relative;
+      height: 76px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .pane-label-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pane-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pane-dot.del {
+      background: var(--crimson);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+    }
+
+    .pane-dot.add {
+      background: var(--color-add);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+
+    .pane-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .pane-left .pane-label {
+      color: #FDA4AF;
+    }
+
+    .pane-right .pane-label {
+      color: #A7F3D0;
+    }
+
+    .pane-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pane-left .pane-count {
+      color: var(--crimson);
+    }
+
+    .pane-right .pane-count {
+      color: var(--color-add);
+    }
+
+    /* ================= CODE LINES ================= */
+    .code-body {
+      position: relative;
+      flex: 1;
+      padding: 26px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .code-row {
+      position: relative;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      line-height: 1;
+      white-space: pre;
+      overflow: hidden;
+    }
+
+    .code-row.del-row {
+      background: var(--crimson-soft);
+      border-left: 5px solid var(--crimson);
+    }
+
+    .code-row.add-row {
+      background: var(--add-soft);
+      border-left: 5px solid var(--color-add);
+    }
+
+    .line-gutter {
+      width: 112px;
+      height: 100%;
+      padding: 0 18px 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .del-row .line-gutter {
+      background: var(--crimson-gutter);
+      color: #FDA4AF;
+    }
+
+    .add-row .line-gutter {
+      background: var(--add-gutter);
+      color: #6EE7B7;
+    }
+
+    .line-num {
+      opacity: 0.72;
+    }
+
+    .line-sign {
+      font-weight: 700;
+    }
+
+    .code-text-wrap {
+      position: relative;
+      flex: 1;
+      padding: 0 28px 0 24px;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .code-text {
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+
+    /* Crisp crimson strikethrough sweep line */
+    .strike-bar {
+      position: absolute;
+      left: 20px;
+      right: 28px;
+      top: 50%;
+      height: 3.5px;
+      margin-top: -1.75px;
+      background: linear-gradient(90deg, #F43F5E 0%, #FB7185 82%, rgba(251, 113, 133, 0.35) 100%);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.65);
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Right wipe edge cursor */
+    .wipe-beam {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      right: 0;
+      width: 4px;
+      background: var(--color-add);
+      box-shadow: 0 0 14px var(--color-add);
+      pointer-events: none;
+    }
+
+    /* Syntax tokens (curated editorial palette, zero #2563EB) */
+    .kw { color: var(--syn-kw); font-weight: 600; }
+    .fn { color: var(--syn-fn); }
+    .ty { color: var(--syn-type); }
+    .nm { color: var(--syn-num); }
+    .op { color: #CBD5E1; }
+    .cm { color: var(--syn-cmt); font-style: italic; }
+
+    /* ================= EMERALD RESULT STAMP (LOWER RIGHT FOCAL ZONE) ================= */
+    .stamp-zone {
+      position: relative;
+      margin: 26px 40px 20px 40px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stamp-card {
+      position: relative;
+      width: 100%;
+      padding: 36px 42px;
+      border-radius: 14px;
+      border: 2.5px solid var(--color-add);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(18, 20, 26, 0.92) 72%);
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(167, 243, 208, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .stamp-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--color-add);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .stamp-corner.tl { left: -8px; top: -8px; border-width: 3px 0 0 3px; }
+    .stamp-corner.tr { right: -8px; top: -8px; border-width: 3px 3px 0 0; }
+    .stamp-corner.bl { left: -8px; bottom: -8px; border-width: 0 0 3px 3px; }
+    .stamp-corner.br { right: -8px; bottom: -8px; border-width: 0 3px 3px 0; }
+
+    .stamp-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .stamp-seal {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--color-add);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45);
+    }
+
+    .stamp-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stamp-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #6EE7B7;
+      text-transform: uppercase;
+    }
+
+    .stamp-main {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ECFDF5;
+      line-height: 1.1;
+    }
+
+    .stamp-ring-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 16px;
+      border: 2px solid var(--color-add);
+      pointer-events: none;
+    }
+
+    /* ================= BOTTOM EDITORIAL STATUS RAIL ================= */
+    .bottom-rail {
+      position: relative;
+      z-index: 5;
+      height: 80px;
+      width: 100%;
+      padding: 0 48px;
+      background: rgba(23, 26, 34, 0.96);
+      border-top: 1px solid var(--hairline-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .rail-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: var(--ink-secondary);
+    }
+
+    .rail-item strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .rail-item .accent-add {
+      color: var(--color-add);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-code-diff-refactor"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="obsidian-grid"></div>
+
+      <!-- TOP FILE HEADER -->
+      <header class="top-header" id="top-header">
+        <div class="file-cluster" id="file-cluster">
+          <div class="file-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="header-svg-icon">
+              <circle cx="6" cy="6" r="2.5" />
+              <circle cx="18" cy="18" r="2.5" />
+              <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+              <line x1="6" y1="8.5" x2="6" y2="20" />
+            </svg>
+          </div>
+          <span class="filename-text" id="filename-el">refactor.ts · -42 +6</span>
+        </div>
+
+        <div class="header-right-cluster" id="header-right">
+          <div class="diff-stat-blocks" aria-hidden="true">
+            <span class="diff-pip del"></span>
+            <span class="diff-pip del"></span>
+            <span class="diff-pip del"></span>
+            <span class="diff-pip del"></span>
+            <span class="diff-pip add"></span>
+          </div>
+          <span class="header-meta-tag">AI AST REFACTOR</span>
+        </div>
+
+        <div class="header-bottom-rule" id="header-rule"></div>
+      </header>
+
+      <!-- HAIRLINE SPLIT-DIFF PANE -->
+      <main class="diff-stage">
+        <div class="center-divider" id="center-divider"></div>
+        <div class="center-divider-glow" id="center-divider-glow"></div>
+
+        <!-- LEFT PANE: LEGACY DELETIONS -->
+        <section class="diff-pane pane-left">
+          <div class="pane-subheader" id="left-subheader">
+            <div class="pane-label-group">
+              <span class="pane-dot del"></span>
+              <span class="pane-label" id="old-label-el">重构前 · 冗余嵌套</span>
+            </div>
+            <span class="pane-count">-42 LINES</span>
+          </div>
+
+          <div class="code-body" id="left-code-body">
+            <div class="code-row del-row" id="del-1">
+              <div class="line-gutter"><span class="line-num">01</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text"><span class="kw">export function</span> <span class="fn">getActive</span>(u: <span class="ty">any</span>[]) {</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-2">
+              <div class="line-gutter"><span class="line-num">02</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">  <span class="kw">const</span> out: <span class="ty">any</span>[] = [];</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-3">
+              <div class="line-gutter"><span class="line-num">03</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i &lt; u.length; i++) {</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-4">
+              <div class="line-gutter"><span class="line-num">04</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">    <span class="kw">if</span> (u[i] != <span class="kw">null</span>) {</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-5">
+              <div class="line-gutter"><span class="line-num">05</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">      <span class="kw">if</span> (u[i].active === <span class="kw">true</span>) {</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-6">
+              <div class="line-gutter"><span class="line-num">06</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">        <span class="kw">if</span> (u[i].score &gt;= <span class="nm">80</span>) {</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-7">
+              <div class="line-gutter"><span class="line-num">07</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">          out.<span class="fn">push</span>(u[i].name.<span class="fn">trim</span>());</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-8">
+              <div class="line-gutter"><span class="line-num">08</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">        }</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+            <div class="code-row del-row" id="del-9">
+              <div class="line-gutter"><span class="line-num">09</span><span class="line-sign">-</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">  }}} <span class="kw">return</span> out; }</span>
+                <div class="strike-bar"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANE: CLEAN AI REFACTOR -->
+        <section class="diff-pane pane-right">
+          <div class="pane-subheader" id="right-subheader">
+            <div class="pane-label-group">
+              <span class="pane-dot add"></span>
+              <span class="pane-label" id="new-label-el">重构后 · AI 精简</span>
+            </div>
+            <span class="pane-count">+6 LINES</span>
+          </div>
+
+          <div class="code-body" id="right-code-body">
+            <div class="code-row add-row" id="add-1">
+              <div class="line-gutter"><span class="line-num">01</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text"><span class="kw">export const</span> <span class="fn">getActive</span> = (u: <span class="ty">User</span>[]) =&gt;</span>
+              </div>
+            </div>
+            <div class="code-row add-row" id="add-2">
+              <div class="line-gutter"><span class="line-num">02</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">  u.<span class="fn">filter</span>(</span>
+              </div>
+            </div>
+            <div class="code-row add-row" id="add-3">
+              <div class="line-gutter"><span class="line-num">03</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">    ({ active, score }) =&gt;</span>
+              </div>
+            </div>
+            <div class="code-row add-row" id="add-4">
+              <div class="line-gutter"><span class="line-num">04</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">      active &amp;&amp; score &gt;= <span class="nm">80</span></span>
+              </div>
+            </div>
+            <div class="code-row add-row" id="add-5">
+              <div class="line-gutter"><span class="line-num">05</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text">  ).<span class="fn">map</span>(({ name }) =&gt; name.<span class="fn">trim</span>());</span>
+              </div>
+            </div>
+            <div class="code-row add-row" id="add-6">
+              <div class="line-gutter"><span class="line-num">06</span><span class="line-sign">+</span></div>
+              <div class="code-text-wrap">
+                <span class="code-text"><span class="cm">// Strict types · O(n) · 0 mutations</span></span>
+              </div>
+            </div>
+
+            <!-- BOLD EMERALD STAMP -->
+            <div class="stamp-zone">
+              <div class="stamp-card" id="stamp-card">
+                <div class="stamp-ring-pulse" id="stamp-ring"></div>
+                <span class="stamp-corner tl"></span>
+                <span class="stamp-corner tr"></span>
+                <span class="stamp-corner bl"></span>
+                <span class="stamp-corner br"></span>
+
+                <div class="stamp-left">
+                  <div class="stamp-seal" id="stamp-seal">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0B1310" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <div class="stamp-copy">
+                    <span class="stamp-kicker">DIFF VERIFIED · PASS</span>
+                    <span class="stamp-main" id="summary-badge-el">-85% 代码量 · 零报错</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM STATUS RAIL -->
+      <footer class="bottom-rail" id="bottom-rail">
+        <div class="rail-item">
+          <span>圈复杂度</span>
+          <strong>6 → <span class="accent-add">1</span></strong>
+        </div>
+        <div class="rail-item">
+          <span>类型安全</span>
+          <strong class="accent-add">100% STRICT TS</strong>
+        </div>
+        <div class="rail-item">
+          <span>状态</span>
+          <strong class="accent-add">0 ERRORS · READY</strong>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-code-diff-refactor";
+      const vars = (window.__HF_VARIABLES__ && typeof window.__HF_VARIABLES__ === "object")
+        ? window.__HF_VARIABLES__
+        : {};
+
+      const filename = typeof vars["filename"] === "string" && vars["filename"].trim()
+        ? vars["filename"].trim()
+        : "refactor.ts · -42 +6";
+      const summaryBadge = typeof vars["summary-badge"] === "string" && vars["summary-badge"].trim()
+        ? vars["summary-badge"].trim()
+        : "-85% 代码量 · 零报错";
+      const oldLabel = typeof vars["old-label"] === "string" && vars["old-label"].trim()
+        ? vars["old-label"].trim()
+        : "重构前 · 冗余嵌套";
+      const newLabel = typeof vars["new-label"] === "string" && vars["new-label"].trim()
+        ? vars["new-label"].trim()
+        : "重构后 · AI 精简";
+      const colorAdd = typeof vars["color-add"] === "string" && vars["color-add"].trim()
+        ? vars["color-add"].trim()
+        : "#10B981";
+
+      document.documentElement.style.setProperty("--color-add", colorAdd);
+      document.getElementById("header-svg-icon").setAttribute("stroke", colorAdd);
+      document.getElementById("filename-el").textContent = filename;
+      document.getElementById("summary-badge-el").textContent = summaryBadge;
+      document.getElementById("old-label-el").textContent = oldLabel;
+      document.getElementById("new-label-el").textContent = newLabel;
+
+      const delRows = gsap.utils.toArray(".del-row");
+      const delTexts = gsap.utils.toArray(".del-row .code-text");
+      const strikeBars = gsap.utils.toArray(".del-row .strike-bar");
+      const addRows = gsap.utils.toArray(".add-row");
+
+      // Deterministic initial state
+      gsap.set("#header-rule", { scaleX: 0 });
+      gsap.set(["#file-cluster", "#header-right"], { opacity: 0, y: -14 });
+      gsap.set("#center-divider", { scaleY: 0 });
+      gsap.set("#center-divider-glow", { scaleY: 0, opacity: 0 });
+      gsap.set("#left-subheader", { opacity: 0, x: -24 });
+      gsap.set("#right-subheader", { opacity: 0, x: 24 });
+      gsap.set(delRows, { opacity: 0, x: -28 });
+      gsap.set(strikeBars, { scaleX: 0 });
+      gsap.set(addRows, { clipPath: "inset(0 100% 0 0)", opacity: 0 });
+      gsap.set("#stamp-card", { opacity: 0, scale: 1.14, y: 18 });
+      gsap.set("#stamp-ring", { opacity: 0, scale: 0.96 });
+      gsap.set("#bottom-rail", { opacity: 0, y: 24 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.25s: Top editorial header & split-diff hairlines lock in
+      tl.to("#header-rule", { scaleX: 1, duration: 0.28, ease: "power3.out" }, 0.0);
+      tl.to(["#file-cluster", "#header-right"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.26,
+        stagger: 0.06,
+        ease: "power3.out"
+      }, 0.04);
+      tl.to("#center-divider", { scaleY: 1, duration: 0.34, ease: "power3.inOut" }, 0.08);
+      tl.to("#left-subheader", { opacity: 1, x: 0, duration: 0.24, ease: "power3.out" }, 0.14);
+
+      // 0.20 - 1.00s: Left legacy messy lines appear sequentially
+      tl.to(delRows, {
+        opacity: 1,
+        x: 0,
+        duration: 0.28,
+        stagger: 0.065,
+        ease: "power3.out"
+      }, 0.20);
+
+      // 1.10 - 1.70s: Crisp crimson strikethrough lines sweep across legacy code
+      tl.to(strikeBars, {
+        scaleX: 1,
+        duration: 0.22,
+        stagger: 0.048,
+        ease: "power2.inOut"
+      }, 1.10);
+      tl.to(delTexts, {
+        opacity: 0.42,
+        duration: 0.22,
+        stagger: 0.048,
+        ease: "power2.out"
+      }, 1.14);
+
+      // 1.74 - 3.10s: Right pane activates & clean AI-refactored lines wipe in cleanly
+      tl.to("#right-subheader", { opacity: 1, x: 0, duration: 0.24, ease: "power3.out" }, 1.72);
+      tl.to("#center-divider-glow", {
+        scaleY: 1,
+        opacity: 0.9,
+        duration: 0.45,
+        ease: "power3.inOut"
+      }, 1.74);
+
+      tl.to(addRows, {
+        clipPath: "inset(0 0% 0 0)",
+        opacity: 1,
+        duration: 0.42,
+        stagger: 0.17,
+        ease: "power3.out"
+      }, 1.80);
+
+      // 3.05 - 3.28s: Bottom status rail settles in
+      tl.to("#bottom-rail", { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 3.05);
+
+      // 3.30 - 3.60s: Bold emerald stamp locks in with mechanical snap
+      tl.to("#stamp-card", {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.28,
+        ease: "back.out(1.6)"
+      }, 3.30);
+
+      tl.fromTo(
+        "#stamp-ring",
+        { opacity: 0.85, scale: 1 },
+        { opacity: 0, scale: 1.07, duration: 0.32, ease: "power2.out", immediateRender: false },
+        3.36
+      );
+
+      // 3.60 - 5.50s: Museum-steady hold
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
