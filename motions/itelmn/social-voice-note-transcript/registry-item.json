@@ -1,0 +1,39 @@
+{
+  "name": "social-voice-note-transcript",
+  "type": "hyperframes:block",
+  "title": "语音条波形转文字动效",
+  "description": "Botanical Minimal Messenger voice-note transcription motion graphic in soft sage-chalk, deep forest ink, and emerald active progress. Features a tactile top voice-note capsule with 32 vertical SVG waveform bars illuminating left-to-right (0.4s-3.2s) synchronized with a bold 48px word-by-word editorial speech-to-text transcript underneath, holding cleanly through 5.5s.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "voice-note",
+    "transcript",
+    "waveform",
+    "messenger",
+    "botanical",
+    "speech-to-text",
+    "editorial"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-voice-note-transcript.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

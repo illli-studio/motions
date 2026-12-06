@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"sender-name","type":"string","label":"Sender Name","default":"Maya Lin"},
+    {"id":"duration-tag","type":"string","label":"Voice Note Duration","default":"0:12"},
+    {"id":"transcript-line-1","type":"string","label":"Transcript Line 1","default":"Just wrapped the prototype — the motion feels"},
+    {"id":"transcript-line-2","type":"string","label":"Transcript Line 2","default":"calm, tactile, and effortlessly human."},
+    {"id":"color-accent","type":"color","label":"Emerald Progress Accent","default":"#059669"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>语音条波形转文字动效 · Botanical Minimal Messenger</title>
+  <style>
+    :root {
+      --color-accent: #059669;
+      --sage-chalk: #F1F4F0;
+      --sage-mist: #E5ECE4;
+      --ivory-card: #FAFBF9;
+      --sage-hairline: #CFDAD0;
+      --sage-bar-idle: #C3D2C6;
+      --forest-ink: #13221C;
+      --moss-ink: #465E53;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--sage-chalk);
+      font-family: var(--font-sans);
+      color: var(--forest-ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(1080px 720px at 16% 14%, rgba(5, 150, 105, 0.08) 0%, rgba(241, 244, 240, 0) 64%),
+        radial-gradient(940px 680px at 88% 88%, rgba(19, 34, 28, 0.055) 0%, rgba(241, 244, 240, 0) 62%),
+        linear-gradient(180deg, #F4F7F3 0%, #F1F4F0 52%, #EAEFE8 100%);
+    }
+
+    /* Fine botanical drafting dot grid */
+    .botanical-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(19, 34, 28, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 64px 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Architectural corner ticks */
+    .corner-marks {
+      position: absolute;
+      inset: 34px;
+      pointer-events: none;
+    }
+
+    /* Top sender & channel strip */
+    .sender-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1.5px solid var(--sage-hairline);
+    }
+
+    .sender-identity {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .avatar-badge {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--forest-ink);
+      color: #F1F4F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      box-shadow: 0 8px 20px rgba(19, 34, 28, 0.16);
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid var(--color-accent);
+      opacity: 0.7;
+    }
+
+    .sender-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sender-name {
+      font-family: var(--font-sans);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--forest-ink);
+    }
+
+    .voice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.1);
+      border: 1.5px solid rgba(5, 150, 105, 0.3);
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .voice-chip-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+
+    .channel-spec {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--moss-ink);
+      text-transform: uppercase;
+    }
+
+    /* Center hero stage: Voice-note pill + editorial transcript */
+    .stage-core {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 54px;
+      padding: 20px 0;
+    }
+
+    /* Tactile Voice-Note Pill */
+    .voice-pill {
+      width: 100%;
+      height: 164px;
+      padding: 0 38px 0 30px;
+      border-radius: 82px;
+      background: var(--ivory-card);
+      border: 2px solid var(--sage-hairline);
+      box-shadow:
+        0 26px 56px rgba(19, 34, 28, 0.09),
+        0 4px 12px rgba(19, 34, 28, 0.05),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .play-cluster {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .play-button {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 12px 26px rgba(5, 150, 105, 0.34),
+        inset 0 2px 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .play-glyph {
+      width: 38px;
+      height: 38px;
+      margin-left: 5px;
+    }
+
+    .duration-tag {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--forest-ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      min-width: 92px;
+    }
+
+    /* 32-Bar SVG Waveform Container */
+    .waveform-wrap {
+      flex: 1;
+      height: 104px;
+      display: flex;
+      align-items: center;
+    }
+
+    .waveform-svg {
+      width: 100%;
+      height: 104px;
+      overflow: visible;
+    }
+
+    .speed-pill {
+      flex-shrink: 0;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: var(--sage-mist);
+      border: 1.5px solid var(--sage-hairline);
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--forest-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Editorial Speech-to-Text Transcript Container */
+    .transcript-section {
+      position: relative;
+      padding: 44px 52px;
+      border-radius: 28px;
+      background: rgba(250, 251, 249, 0.84);
+      border: 1.5px solid var(--sage-hairline);
+      box-shadow: 0 18px 40px rgba(19, 34, 28, 0.05);
+    }
+
+    .transcript-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--moss-ink);
+      text-transform: uppercase;
+    }
+
+    .eyebrow-bar {
+      width: 28px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--color-accent);
+    }
+
+    .transcript-progress-pct {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transcript-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .transcript-line {
+      font-family: var(--font-sans);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.34;
+      letter-spacing: -0.022em;
+      color: var(--forest-ink);
+    }
+
+    .word-span {
+      display: inline-block;
+      margin-right: 0.24em;
+      will-change: transform, opacity;
+    }
+
+    .transcript-caret {
+      display: inline-block;
+      width: 6px;
+      height: 44px;
+      border-radius: 3px;
+      background: var(--color-accent);
+      vertical-align: -6px;
+      margin-left: 4px;
+    }
+
+    /* Bottom Footer Strip */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1.5px solid var(--sage-hairline);
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--moss-ink);
+    }
+
+    .done-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: var(--forest-ink);
+      color: #F1F4F0;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .done-check {
+      width: 24px;
+      height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-voice-note-transcript"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="botanical-grid"></div>
+
+    <!-- Subtle Botanical Corner Registration Marks -->
+    <svg class="corner-marks" viewBox="0 0 1852 1012" fill="none" aria-hidden="true">
+      <path d="M 0 22 V 0 H 22" stroke="#AFC2B3" stroke-width="2" />
+      <path d="M 1830 0 H 1852 V 22" stroke="#AFC2B3" stroke-width="2" />
+      <path d="M 0 990 V 1012 H 22" stroke="#AFC2B3" stroke-width="2" />
+      <path d="M 1830 1012 H 1852 V 990" stroke="#AFC2B3" stroke-width="2" />
+    </svg>
+
+    <div id="scene-voice-note" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- Top Sender Bar -->
+      <div id="sender-bar" class="sender-bar">
+        <div class="sender-identity">
+          <div class="avatar-badge">
+            <span class="avatar-ring"></span>
+            <span id="avatar-initial">M</span>
+          </div>
+          <div class="sender-meta">
+            <span id="sender-name-el" class="sender-name">Maya Lin</span>
+            <span class="voice-chip">
+              <span class="voice-chip-dot"></span>
+              <span>VOICE NOTE</span>
+            </span>
+          </div>
+        </div>
+        <span class="channel-spec">AUDIO · 44.1KHZ · MONO</span>
+      </div>
+
+      <!-- Center Core: Voice Pill + Editorial Transcript -->
+      <div class="stage-core">
+        <!-- Top Tactile Voice-Note Pill -->
+        <div id="voice-pill" class="voice-pill">
+          <div class="play-cluster">
+            <div id="play-button" class="play-button">
+              <svg class="play-glyph" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M 8 5.5 L 30 18 L 8 30.5 Z" fill="#FAFBF9" stroke="#FAFBF9" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <span id="duration-tag-el" class="duration-tag">0:12</span>
+          </div>
+
+          <div class="waveform-wrap">
+            <svg class="waveform-svg" viewBox="0 0 1120 104" preserveAspectRatio="none" aria-hidden="true">
+              <g id="waveform-bars"></g>
+            </svg>
+          </div>
+
+          <div class="speed-pill">1.0×</div>
+        </div>
+
+        <!-- Crisp Editorial Speech-to-Text Transcript -->
+        <div id="transcript-section" class="transcript-section">
+          <div class="transcript-eyebrow">
+            <div class="eyebrow-left">
+              <span class="eyebrow-bar"></span>
+              <span>LIVE TRANSCRIPT</span>
+            </div>
+            <span id="transcript-pct" class="transcript-progress-pct">0%</span>
+          </div>
+
+          <div class="transcript-lines">
+            <p id="transcript-line-1-el" class="transcript-line"></p>
+            <p id="transcript-line-2-el" class="transcript-line"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Footer Strip -->
+      <div id="footer-bar" class="footer-bar">
+        <span class="footer-meta">SPEECH-TO-TEXT · HIGH ACCURACY</span>
+        <div id="done-badge" class="done-badge">
+          <svg class="done-check" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M 4 12.5 L 9.5 18 L 20 6.5" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>TRANSCRIBED</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const rootEl = document.getElementById("root");
+      const compId = rootEl.getAttribute("data-composition-id") || "social-voice-note-transcript";
+
+      // Read HyperFrames variables
+      const rawVars = window.__HF_VARIABLES || {};
+      function getVar(key, fallback) {
+        const val = rawVars[key];
+        return typeof val === "string" && val.trim() ? val.trim() : fallback;
+      }
+
+      const senderName = getVar("sender-name", "Maya Lin");
+      const durationTag = getVar("duration-tag", "0:12");
+      const line1Text = getVar("transcript-line-1", "Just wrapped the prototype — the motion feels");
+      const line2Text = getVar("transcript-line-2", "calm, tactile, and effortlessly human.");
+      const accentColor = getVar("color-accent", "#059669");
+
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+      document.getElementById("sender-name-el").textContent = senderName;
+      document.getElementById("avatar-initial").textContent = senderName.charAt(0).toUpperCase();
+      document.getElementById("duration-tag-el").textContent = durationTag;
+
+      // Build 32 vertical SVG waveform bars with deterministic natural voice cadence
+      const barCount = 32;
+      const baseHeights = [
+        24, 38, 62, 48, 80, 92, 66, 44,
+        74, 88, 54, 34, 68, 96, 82, 58,
+        42, 76, 94, 70, 52, 86, 78, 46,
+        64, 90, 72, 56, 84, 60, 40, 28
+      ];
+      const svgNS = "http://www.w3.org/2000/svg";
+      const barsGroup = document.getElementById("waveform-bars");
+      const barRects = [];
+      const totalW = 1120;
+      const barGap = 15;
+      const barW = (totalW - barGap * (barCount - 1)) / barCount;
+      const midY = 52;
+
+      for (let i = 0; i < barCount; i++) {
+        const h = baseHeights[i];
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", (i * (barW + barGap)).toFixed(2));
+        rect.setAttribute("y", (midY - h * 0.5).toFixed(2));
+        rect.setAttribute("width", barW.toFixed(2));
+        rect.setAttribute("height", h.toFixed(2));
+        rect.setAttribute("rx", (barW * 0.48).toFixed(2));
+        rect.setAttribute("fill", "#C3D2C6");
+        barsGroup.appendChild(rect);
+        barRects.push(rect);
+      }
+
+      // Split both transcript lines into word spans for crisp word-by-word reveal
+      const line1El = document.getElementById("transcript-line-1-el");
+      const line2El = document.getElementById("transcript-line-2-el");
+      const allWordSpans = [];
+
+      function populateWords(container, text) {
+        const words = text.split(/\s+/).filter(Boolean);
+        words.forEach(function (word) {
+          const span = document.createElement("span");
+          span.className = "word-span";
+          span.textContent = word;
+          container.appendChild(span);
+          allWordSpans.push(span);
+        });
+      }
+
+      populateWords(line1El, line1Text);
+      populateWords(line2El, line2Text);
+
+      // Append live editorial caret to end of line 2
+      const caretEl = document.createElement("span");
+      caretEl.id = "transcript-caret";
+      caretEl.className = "transcript-caret";
+      line2El.appendChild(caretEl);
+
+      const pctEl = document.getElementById("transcript-pct");
+
+      // Deterministic renderer for 32 waveform bars + word-by-word transcript
+      function renderVoiceProgress(progress) {
+        const p = Math.max(0, Math.min(1, progress));
+        pctEl.textContent = Math.round(p * 100) + "%";
+
+        // 1. Illuminate 32 waveform bars left-to-right with subtle active wave pulse
+        const activePos = p * barCount;
+        for (let i = 0; i < barCount; i++) {
+          const dist = i - activePos;
+          const baseH = baseHeights[i];
+          let h = baseH;
+          if (p > 0.001 && p < 0.999 && Math.abs(dist) < 2.2) {
+            const boost = Math.cos((dist / 2.2) * (Math.PI * 0.5)) * 12;
+            h = Math.min(100, baseH + boost);
+          }
+          barRects[i].setAttribute("y", (midY - h * 0.5).toFixed(2));
+          barRects[i].setAttribute("height", h.toFixed(2));
+
+          if (i < activePos) {
+            barRects[i].setAttribute("fill", accentColor);
+          } else {
+            barRects[i].setAttribute("fill", "#C3D2C6");
+          }
+        }
+
+        // 2. Unfold transcript words smoothly in sync with voice progress
+        const totalWords = allWordSpans.length;
+        const wordCursor = p * totalWords;
+
+        for (let w = 0; w < totalWords; w++) {
+          const span = allWordSpans[w];
+          const local = Math.max(0, Math.min(1, (wordCursor - w) / 0.85));
+          // Smooth ease-out curve
+          const eased = 1 - Math.pow(1 - local, 3);
+          const opacity = 0.08 + 0.92 * eased;
+          const yOffset = (1 - eased) * 16;
+
+          span.style.opacity = opacity.toFixed(3);
+          span.style.transform = "translateY(" + yOffset.toFixed(2) + "px)";
+
+          // Briefly tint the actively spoken word in emerald before settling to deep forest ink
+          const isSpeakingWord = p > 0.01 && p < 0.985 && wordCursor >= w && wordCursor < w + 1.15;
+          span.style.color = isSpeakingWord ? accentColor : "#13221C";
+        }
+      }
+
+      // Set deterministic initial states via gsap.set
+      gsap.set("#sender-bar", { opacity: 0, y: -14 });
+      gsap.set("#voice-pill", { opacity: 0, y: 22, scale: 0.985 });
+      gsap.set("#play-button", { scale: 1 });
+      gsap.set("#transcript-section", { opacity: 0, y: 24 });
+      gsap.set("#footer-bar", { opacity: 0, y: 14 });
+      gsap.set("#done-badge", { opacity: 0, scale: 0.92 });
+      gsap.set("#transcript-caret", { opacity: 0 });
+
+      const voiceState = { progress: 0 };
+      renderVoiceProgress(0);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.38s: Clean botanical entrance of header, voice pill, and transcript card
+      tl.fromTo(
+        "#sender-bar",
+        { opacity: 0, y: -14 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#voice-pill",
+        { opacity: 0, y: 22, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#transcript-section",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" },
+        0.16
+      );
+      tl.fromTo(
+        "#footer-bar",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" },
+        0.22
+      );
+
+      // 0.36 - 0.48s: Tactile press feedback on play button
+      tl.fromTo(
+        "#play-button",
+        { scale: 1 },
+        { scale: 0.92, duration: 0.08, ease: "power2.in", immediateRender: false },
+        0.34
+      );
+      tl.fromTo(
+        "#play-button",
+        { scale: 0.92 },
+        { scale: 1, duration: 0.14, ease: "back.out(2.2)", immediateRender: false },
+        0.42
+      );
+
+      // 0.40 - 3.20s: 32 waveform bars light up left-to-right while transcript unfolds word-by-word
+      tl.fromTo(
+        voiceState,
+        { progress: 0 },
+        {
+          progress: 1,
+          duration: 2.8,
+          ease: "none",
+          onUpdate: function () {
+            renderVoiceProgress(voiceState.progress);
+          }
+        },
+        0.4
+      );
+
+      // 3.22 - 3.55s: Caret settles & completion badge lands cleanly before 3.6s hold
+      tl.fromTo(
+        "#transcript-caret",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: "power2.out" },
+        3.22
+      );
+      tl.fromTo(
+        "#done-badge",
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.6)" },
+        3.28
+      );
+
+      // Hold cleanly from 3.6s to 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
