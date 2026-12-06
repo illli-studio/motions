@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部遥测标签","default":"DATA IMPACT // 硬核数据"},
+    {"id":"big-num","type":"number","label":"核心大数字","default":100,"min":0,"max":999999999,"step":1},
+    {"id":"unit","type":"string","label":"数字后缀符号","default":"+"},
+    {"id":"headline","type":"string","label":"主标题文案","default":"套开源电影级动效"},
+    {"id":"kpi-1","type":"string","label":"左侧微指标卡","default":"0 门槛改字"},
+    {"id":"kpi-2","type":"string","label":"右侧微指标卡","default":"100% 可商用"},
+    {"id":"color-accent","type":"color","label":"电光强调色","default":"#A3E635"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏硬核数据冲击 · Vertical Stat Shock Impact</title>
+  <style>
+    :root {
+      --color-accent: #A3E635;
+      --bg-canvas: #0B111A;
+      --surface-card: #111A27;
+      --surface-plate: #131E2E;
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --ink-muted: #94A3B8;
+      --line-subtle: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Editorial financial monograph subtle grid & depth */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 90px 90px;
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      width: 920px;
+      height: 920px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(163, 230, 53, 0.14) 0%,
+        rgba(163, 230, 53, 0.04) 36%,
+        rgba(11, 17, 26, 0) 70%
+      );
+      pointer-events: none;
+    }
+
+    /* Safe-zone container: top >= 160px, bottom >= 240px */
+    .safe-frame {
+      position: absolute;
+      top: 176px;
+      bottom: 256px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Telemetry ruler bands */
+    .ruler-band {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ruler-line {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: var(--line-strong);
+      transform-origin: left center;
+    }
+
+    .ruler-ticks {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+      height: 20px;
+    }
+
+    .tick {
+      width: 2px;
+      height: 10px;
+      background: var(--line-strong);
+    }
+
+    .tick.major {
+      height: 20px;
+      background: var(--color-accent);
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 8px;
+    }
+
+    .kicker-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .kicker-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      line-height: 1.2;
+    }
+
+    .kicker-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    /* Hero monumental stat monograph */
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      padding: 84px 48px 72px;
+      background: linear-gradient(180deg, rgba(17, 26, 39, 0.88) 0%, rgba(15, 23, 36, 0.62) 100%);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+    }
+
+    .corner-tl {
+      top: -1px;
+      left: -1px;
+      border-top: 4px solid var(--color-accent);
+      border-left: 4px solid var(--color-accent);
+      border-top-left-radius: 24px;
+    }
+
+    .corner-tr {
+      top: -1px;
+      right: -1px;
+      border-top: 4px solid var(--color-accent);
+      border-right: 4px solid var(--color-accent);
+      border-top-right-radius: 24px;
+    }
+
+    .corner-bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 4px solid var(--color-accent);
+      border-left: 4px solid var(--color-accent);
+      border-bottom-left-radius: 24px;
+    }
+
+    .corner-br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 4px solid var(--color-accent);
+      border-right: 4px solid var(--color-accent);
+      border-bottom-right-radius: 24px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      min-height: 240px;
+    }
+
+    .stat-number {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 220px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .stat-unit {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 152px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--color-accent);
+      display: block;
+    }
+
+    /* Telemetry progress gauge */
+    .gauge-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gauge-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .headline-mask {
+      overflow: hidden;
+      margin-top: 46px;
+      padding: 6px 0;
+    }
+
+    .headline-text {
+      font-size: 66px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+    }
+
+    .headline-rule {
+      width: 140px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      margin-top: 28px;
+      transform-origin: center center;
+    }
+
+    /* Two side-by-side micro-KPI plates */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .kpi-plate {
+      position: relative;
+      background: var(--surface-plate);
+      border: 1.5px solid var(--line-subtle);
+      border-top: 4px solid var(--color-accent);
+      border-radius: 18px;
+      padding: 36px 32px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-accent);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .kpi-pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+
+    .kpi-value {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom telemetry footer */
+    .bottom-ruler {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bottom-ruler .ruler-line {
+      transform-origin: right center;
+    }
+
+    .bottom-ticks {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: 100%;
+      height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-stat-shock-impact"
+    data-start="0"
+    data-duration="5"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="stat-monograph-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5"
+      data-track-index="0"
+    >
+      <div class="bg-grid"></div>
+      <div id="bg-glow" class="bg-glow"></div>
+
+      <div class="safe-frame">
+        <!-- Top Telemetry Ruler + Kicker -->
+        <div class="ruler-band">
+          <div id="top-ruler-line" class="ruler-line"></div>
+          <div id="top-ticks" class="ruler-ticks">
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+          </div>
+          <div id="kicker-row" class="kicker-row">
+            <div class="kicker-left">
+              <span class="kicker-dot"></span>
+              <span id="kicker-text" class="kicker-text" data-var-text="kicker">DATA IMPACT // 硬核数据</span>
+            </div>
+            <span class="kicker-index">9:16</span>
+          </div>
+        </div>
+
+        <!-- Monumental Counter + Headline Stage -->
+        <div id="hero-stage" class="hero-stage">
+          <span class="corner corner-tl"></span>
+          <span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span>
+          <span class="corner corner-br"></span>
+
+          <div id="stat-row" class="stat-row">
+            <span id="stat-counter" class="stat-number">0</span>
+            <span id="stat-unit" class="stat-unit" data-var-text="unit">+</span>
+          </div>
+
+          <div id="gauge-wrap" class="gauge-wrap">
+            <div class="gauge-track">
+              <div id="gauge-fill" class="gauge-fill"></div>
+            </div>
+          </div>
+
+          <div class="headline-mask">
+            <div id="headline-text" class="headline-text" data-var-text="headline">套开源电影级动效</div>
+          </div>
+          <div id="headline-rule" class="headline-rule"></div>
+        </div>
+
+        <!-- Side-by-Side Micro-KPI Plates -->
+        <div class="kpi-grid">
+          <div id="kpi-plate-1" class="kpi-plate">
+            <div class="kpi-meta">
+              <span class="kpi-code">01</span>
+              <span class="kpi-pip"></span>
+            </div>
+            <div id="kpi-1" class="kpi-value" data-var-text="kpi-1">0 门槛改字</div>
+          </div>
+
+          <div id="kpi-plate-2" class="kpi-plate">
+            <div class="kpi-meta">
+              <span class="kpi-code">02</span>
+              <span class="kpi-pip"></span>
+            </div>
+            <div id="kpi-2" class="kpi-value" data-var-text="kpi-2">100% 可商用</div>
+          </div>
+        </div>
+
+        <!-- Bottom Telemetry Ruler -->
+        <div class="bottom-ruler">
+          <div id="bottom-ticks" class="bottom-ticks">
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick major"></span>
+          </div>
+          <div id="bottom-ruler-line" class="ruler-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-stat-shock-impact";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const rawTarget = vars["big-num"] ?? 100;
+      const parsedTarget = Number(rawTarget);
+      const targetNumber = Number.isFinite(parsedTarget) ? parsedTarget : 100;
+
+      const counterEl = document.getElementById("stat-counter");
+      const counterState = { value: 0 };
+
+      function formatStat(val) {
+        return Math.round(val).toLocaleString("en-US");
+      }
+
+      counterEl.textContent = formatStat(0);
+
+      // Deterministic initial states outside timeline
+      gsap.set("#bg-glow", { opacity: 0, scale: 0.78 });
+      gsap.set("#top-ruler-line", { scaleX: 0, opacity: 0 });
+      gsap.set("#bottom-ruler-line", { scaleX: 0, opacity: 0 });
+      gsap.set("#top-ticks .tick", { scaleY: 0, opacity: 0, transformOrigin: "top center" });
+      gsap.set("#bottom-ticks .tick", { scaleY: 0, opacity: 0, transformOrigin: "bottom center" });
+      gsap.set("#kicker-row", { opacity: 0, y: 18 });
+      gsap.set("#hero-stage", { opacity: 0, y: 28, scale: 0.97 });
+      gsap.set("#stat-row", { opacity: 0, y: 24 });
+      gsap.set("#stat-unit", { opacity: 0, scale: 0.4, y: 20 });
+      gsap.set("#gauge-wrap", { opacity: 0 });
+      gsap.set("#gauge-fill", { scaleX: 0 });
+      gsap.set("#headline-text", { yPercent: 115, opacity: 0 });
+      gsap.set("#headline-rule", { scaleX: 0, opacity: 0 });
+      gsap.set("#kpi-plate-1", { opacity: 0, y: 34 });
+      gsap.set("#kpi-plate-2", { opacity: 0, y: 34 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Monograph architectural rulers & ambient glow
+      tl.fromTo(
+        "#bg-glow",
+        { opacity: 0, scale: 0.78 },
+        { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#top-ruler-line",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#bottom-ruler-line",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" },
+        0.05
+      );
+      tl.fromTo(
+        "#top-ticks .tick",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.3, stagger: 0.015, ease: "power2.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#bottom-ticks .tick",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.3, stagger: 0.015, ease: "power2.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#kicker-row",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        0.12
+      );
+
+      // 0.18 - 0.55s: Hero monograph frame lands
+      tl.fromTo(
+        "#hero-stage",
+        { opacity: 0, y: 28, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+        0.18
+      );
+      tl.fromTo(
+        "#stat-row",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        0.24
+      );
+
+      // 0.30 - 2.00s: Monumental 220px tabular counter rolls smoothly 0 -> big-num
+      tl.fromTo(
+        counterState,
+        { value: 0 },
+        {
+          value: targetNumber,
+          duration: 1.7,
+          ease: "power3.out",
+          onUpdate: function () {
+            counterEl.textContent = formatStat(counterState.value);
+          }
+        },
+        0.3
+      );
+
+      // 0.35 - 2.00s: Electric-lime telemetry progress gauge tracks counter
+      tl.fromTo(
+        "#gauge-wrap",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.2, ease: "power1.out" },
+        0.32
+      );
+      tl.fromTo(
+        "#gauge-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 1.65, ease: "power3.out" },
+        0.35
+      );
+
+      // 1.85 - 2.28s: "+" suffix snaps in right as counter locks
+      tl.fromTo(
+        "#stat-unit",
+        { opacity: 0, scale: 0.4, y: 20 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(1.8)" },
+        1.85
+      );
+
+      // 1.95 - 2.50s: Bold Chinese headline masked slide-up + accent rule
+      tl.fromTo(
+        "#headline-text",
+        { yPercent: 115, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.5, ease: "power3.out" },
+        1.95
+      );
+      tl.fromTo(
+        "#headline-rule",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" },
+        2.2
+      );
+
+      // 2.38 - 2.98s: Two side-by-side micro-KPI plates settle cleanly before 3.0s hold
+      tl.fromTo(
+        "#kpi-plate-1",
+        { opacity: 0, y: 34 },
+        { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" },
+        2.38
+      );
+      tl.fromTo(
+        "#kpi-plate-2",
+        { opacity: 0, y: 34 },
+        { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" },
+        2.52
+      );
+
+      // Hold clean 3.0s - 5.0s
+      tl.to({}, { duration: 0.01 }, 4.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
