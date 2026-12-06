@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"header","type":"string","label":"黑板顶部标题","default":"LEC 01 · 爆款视频底层公式"},
+    {"id":"result-term","type":"string","label":"公式结果项","default":"好视频"},
+    {"id":"factor-1","type":"string","label":"核心因子 1","default":"黄金钩子"},
+    {"id":"factor-2","type":"string","label":"核心因子 2","default":"节奏密度"},
+    {"id":"factor-3","type":"string","label":"核心因子 3","default":"视觉质感"},
+    {"id":"note-1","type":"string","label":"因子 1 拆解说明","default":"前 3 秒制造认知反差，锁住停留率"},
+    {"id":"note-2","type":"string","label":"因子 2 拆解说明","default":"每 4 秒切换信息焦点，消除枯燥感"},
+    {"id":"note-3","type":"string","label":"因子 3 拆解说明","default":"克制配色与清晰排版，拉升专业信任"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIT 黑板粉笔风公式拆解 · MIT Chalkboard Formula</title>
+  <style>
+    :root {
+      --board-bg: #14211D;
+      --board-center: #1B2D27;
+      --board-edge: #0D1714;
+      --chalk-white: #F3F4F0;
+      --chalk-muted: #9EB2AA;
+      --chalk-yellow: #FDE047;
+      --chalk-coral: #FB7185;
+      --chalk-line: rgba(243, 244, 240, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--board-bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--chalk-white);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: radial-gradient(
+        ellipse 82% 72% at 50% 42%,
+        var(--board-center) 0%,
+        var(--board-bg) 58%,
+        var(--board-edge) 100%
+      );
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Full-bleed Chalkboard Grid & Architectural Frame */
+    .board-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+    }
+
+    /* Top Lecture Header */
+    .lecture-header {
+      position: absolute;
+      top: 76px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--chalk-yellow);
+      text-shadow: 0 0 1px rgba(253, 224, 71, 0.35);
+    }
+
+    .header-underline-svg {
+      width: 560px;
+      height: 14px;
+      overflow: visible;
+    }
+
+    .header-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--chalk-muted);
+      padding-bottom: 12px;
+    }
+
+    /* Synchronized 7-Column Formula & Breakdown Grid */
+    .formula-stage {
+      position: absolute;
+      top: 256px;
+      left: 96px;
+      width: 1728px;
+      display: grid;
+      grid-template-columns: 272px 80px 416px 64px 416px 64px 416px;
+      align-items: start;
+    }
+
+    .col-result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .result-term {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: var(--chalk-white);
+      text-shadow: 0 0 2px rgba(243, 244, 240, 0.3);
+      white-space: nowrap;
+    }
+
+    .result-underline-svg {
+      width: 244px;
+      height: 26px;
+      margin-top: 10px;
+      overflow: visible;
+    }
+
+    .result-subtag {
+      margin-top: 34px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--chalk-coral);
+      border: 2px dashed rgba(251, 113, 133, 0.55);
+      padding: 8px 20px;
+    }
+
+    .col-operator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 88px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 62px;
+      font-weight: 700;
+      color: var(--chalk-muted);
+      user-select: none;
+    }
+
+    .col-operator.op-eq {
+      color: var(--chalk-yellow);
+      font-size: 68px;
+    }
+
+    .col-factor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .factor-term {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 66px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: var(--chalk-white);
+      text-shadow: 0 0 2px rgba(243, 244, 240, 0.28);
+      white-space: nowrap;
+    }
+
+    .brace-svg {
+      width: 380px;
+      height: 146px;
+      margin-top: 12px;
+      overflow: visible;
+    }
+
+    .note-box {
+      width: 392px;
+      margin-top: 18px;
+      padding: 28px 28px 30px 28px;
+      border-top: 2px dashed rgba(243, 244, 240, 0.24);
+      border-left: 3px solid var(--chalk-yellow);
+      background: rgba(243, 244, 240, 0.035);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .note-box.coral {
+      border-left-color: var(--chalk-coral);
+    }
+
+    .note-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--chalk-yellow);
+    }
+
+    .note-box.coral .note-tag {
+      color: var(--chalk-coral);
+    }
+
+    .note-text {
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--chalk-white);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom Chalk Tray & Q.E.D. Stamp */
+    .board-footer {
+      position: absolute;
+      bottom: 68px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chalk-sticks-svg {
+      width: 220px;
+      height: 24px;
+      overflow: visible;
+    }
+
+    .qed-stamp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--chalk-muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qed-box {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid var(--chalk-yellow);
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-formula-chalkboard"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="chalkboard-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- Chalk-Line Grid & Blackboard Frame SVG -->
+      <svg
+        id="board-bg-svg"
+        class="board-bg-svg"
+        viewBox="0 0 1920 1080"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <pattern id="chalk-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#F3F4F0" stroke-opacity="0.048" stroke-width="1" />
+          </pattern>
+        </defs>
+
+        <!-- Fine Engineering Chalk Grid -->
+        <rect x="48" y="48" width="1824" height="984" fill="url(#chalk-grid)" />
+
+        <!-- Outer Slate Chalkboard Inset Frame -->
+        <rect
+          x="48"
+          y="48"
+          width="1824"
+          height="984"
+          stroke="#F3F4F0"
+          stroke-opacity="0.16"
+          stroke-width="2"
+        />
+
+        <!-- Faint Horizontal Lecture Baseline Guides -->
+        <line x1="96" y1="184" x2="1824" y2="184" stroke="#F3F4F0" stroke-opacity="0.12" stroke-width="1.5" />
+        <line x1="96" y1="958" x2="1824" y2="958" stroke="#F3F4F0" stroke-opacity="0.16" stroke-width="2" />
+
+        <!-- Subtle Chalk Registration Corner Ticks -->
+        <g stroke="#FDE047" stroke-opacity="0.45" stroke-width="2">
+          <path d="M48 76 V48 H76" />
+          <path d="M1872 76 V48 H1844" />
+          <path d="M48 1004 V1032 H76" />
+          <path d="M1872 1004 V1032 H1844" />
+        </g>
+      </svg>
+
+      <!-- Top MIT Lecture Header -->
+      <div class="lecture-header">
+        <div class="header-left">
+          <div id="header-title" class="header-title" data-var-text="header">LEC 01 · 爆款视频底层公式</div>
+          <svg class="header-underline-svg" viewBox="0 0 560 14" fill="none">
+            <path
+              id="header-line-1"
+              d="M 0 4 Q 140 1, 280 4 T 560 3"
+              stroke="#FDE047"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              id="header-line-2"
+              d="M 4 11 Q 180 9, 340 11 T 512 10"
+              stroke="#FDE047"
+              stroke-opacity="0.55"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div id="header-meta" class="header-meta">MIT / FORMULA</div>
+      </div>
+
+      <!-- Main Conceptual Formula + Curly Braces + Actionable Notes -->
+      <div class="formula-stage">
+        <!-- Result Term -->
+        <div class="col-result">
+          <div id="result-term" class="result-term" data-var-text="result-term">好视频</div>
+          <svg class="result-underline-svg" viewBox="0 0 244 26" fill="none">
+            <path
+              id="result-line-1"
+              d="M 6 8 Q 76 4, 140 8 T 238 6"
+              stroke="#FB7185"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <path
+              id="result-line-2"
+              d="M 16 19 Q 94 15, 162 19 T 228 17"
+              stroke="#FB7185"
+              stroke-opacity="0.72"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div id="result-subtag" class="result-subtag">OUTCOME</div>
+        </div>
+
+        <!-- Equals Sign -->
+        <div id="op-eq" class="col-operator op-eq">=</div>
+
+        <!-- Factor 1 + Warm Chalk-Yellow Curly Brace + Note 1 -->
+        <div class="col-factor">
+          <div id="factor-1" class="factor-term" data-var-text="factor-1">黄金钩子</div>
+          <svg class="brace-svg" viewBox="0 0 380 146" fill="none">
+            <path
+              id="brace-1"
+              d="M 12 10 C 12 48, 46 52, 152 52 C 176 52, 186 64, 190 86 C 194 64, 204 52, 228 52 C 334 52, 368 48, 368 10"
+              stroke="#FDE047"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              id="stem-1"
+              d="M 190 92 L 190 136"
+              stroke="#FDE047"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <path
+              id="arrow-1"
+              d="M 178 124 L 190 138 L 202 124"
+              stroke="#FDE047"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div id="note-box-1" class="note-box">
+            <div class="note-tag">01 / HOOK</div>
+            <div class="note-text" data-var-text="note-1">前 3 秒制造认知反差，锁住停留率</div>
+          </div>
+        </div>
+
+        <!-- Multiply 1 -->
+        <div id="op-mul-1" class="col-operator">×</div>
+
+        <!-- Factor 2 + Warm Chalk-Coral Curly Brace + Note 2 -->
+        <div class="col-factor">
+          <div id="factor-2" class="factor-term" data-var-text="factor-2">节奏密度</div>
+          <svg class="brace-svg" viewBox="0 0 380 146" fill="none">
+            <path
+              id="brace-2"
+              d="M 12 10 C 12 48, 46 52, 152 52 C 176 52, 186 64, 190 86 C 194 64, 204 52, 228 52 C 334 52, 368 48, 368 10"
+              stroke="#FB7185"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              id="stem-2"
+              d="M 190 92 L 190 136"
+              stroke="#FB7185"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <path
+              id="arrow-2"
+              d="M 178 124 L 190 138 L 202 124"
+              stroke="#FB7185"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div id="note-box-2" class="note-box coral">
+            <div class="note-tag">02 / PACING</div>
+            <div class="note-text" data-var-text="note-2">每 4 秒切换信息焦点，消除枯燥感</div>
+          </div>
+        </div>
+
+        <!-- Multiply 2 -->
+        <div id="op-mul-2" class="col-operator">×</div>
+
+        <!-- Factor 3 + Warm Chalk-Yellow Curly Brace + Note 3 -->
+        <div class="col-factor">
+          <div id="factor-3" class="factor-term" data-var-text="factor-3">视觉质感</div>
+          <svg class="brace-svg" viewBox="0 0 380 146" fill="none">
+            <path
+              id="brace-3"
+              d="M 12 10 C 12 48, 46 52, 152 52 C 176 52, 186 64, 190 86 C 194 64, 204 52, 228 52 C 334 52, 368 48, 368 10"
+              stroke="#FDE047"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              id="stem-3"
+              d="M 190 92 L 190 136"
+              stroke="#FDE047"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <path
+              id="arrow-3"
+              d="M 178 124 L 190 138 L 202 124"
+              stroke="#FDE047"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div id="note-box-3" class="note-box">
+            <div class="note-tag">03 / CRAFT</div>
+            <div class="note-text" data-var-text="note-3">克制配色与清晰排版，拉升专业信任</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Chalk Tray Sticks & Q.E.D. Stamp -->
+      <div class="board-footer">
+        <svg id="chalk-sticks" class="chalk-sticks-svg" viewBox="0 0 220 24" fill="none">
+          <rect x="0" y="10" width="68" height="10" rx="2" fill="#F3F4F0" fill-opacity="0.88" />
+          <rect x="82" y="10" width="54" height="10" rx="2" fill="#FDE047" fill-opacity="0.92" />
+          <rect x="150" y="10" width="46" height="10" rx="2" fill="#FB7185" fill-opacity="0.92" />
+        </svg>
+
+        <div id="qed-stamp" class="qed-stamp">
+          <span>Q.E.D.</span>
+          <span class="qed-box"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-formula-chalkboard";
+
+      function prepDrawPath(selector) {
+        const el = document.querySelector(selector);
+        const len = el ? Math.ceil(el.getTotalLength()) + 2 : 300;
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        return len;
+      }
+
+      const headerLine1Len = prepDrawPath("#header-line-1");
+      const headerLine2Len = prepDrawPath("#header-line-2");
+      const resultLine1Len = prepDrawPath("#result-line-1");
+      const resultLine2Len = prepDrawPath("#result-line-2");
+
+      const braceLen = [];
+      const stemLen = [];
+      const arrowLen = [];
+      for (let i = 1; i <= 3; i++) {
+        braceLen[i] = prepDrawPath(`#brace-${i}`);
+        stemLen[i] = prepDrawPath(`#stem-${i}`);
+        arrowLen[i] = prepDrawPath(`#arrow-${i}`);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#board-bg-svg", { opacity: 0 });
+      gsap.set("#header-title", { opacity: 0, x: -24 });
+      gsap.set("#header-meta", { opacity: 0, x: 24 });
+      gsap.set("#result-term", { opacity: 0, y: 20 });
+      gsap.set("#result-subtag", { opacity: 0, y: 14 });
+      gsap.set("#op-eq", { opacity: 0, scale: 0.65 });
+      gsap.set("#op-mul-1", { opacity: 0, scale: 0.65 });
+      gsap.set("#op-mul-2", { opacity: 0, scale: 0.65 });
+
+      for (let i = 1; i <= 3; i++) {
+        gsap.set(`#factor-${i}`, { opacity: 0, y: 20 });
+        gsap.set(`#note-box-${i}`, { opacity: 0, y: 22 });
+      }
+
+      gsap.set("#chalk-sticks", { opacity: 0, x: -16 });
+      gsap.set("#qed-stamp", { opacity: 0, x: 16 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Chalkboard grid, lecture header, and chalk underlines write on
+      tl.fromTo("#board-bg-svg", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.0);
+      tl.fromTo("#header-title", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.04);
+      tl.fromTo("#header-meta", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.08);
+      tl.fromTo(
+        "#header-line-1",
+        { strokeDashoffset: headerLine1Len },
+        { strokeDashoffset: 0, duration: 0.42, ease: "power2.inOut" },
+        0.12
+      );
+      tl.fromTo(
+        "#header-line-2",
+        { strokeDashoffset: headerLine2Len },
+        { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" },
+        0.2
+      );
+      tl.fromTo("#chalk-sticks", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.16);
+
+      // 0.32 - 1.15s: Conceptual formula writes left-to-right across the board
+      tl.fromTo("#result-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.32);
+      tl.fromTo(
+        "#result-line-1",
+        { strokeDashoffset: resultLine1Len },
+        { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" },
+        0.44
+      );
+      tl.fromTo(
+        "#result-line-2",
+        { strokeDashoffset: resultLine2Len },
+        { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" },
+        0.52
+      );
+      tl.fromTo("#result-subtag", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 0.62);
+
+      tl.fromTo("#op-eq", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2)" }, 0.54);
+      tl.fromTo("#factor-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.64);
+      tl.fromTo("#op-mul-1", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" }, 0.78);
+      tl.fromTo("#factor-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.86);
+      tl.fromTo("#op-mul-2", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" }, 0.98);
+      tl.fromTo("#factor-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 1.04);
+
+      // 1.20 - 3.40s: SVG curly braces draw underneath each factor, revealing actionable notes
+      const braceStarts = [1.2, 1.92, 2.64];
+      braceStarts.forEach((t, idx) => {
+        const i = idx + 1;
+        tl.fromTo(
+          `#brace-${i}`,
+          { strokeDashoffset: braceLen[i] },
+          { strokeDashoffset: 0, duration: 0.46, ease: "power2.inOut" },
+          t
+        );
+        tl.fromTo(
+          `#stem-${i}`,
+          { strokeDashoffset: stemLen[i] },
+          { strokeDashoffset: 0, duration: 0.18, ease: "power2.out" },
+          t + 0.34
+        );
+        tl.fromTo(
+          `#arrow-${i}`,
+          { strokeDashoffset: arrowLen[i] },
+          { strokeDashoffset: 0, duration: 0.16, ease: "power2.out" },
+          t + 0.46
+        );
+        tl.fromTo(
+          `#note-box-${i}`,
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+          t + 0.38
+        );
+      });
+
+      // 3.42 - 3.76s: Q.E.D. lecture stamp settles cleanly before 3.8 - 6.0s hold
+      tl.fromTo("#qed-stamp", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.34, ease: "power2.out" }, 3.42);
+
+      // Anchor timeline at exact 6.0s for clean 3.8 - 6.0s hold
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

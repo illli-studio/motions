@@ -1,0 +1,38 @@
+{
+  "name": "explain-formula-chalkboard",
+  "type": "hyperframes:block",
+  "title": "MIT 黑板粉笔风公式拆解",
+  "description": "MIT lecture chalkboard conceptual formula breakdown on matte slate-green blackboard with fine chalk-line grid, crisp chalk-white equation, warm yellow and coral SVG curly braces drawing underneath each factor, and actionable notes.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "explainer",
+    "formula",
+    "chalkboard",
+    "education",
+    "mit",
+    "breakdown",
+    "lecture"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-formula-chalkboard.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
