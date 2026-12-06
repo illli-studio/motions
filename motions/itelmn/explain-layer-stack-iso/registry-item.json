@@ -1,0 +1,39 @@
+{
+  "name": "explain-layer-stack-iso",
+  "type": "hyperframes:block",
+  "title": "等距透视三层架构解剖图",
+  "description": "Isometric architectural cutaway composition on warm concrete (#ECEAE4) featuring three precision SVG diamond-projected slabs (01 表现层 UI terracotta #B84A27, 02 引擎层 GSAP slate #1E293B, 03 输出层 MP4 forest #14532D) that start tightly stacked and smoothly explode vertically (0.5-2.2s, power4.out) while right-side horizontal leader lines draw out to architectural callout cards.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "explainer",
+    "isometric",
+    "architecture",
+    "cutaway",
+    "layers",
+    "stack",
+    "diagram",
+    "svg"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-layer-stack-iso.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

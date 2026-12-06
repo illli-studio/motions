@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"三层架构等距解剖"},
+    {"id":"layer-1","type":"string","label":"顶层名称","default":"01 表现层 UI"},
+    {"id":"layer-2","type":"string","label":"中层名称","default":"02 引擎层 GSAP"},
+    {"id":"layer-3","type":"string","label":"底层名称","default":"03 输出层 MP4"},
+    {"id":"color-top","type":"color","label":"顶层主色","default":"#B84A27"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>等距透视三层架构解剖图 · Isometric Layer Stack</title>
+  <style>
+    :root {
+      --bg-concrete: #ECEAE4;
+      --bg-card: #F5F3EE;
+      --grid-line: rgba(28, 25, 23, 0.06);
+      --rule-ink: #1C1917;
+      --rule-muted: #C7C2B6;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-mono: #6B655D;
+      --color-top: #B84A27;
+      --color-mid: #1E293B;
+      --color-bot: #14532D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-concrete);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-concrete);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Architectural Drafting Paper Grid */
+    .drafting-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .drafting-frame {
+      position: absolute;
+      inset: 36px;
+      border: 1.5px solid rgba(28, 25, 23, 0.18);
+      pointer-events: none;
+    }
+
+    /* Corner registration ticks */
+    .reg-mark {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+    .reg-mark::before,
+    .reg-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--ink-primary);
+    }
+    .reg-mark::before {
+      left: 8px;
+      top: 0;
+      width: 1.5px;
+      height: 18px;
+    }
+    .reg-mark::after {
+      left: 0;
+      top: 8px;
+      width: 18px;
+      height: 1.5px;
+    }
+    .reg-tl { left: 27px; top: 27px; }
+    .reg-tr { right: 27px; top: 27px; }
+    .reg-bl { left: 27px; bottom: 27px; }
+    .reg-br { right: 27px; bottom: 27px; }
+
+    /* Top Architectural Header */
+    .arch-header {
+      position: absolute;
+      top: 56px;
+      left: 84px;
+      right: 84px;
+      height: 102px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 20px;
+    }
+
+    .header-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--ink-primary);
+      transform-origin: left center;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .header-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-top);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow-swatch {
+      width: 10px;
+      height: 10px;
+      background: var(--color-top);
+      display: inline-block;
+    }
+
+    .header-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink-primary);
+    }
+
+    .header-specs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      color: var(--ink-mono);
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      padding-left: 24px;
+      border-left: 1.5px solid var(--rule-muted);
+    }
+
+    .spec-key {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--ink-mono);
+    }
+
+    .spec-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .spec-val.locked {
+      color: var(--color-top);
+    }
+
+    /* Full-bleed Isometric SVG Canvas */
+    #iso-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+
+    /* Left Z-Axis Elevation Scale */
+    .z-axis-wrap {
+      position: absolute;
+      left: 84px;
+      top: 230px;
+      width: 130px;
+      height: 700px;
+      pointer-events: none;
+    }
+
+    .z-axis-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-mono);
+      margin-bottom: 14px;
+    }
+
+    /* Right-side Layer Callout Cards */
+    .callout-card {
+      position: absolute;
+      left: 1124px;
+      width: 712px;
+      height: 166px;
+      background: var(--bg-card);
+      border: 1.5px solid rgba(28, 25, 23, 0.16);
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.06);
+    }
+
+    .callout-bar {
+      width: 10px;
+      flex-shrink: 0;
+      transform-origin: top center;
+    }
+
+    .callout-body {
+      flex: 1;
+      padding: 22px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .callout-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .callout-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      color: #F5F3EE;
+    }
+
+    .callout-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-mono);
+    }
+
+    .callout-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .callout-desc {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      line-height: 1.2;
+    }
+
+    /* Bottom Architectural Footer */
+    .arch-footer {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 50px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1.5px solid rgba(28, 25, 23, 0.2);
+      padding-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--ink-mono);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-phases {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .phase-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink-mono);
+    }
+
+    .phase-dot {
+      width: 9px;
+      height: 9px;
+      border: 1.5px solid var(--ink-mono);
+      background: transparent;
+    }
+
+    .footer-bar-track {
+      position: relative;
+      width: 260px;
+      height: 4px;
+      background: rgba(28, 25, 23, 0.14);
+      overflow: hidden;
+    }
+
+    .footer-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-top);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-layer-stack-iso"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="clip" data-start="0" data-duration="6">
+      <div class="drafting-grid"></div>
+      <div class="drafting-frame"></div>
+      <div class="reg-mark reg-tl"></div>
+      <div class="reg-mark reg-tr"></div>
+      <div class="reg-mark reg-bl"></div>
+      <div class="reg-mark reg-br"></div>
+
+      <!-- Top Architectural Header -->
+      <header id="arch-header" class="arch-header">
+        <div class="header-left">
+          <div class="header-eyebrow">
+            <span class="eyebrow-swatch"></span>
+            <span>AXONOMETRIC CUTAWAY · FIG 01</span>
+          </div>
+          <h1 class="header-title" data-var-text="title">三层架构等距解剖</h1>
+        </div>
+        <div class="header-specs">
+          <div class="spec-item">
+            <span class="spec-key">PROJECTION</span>
+            <span class="spec-val">30° ISOMETRIC</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">LAYERS</span>
+            <span class="spec-val">03 MODULES</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">STATE</span>
+            <span id="state-readout" class="spec-val locked">STACKED</span>
+          </div>
+        </div>
+        <div id="header-rule" class="header-rule"></div>
+      </header>
+
+      <!-- Left Z-Axis Elevation Scale Label -->
+      <div class="z-axis-wrap">
+        <div class="z-axis-title">Z-ELEVATION</div>
+      </div>
+
+      <!-- Full-bleed Isometric Architectural SVG Stage -->
+      <svg id="iso-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Z-Axis Elevation Ruler & Expanding Dimension Bracket -->
+        <g id="z-axis-group">
+          <line x1="108" y1="276" x2="108" y2="928" stroke="#1C1917" stroke-opacity="0.22" stroke-width="1.5" />
+          <line x1="98" y1="336" x2="118" y2="336" stroke="#1C1917" stroke-opacity="0.5" stroke-width="1.5" />
+          <line x1="98" y1="548" x2="118" y2="548" stroke="#1C1917" stroke-opacity="0.5" stroke-width="1.5" />
+          <line x1="98" y1="760" x2="118" y2="760" stroke="#1C1917" stroke-opacity="0.5" stroke-width="1.5" />
+          <text x="128" y="342" fill="#6B655D" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600">Z+3.0</text>
+          <text x="128" y="554" fill="#6B655D" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600">Z+2.0</text>
+          <text x="128" y="766" fill="#6B655D" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="600">Z+1.0</text>
+
+          <!-- Dynamic Explosion Span Indicator -->
+          <line id="z-span-line" x1="108" y1="532" x2="108" y2="636" stroke="var(--color-top)" stroke-width="3.5" />
+          <circle id="z-dot-top" cx="108" cy="532" r="5" fill="var(--color-top)" />
+          <circle id="z-dot-bot" cx="108" cy="636" r="5" fill="#14532D" />
+        </g>
+
+        <!-- Isometric Floor Reference Diamond Grid -->
+        <g id="floor-grid" opacity="0.55">
+          <polygon points="620,665 980,845 620,1025 260,845" fill="none" stroke="#1C1917" stroke-opacity="0.16" stroke-width="1.5" stroke-dasharray="6 6" />
+          <line x1="440" y1="755" x2="800" y2="935" stroke="#1C1917" stroke-opacity="0.1" stroke-width="1" />
+          <line x1="800" y1="755" x2="440" y2="935" stroke="#1C1917" stroke-opacity="0.1" stroke-width="1" />
+        </g>
+
+        <!-- Grounded Cast Shadow underneath Stack -->
+        <g id="cast-shadow" transform="translate(620, 818)">
+          <polygon points="0,-145 290,0 0,145 -290,0" fill="#1C1917" fill-opacity="0.11" />
+        </g>
+
+        <!-- Vertical Corner Alignment Datum Rods (revealed during explosion) -->
+        <g id="datum-rods">
+          <line id="datum-back" x1="620" y1="191" x2="620" y2="615" stroke="#1C1917" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="5 6" />
+          <line id="datum-left" x1="330" y1="336" x2="330" y2="760" stroke="#1C1917" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="5 6" />
+          <line id="datum-right" x1="910" y1="336" x2="910" y2="760" stroke="#1C1917" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="5 6" />
+        </g>
+
+        <!-- ========================================================== -->
+        <!-- SLAB 3 (BOTTOM): 03 输出层 MP4 — Forest #14532D             -->
+        <!-- ========================================================== -->
+        <g id="slab-3" transform="translate(620, 636)">
+          <!-- Left Extruded Side -->
+          <polygon points="-290,0 0,145 0,193 -290,48" fill="#14532D" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Right Extruded Side -->
+          <polygon points="290,0 0,145 0,193 290,48" fill="#0B331B" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Top Isometric Face -->
+          <polygon points="0,-145 290,0 0,145 -290,0" fill="#1C6E3D" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Inner Architectural Bevel -->
+          <polygon points="0,-137 274,0 0,137 -274,0" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+
+          <!-- Etched Top Surface Detail: Isometric Codec Bus & Filmstrip Frames -->
+          <g opacity="0.88">
+            <!-- Filmstrip inner track -->
+            <polygon points="-140,-18 18,-97 140,-36 -18,43" fill="rgba(11,51,27,0.34)" stroke="rgba(187,247,208,0.45)" stroke-width="1.4" />
+            <!-- Frame dividers -->
+            <line x1="-88" y1="-44" x2="34" y2="17" stroke="rgba(187,247,208,0.4)" stroke-width="1.3" />
+            <line x1="-36" y1="-70" x2="86" y2="-9" stroke="rgba(187,247,208,0.4)" stroke-width="1.3" />
+            <!-- Output bus channels -->
+            <polyline points="-180,14 -80,64 60,-6" fill="none" stroke="rgba(236,234,228,0.68)" stroke-width="2" />
+            <polyline points="-120,44 -20,94 150,9" fill="none" stroke="rgba(187,247,208,0.55)" stroke-width="1.6" stroke-dasharray="6 4" />
+            <circle cx="150" cy="9" r="5" fill="#BBF7D0" />
+            <circle cx="-180" cy="14" r="4" fill="#ECEAE4" />
+          </g>
+
+          <!-- Side Etched Index Stamp -->
+          <text
+            x="-238"
+            y="42"
+            transform="skewY(26.565)"
+            fill="#ECEAE4"
+            fill-opacity="0.86"
+            font-family="'JetBrains Mono', monospace"
+            font-size="16"
+            font-weight="700"
+            letter-spacing="2"
+          >L03 // MP4</text>
+        </g>
+
+        <!-- ========================================================== -->
+        <!-- SLAB 2 (MIDDLE): 02 引擎层 GSAP — Slate #1E293B            -->
+        <!-- ========================================================== -->
+        <g id="slab-2" transform="translate(620, 584)">
+          <!-- Left Extruded Side -->
+          <polygon points="-290,0 0,145 0,193 -290,48" fill="#1E293B" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Right Extruded Side -->
+          <polygon points="290,0 0,145 0,193 290,48" fill="#0F172A" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Top Isometric Face -->
+          <polygon points="0,-145 290,0 0,145 -290,0" fill="#2B3B52" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Inner Architectural Bevel -->
+          <polygon points="0,-137 274,0 0,137 -274,0" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+
+          <!-- Etched Top Surface Detail: Isometric Easing Spline & Timeline Grid -->
+          <g opacity="0.9">
+            <!-- Iso coordinate grid -->
+            <line x1="-174" y1="-29" x2="116" y2="116" stroke="rgba(226,232,240,0.18)" stroke-width="1.2" />
+            <line x1="-116" y1="-58" x2="174" y2="87" stroke="rgba(226,232,240,0.18)" stroke-width="1.2" />
+            <line x1="-58" y1="-87" x2="232" y2="58" stroke="rgba(226,232,240,0.18)" stroke-width="1.2" />
+            <line x1="-174" y1="29" x2="116" y2="-116" stroke="rgba(226,232,240,0.18)" stroke-width="1.2" />
+            <line x1="-116" y1="58" x2="174" y2="-87" stroke="rgba(226,232,240,0.18)" stroke-width="1.2" />
+            <!-- Isometric Bezier Easing Curve -->
+            <path d="M -168,10 C -80,54 -40,-68 156,-14" fill="none" stroke="#F5F3EE" stroke-width="3" />
+            <!-- Control handle tangents -->
+            <line x1="-168" y1="10" x2="-82" y2="34" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4" />
+            <line x1="156" y1="-14" x2="64" y2="-36" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4" />
+            <circle cx="-168" cy="10" r="5" fill="#F5F3EE" />
+            <circle cx="0" cy="-16" r="5.5" fill="#EAB308" />
+            <circle cx="156" cy="-14" r="5" fill="#F5F3EE" />
+          </g>
+
+          <!-- Side Etched Index Stamp -->
+          <text
+            x="-238"
+            y="42"
+            transform="skewY(26.565)"
+            fill="#ECEAE4"
+            fill-opacity="0.88"
+            font-family="'JetBrains Mono', monospace"
+            font-size="16"
+            font-weight="700"
+            letter-spacing="2"
+          >L02 // GSAP</text>
+        </g>
+
+        <!-- ========================================================== -->
+        <!-- SLAB 1 (TOP): 01 表现层 UI — Terracotta #B84A27 (Dynamic)   -->
+        <!-- ========================================================== -->
+        <g id="slab-1" transform="translate(620, 532)">
+          <!-- Left Extruded Side -->
+          <polygon id="slab1-left" points="-290,0 0,145 0,193 -290,48" fill="#9A3B1E" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Right Extruded Side -->
+          <polygon id="slab1-right" points="290,0 0,145 0,193 290,48" fill="#782B14" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Top Isometric Face -->
+          <polygon id="slab1-top" points="0,-145 290,0 0,145 -290,0" fill="#B84A27" stroke="#1C1917" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Inner Architectural Bevel -->
+          <polygon points="0,-137 274,0 0,137 -274,0" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.3" />
+
+          <!-- Etched Top Surface Detail: Isometric UI Layout Wireframe -->
+          <g opacity="0.92">
+            <!-- Hero Header Card -->
+            <polygon points="-124,-34 10,-101 112,-50 -22,17" fill="rgba(245,243,238,0.16)" stroke="#F5F3EE" stroke-width="1.6" />
+            <!-- Secondary UI Modules -->
+            <polygon points="-164,12 -74,-33 12,10 -78,55" fill="rgba(28,25,23,0.18)" stroke="rgba(245,243,238,0.72)" stroke-width="1.4" />
+            <polygon points="-58,65 32,20 128,68 38,113" fill="rgba(245,243,238,0.22)" stroke="#F5F3EE" stroke-width="1.6" />
+            <!-- Crisp Typographic Wireframe Lines -->
+            <line x1="-88" y1="-34" x2="12" y2="-84" stroke="#F5F3EE" stroke-width="2.6" />
+            <line x1="-64" y1="-22" x2="14" y2="-61" stroke="rgba(245,243,238,0.68)" stroke-width="1.8" />
+            <!-- Corner UI Node -->
+            <circle cx="152" cy="-2" r="6" fill="#F5F3EE" />
+            <circle cx="152" cy="-2" r="12" fill="none" stroke="rgba(245,243,238,0.55)" stroke-width="1.4" />
+          </g>
+
+          <!-- Side Etched Index Stamp -->
+          <text
+            x="-238"
+            y="42"
+            transform="skewY(26.565)"
+            fill="#F5F3EE"
+            fill-opacity="0.94"
+            font-family="'JetBrains Mono', monospace"
+            font-size="16"
+            font-weight="700"
+            letter-spacing="2"
+          >L01 // UI</text>
+        </g>
+
+        <!-- Front Alignment Datum Rod (in front of slabs for crisp spatial depth) -->
+        <line id="datum-front" x1="620" y1="481" x2="620" y2="905" stroke="#1C1917" stroke-opacity="0.22" stroke-width="1.4" stroke-dasharray="4 6" />
+
+        <!-- ========================================================== -->
+        <!-- RIGHT-SIDE PRECISION HORIZONTAL LEADER LINES               -->
+        <!-- Aligned to exploded slab right apices: (910, 336/548/760)  -->
+        <!-- ========================================================== -->
+        <g id="leader-1-group">
+          <circle id="anchor-1" cx="910" cy="336" r="7" fill="var(--color-top)" stroke="#ECEAE4" stroke-width="2.5" />
+          <path id="leader-line-1" d="M 918 336 L 1118 336" stroke="var(--color-top)" stroke-width="2.5" />
+          <polygon id="tip-1" points="1118,330 1124,336 1118,342 1112,336" fill="var(--color-top)" />
+        </g>
+
+        <g id="leader-2-group">
+          <circle id="anchor-2" cx="910" cy="548" r="7" fill="#1E293B" stroke="#ECEAE4" stroke-width="2.5" />
+          <path id="leader-line-2" d="M 918 548 L 1118 548" stroke="#1E293B" stroke-width="2.5" />
+          <polygon id="tip-2" points="1118,542 1124,548 1118,554 1112,548" fill="#1E293B" />
+        </g>
+
+        <g id="leader-3-group">
+          <circle id="anchor-3" cx="910" cy="760" r="7" fill="#14532D" stroke="#ECEAE4" stroke-width="2.5" />
+          <path id="leader-line-3" d="M 918 760 L 1118 760" stroke="#14532D" stroke-width="2.5" />
+          <polygon id="tip-3" points="1118,754 1124,760 1118,766 1112,760" fill="#14532D" />
+        </g>
+      </svg>
+
+      <!-- ========================================================== -->
+      <!-- RIGHT-SIDE ARCHITECTURAL CALLOUT CARDS                     -->
+      <!-- Vertically centered on y = 336, 548, 760                   -->
+      <!-- ========================================================== -->
+      <article id="card-1" class="callout-card" style="top: 253px;">
+        <div id="card-bar-1" class="callout-bar" style="background: var(--color-top);"></div>
+        <div class="callout-body">
+          <div class="callout-top-row">
+            <span class="callout-tag" style="background: var(--color-top);">LAYER 01 · TOP</span>
+            <span class="callout-tech">HTML5 · SVG · CSS GRID</span>
+          </div>
+          <h2 class="callout-title" data-var-text="layer-1">01 表现层 UI</h2>
+          <p class="callout-desc">矢量版式与可编辑参数注入</p>
+        </div>
+      </article>
+
+      <article id="card-2" class="callout-card" style="top: 465px;">
+        <div id="card-bar-2" class="callout-bar" style="background: #1E293B;"></div>
+        <div class="callout-body">
+          <div class="callout-top-row">
+            <span class="callout-tag" style="background: #1E293B;">LAYER 02 · CORE</span>
+            <span class="callout-tech">TIMELINE · POWER4 · SEEK</span>
+          </div>
+          <h2 class="callout-title" data-var-text="layer-2">02 引擎层 GSAP</h2>
+          <p class="callout-desc">确定性时间轴驱动逐帧编排</p>
+        </div>
+      </article>
+
+      <article id="card-3" class="callout-card" style="top: 677px;">
+        <div id="card-bar-3" class="callout-bar" style="background: #14532D;"></div>
+        <div class="callout-body">
+          <div class="callout-top-row">
+            <span class="callout-tag" style="background: #14532D;">LAYER 03 · BASE</span>
+            <span class="callout-tech">1920×1080 · 30FPS · H.264</span>
+          </div>
+          <h2 class="callout-title" data-var-text="layer-3">03 输出层 MP4</h2>
+          <p class="callout-desc">无头浏览器渲染无损视频流</p>
+        </div>
+      </article>
+
+      <!-- Bottom Architectural Footer -->
+      <footer class="arch-footer">
+        <div class="footer-phases">
+          <div id="ph-1" class="phase-chip"><span id="pd-1" class="phase-dot"></span>01 MONOLITH</div>
+          <div id="ph-2" class="phase-chip"><span id="pd-2" class="phase-dot"></span>02 EXPLODE</div>
+          <div id="ph-3" class="phase-chip"><span id="pd-3" class="phase-dot"></span>03 ANNOTATE</div>
+          <div id="ph-4" class="phase-chip"><span id="pd-4" class="phase-dot"></span>04 LOCK</div>
+        </div>
+        <div class="footer-bar-track">
+          <div id="footer-progress" class="footer-bar-fill"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const rootEl = document.getElementById("root");
+      const compId = rootEl.getAttribute("data-composition-id") || "explain-layer-stack-iso";
+
+      // 1. Resolve composition variables deterministically
+      const defaults = {
+        "title": "三层架构等距解剖",
+        "layer-1": "01 表现层 UI",
+        "layer-2": "02 引擎层 GSAP",
+        "layer-3": "03 输出层 MP4",
+        "color-top": "#B84A27"
+      };
+      const params = new URLSearchParams(window.location.search);
+      const injected = window.__compositionVariables || window.__variables || {};
+      const vars = {};
+      Object.keys(defaults).forEach((k) => {
+        vars[k] = injected[k] || params.get(k) || defaults[k];
+      });
+
+      const topColor = vars["color-top"];
+      document.documentElement.style.setProperty("--color-top", topColor);
+      document.querySelectorAll("[data-var-text]").forEach((el) => {
+        const key = el.getAttribute("data-var-text");
+        if (vars[key] !== undefined) el.textContent = vars[key];
+      });
+
+      // Deterministic hex shade helper so Slab 1 extruded faces adapt cleanly to color-top
+      function shadeHex(hex, factor) {
+        const clean = String(hex || "#B84A27").replace("#", "").trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+        const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+        const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+        const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+        return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+      }
+
+      document.getElementById("slab1-top").setAttribute("fill", topColor);
+      document.getElementById("slab1-left").setAttribute("fill", shadeHex(topColor, 0.82));
+      document.getElementById("slab1-right").setAttribute("fill", shadeHex(topColor, 0.62));
+
+      // 2. Measure leader lines for deterministic stroke-dashoffset draw-on
+      const leader1 = document.getElementById("leader-line-1");
+      const leader2 = document.getElementById("leader-line-2");
+      const leader3 = document.getElementById("leader-line-3");
+      const len1 = leader1.getTotalLength();
+      const len2 = leader2.getTotalLength();
+      const len3 = leader3.getTotalLength();
+
+      const stateEl = document.getElementById("state-readout");
+
+      // 3. Set exact initial states (t = 0: tightly stacked architectural monolith)
+      gsap.set("#header-rule", { scaleX: 0 });
+      gsap.set("#slab-1", { attr: { transform: "translate(620, 532)" } });
+      gsap.set("#slab-2", { attr: { transform: "translate(620, 584)" } });
+      gsap.set("#slab-3", { attr: { transform: "translate(620, 636)" } });
+      gsap.set("#cast-shadow", { opacity: 0.95, scale: 0.96, transformOrigin: "50% 50%" });
+
+      gsap.set(["#datum-back", "#datum-left", "#datum-right", "#datum-front"], { opacity: 0 });
+      gsap.set("#z-span-line", { attr: { y1: 532, y2: 636 } });
+      gsap.set("#z-dot-top", { attr: { cy: 532 } });
+      gsap.set("#z-dot-bot", { attr: { cy: 636 } });
+
+      gsap.set(leader1, { strokeDasharray: len1, strokeDashoffset: len1 });
+      gsap.set(leader2, { strokeDasharray: len2, strokeDashoffset: len2 });
+      gsap.set(leader3, { strokeDasharray: len3, strokeDashoffset: len3 });
+      gsap.set(["#anchor-1", "#anchor-2", "#anchor-3", "#tip-1", "#tip-2", "#tip-3"], {
+        opacity: 0,
+        scale: 0,
+        transformOrigin: "50% 50%"
+      });
+
+      gsap.set(["#card-1", "#card-2", "#card-3"], { opacity: 0, x: 34 });
+      gsap.set(["#card-bar-1", "#card-bar-2", "#card-bar-3"], { scaleY: 0 });
+      gsap.set("#footer-progress", { scaleX: 0 });
+
+      // 4. Build paused deterministic GSAP master timeline (6.0s total)
+      const tl = gsap.timeline({ paused: true });
+
+      // Continuous architectural footer progress bar (0.0 -> 3.6s)
+      tl.to("#footer-progress", { scaleX: 1, duration: 3.6, ease: "none" }, 0);
+
+      // Phase 01: Monolith & Drafting Frame Establish (0.05s -> 0.45s)
+      tl.to("#header-rule", { scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.05);
+      tl.to("#ph-1", { color: "#1C1917", duration: 0.14 }, 0.08);
+      tl.to("#pd-1", { backgroundColor: topColor, borderColor: topColor, duration: 0.14 }, 0.08);
+
+      // Phase 02: Vertical Isometric Explosion (0.50s -> 2.20s, power4.out)
+      tl.to("#ph-2", { color: "#1C1917", duration: 0.14 }, 0.50);
+      tl.to("#pd-2", { backgroundColor: topColor, borderColor: topColor, duration: 0.14 }, 0.50);
+      tl.call(() => { stateEl.textContent = "EXPLODING"; }, null, 0.50);
+
+      const explodeProxy = { t: 0 };
+      const slab1El = document.getElementById("slab-1");
+      const slab2El = document.getElementById("slab-2");
+      const slab3El = document.getElementById("slab-3");
+      const zSpanEl = document.getElementById("z-span-line");
+      const zDotTopEl = document.getElementById("z-dot-top");
+      const zDotBotEl = document.getElementById("z-dot-bot");
+
+      tl.to(
+        explodeProxy,
+        {
+          t: 1,
+          duration: 1.70,
+          ease: "power4.out",
+          onUpdate: function () {
+            const p = explodeProxy.t;
+            const y1 = 532 + (336 - 532) * p;
+            const y2 = 584 + (548 - 584) * p;
+            const y3 = 636 + (760 - 636) * p;
+            slab1El.setAttribute("transform", `translate(620, ${y1.toFixed(2)})`);
+            slab2El.setAttribute("transform", `translate(620, ${y2.toFixed(2)})`);
+            slab3El.setAttribute("transform", `translate(620, ${y3.toFixed(2)})`);
+            zSpanEl.setAttribute("y1", y1.toFixed(2));
+            zSpanEl.setAttribute("y2", y3.toFixed(2));
+            zDotTopEl.setAttribute("cy", y1.toFixed(2));
+            zDotBotEl.setAttribute("cy", y3.toFixed(2));
+          }
+        },
+        0.50
+      );
+
+      // Cast shadow expands slightly as stack rises and separates
+      tl.to("#cast-shadow", { opacity: 0.65, scale: 1.05, duration: 1.70, ease: "power4.out" }, 0.50);
+
+      // Vertical alignment datum rods fade in cleanly once slabs clear each other
+      tl.to(
+        ["#datum-back", "#datum-left", "#datum-right", "#datum-front"],
+        { opacity: 1, duration: 0.85, stagger: 0.08, ease: "power2.out" },
+        0.92
+      );
+
+      // Phase 03: Precision Right-Side Leader Lines & Callout Cards (1.35s -> 3.05s)
+      tl.to("#ph-3", { color: "#1C1917", duration: 0.14 }, 1.35);
+      tl.to("#pd-3", { backgroundColor: topColor, borderColor: topColor, duration: 0.14 }, 1.35);
+
+      // Layer 1 Leader + Card
+      tl.to("#anchor-1", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, 1.38);
+      tl.to(leader1, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 1.44);
+      tl.to("#tip-1", { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2.0)" }, 1.82);
+      tl.to("#card-1", { opacity: 1, x: 0, duration: 0.46, ease: "power3.out" }, 1.78);
+      tl.to("#card-bar-1", { scaleY: 1, duration: 0.36, ease: "power3.out" }, 1.84);
+
+      // Layer 2 Leader + Card
+      tl.to("#anchor-2", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, 1.76);
+      tl.to(leader2, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 1.82);
+      tl.to("#tip-2", { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2.0)" }, 2.20);
+      tl.to("#card-2", { opacity: 1, x: 0, duration: 0.46, ease: "power3.out" }, 2.16);
+      tl.to("#card-bar-2", { scaleY: 1, duration: 0.36, ease: "power3.out" }, 2.22);
+
+      // Layer 3 Leader + Card
+      tl.to("#anchor-3", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, 2.14);
+      tl.to(leader3, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 2.20);
+      tl.to("#tip-3", { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2.0)" }, 2.58);
+      tl.to("#card-3", { opacity: 1, x: 0, duration: 0.46, ease: "power3.out" }, 2.54);
+      tl.to("#card-bar-3", { scaleY: 1, duration: 0.36, ease: "power3.out" }, 2.60);
+
+      // Phase 04: Precision Lock-In (3.10s -> 3.58s)
+      tl.to("#ph-4", { color: "#1C1917", duration: 0.16 }, 3.20);
+      tl.to("#pd-4", { backgroundColor: "#14532D", borderColor: "#14532D", duration: 0.16 }, 3.20);
+      tl.call(() => { stateEl.textContent = "EXPLODED // LOCKED"; }, null, 3.25);
+
+      // Crisp confirmation pulse on anchor nodes (chained with immediateRender: false)
+      tl.fromTo(
+        ["#anchor-1", "#anchor-2", "#anchor-3"],
+        { scale: 1 },
+        { scale: 1.32, duration: 0.18, stagger: 0.08, ease: "power2.out", immediateRender: false },
+        3.12
+      );
+      tl.fromTo(
+        ["#anchor-1", "#anchor-2", "#anchor-3"],
+        { scale: 1.32 },
+        { scale: 1, duration: 0.22, stagger: 0.08, ease: "power2.inOut", immediateRender: false },
+        3.30
+      );
+
+      // Museum-grade static hold (3.60s -> 6.00s)
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
