@@ -1,0 +1,39 @@
+{
+  "name": "launch-logo-aperture-sting",
+  "type": "hyperframes:block",
+  "title": "徕卡机械光圈品牌落版",
+  "description": "Leica precision optics brand sting on matte black with machined gunmetal lens barrel, 8-blade mechanical SVG iris shutter opening radially from a Leica red dot to reveal geometric monogram, tracked wordmark, tagline, and calibrated focal-length ruler.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.5,
+  "tags": [
+    "launch",
+    "logo",
+    "sting",
+    "aperture",
+    "leica",
+    "brand",
+    "intro",
+    "outro"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-logo-aperture-sting.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
