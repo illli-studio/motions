@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部标签","default":"CORE ADVANTAGES // 核心优势"},
+    {"id":"pillar-1","type":"string","label":"卖点 01 标题","default":"零学习成本"},
+    {"id":"desc-1","type":"string","label":"卖点 01 说明","default":"可视化直接改文字与配色，打开即出片"},
+    {"id":"pillar-2","type":"string","label":"卖点 02 标题","default":"开源可商用"},
+    {"id":"desc-2","type":"string","label":"卖点 02 说明","default":"全套源码开放，个人与团队项目皆可使用"},
+    {"id":"pillar-3","type":"string","label":"卖点 03 标题","default":"帧级高清导出"},
+    {"id":"desc-3","type":"string","label":"卖点 03 说明","default":"确定性逐帧渲染，告别掉帧与压缩糊屏"},
+    {"id":"color-accent","type":"color","label":"强调色","default":"#C2410C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三栏架构核心卖点板 · 3-Point Value Prop</title>
+  <style>
+    :root {
+      --color-accent: #C2410C;
+      --bg-canvas: #F8F7F3;
+      --ink-primary: #141413;
+      --ink-secondary: #3E3D39;
+      --ink-muted: #68665E;
+      --rule-color: #141413;
+      --subtle-grid: rgba(20, 20, 19, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+
+    /* Top Architectural Header Band */
+    .header-band {
+      position: relative;
+      height: 120px;
+      padding: 0 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .kicker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .kicker-square {
+      width: 16px;
+      height: 16px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .header-spec {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 2px Structural Horizontal Rules */
+    .h-rule {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: var(--rule-color);
+      transform-origin: left center;
+      flex-shrink: 0;
+    }
+
+    /* Main 3-Column Full-Height Grid */
+    .columns-stage {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      min-height: 0;
+    }
+
+    /* Full-height 2px vertical structural dividers */
+    .v-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--rule-color);
+      transform-origin: top center;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .v-rule-1 {
+      left: 33.3333%;
+      transform: translateX(-1px);
+    }
+
+    .v-rule-2 {
+      left: 66.6667%;
+      transform: translateX(-1px);
+    }
+
+    .pillar-col {
+      position: relative;
+      padding: 58px 64px 54px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .col-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .index-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .index-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 96px;
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .index-bar {
+      width: 64px;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .col-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      padding-top: 8px;
+    }
+
+    /* Geometric SVG Emblem Area */
+    .emblem-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      height: 220px;
+      margin: 12px 0;
+    }
+
+    .emblem-svg {
+      width: 196px;
+      height: 196px;
+      overflow: visible;
+    }
+
+    .stroke-ink {
+      fill: none;
+      stroke: var(--ink-primary);
+      stroke-width: 3;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .stroke-accent {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .fill-accent {
+      fill: var(--color-accent);
+    }
+
+    .fill-ink {
+      fill: var(--ink-primary);
+    }
+
+    /* Pillar Copy Area */
+    .copy-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pillar-title {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 22px;
+    }
+
+    .copy-divider {
+      width: 56px;
+      height: 2px;
+      background: var(--ink-primary);
+      margin-bottom: 22px;
+      transform-origin: left center;
+    }
+
+    .pillar-desc {
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 500px;
+    }
+
+    /* Bottom Architectural Status Strip */
+    .footer-band {
+      position: relative;
+      height: 84px;
+      padding: 0 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .footer-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .progress-rail {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-seg {
+      width: 84px;
+      height: 8px;
+      background: rgba(20, 20, 19, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-3point-value-prop"
+    data-start="0"
+    data-duration="5.8"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="value-prop-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.8"
+      data-track-index="0"
+    >
+      <!-- Top Architectural Header -->
+      <header class="header-band">
+        <div id="kicker-wrap" class="kicker-wrap">
+          <span id="kicker-square" class="kicker-square"></span>
+          <span id="kicker-text" class="kicker-text" data-var-text="kicker">CORE ADVANTAGES // 核心优势</span>
+        </div>
+        <div id="header-spec" class="header-spec">GRID 03 // 1920×1080</div>
+      </header>
+
+      <div id="rule-top" class="h-rule"></div>
+
+      <!-- 3-Column Full-Height Swiss Architectural Grid -->
+      <main class="columns-stage">
+        <div id="rule-v1" class="v-rule v-rule-1"></div>
+        <div id="rule-v2" class="v-rule v-rule-2"></div>
+
+        <!-- Column 01 -->
+        <section id="col-1" class="pillar-col">
+          <div class="col-top">
+            <div class="index-group">
+              <div id="idx-1" class="index-num">01</div>
+              <div id="idx-bar-1" class="index-bar"></div>
+            </div>
+            <div id="tag-1" class="col-tag">P—01</div>
+          </div>
+
+          <div class="emblem-stage">
+            <!-- Bespoke Dieter Rams Precision Dial & Slider Emblem -->
+            <svg class="emblem-svg" viewBox="0 0 180 180" aria-hidden="true">
+              <rect class="draw-1 stroke-ink" x="14" y="14" width="152" height="152" />
+              <circle class="draw-1 stroke-ink" cx="90" cy="90" r="52" />
+              <line class="draw-1 stroke-ink" x1="14" y1="90" x2="38" y2="90" />
+              <line class="draw-1 stroke-ink" x1="142" y1="90" x2="166" y2="90" />
+              <line class="draw-1 stroke-ink" x1="90" y1="14" x2="90" y2="38" />
+              <line class="draw-1 stroke-ink" x1="90" y1="142" x2="90" y2="166" />
+              <circle class="draw-1 stroke-accent" cx="90" cy="90" r="24" />
+              <line class="draw-1 stroke-accent" x1="90" y1="90" x2="124" y2="56" />
+              <circle id="dot-1" class="fill-accent" cx="90" cy="90" r="6" />
+            </svg>
+          </div>
+
+          <div class="copy-block">
+            <h2 id="title-1" class="pillar-title" data-var-text="pillar-1">零学习成本</h2>
+            <div id="div-1" class="copy-divider"></div>
+            <p id="desc-1" class="pillar-desc" data-var-text="desc-1">可视化直接改文字与配色，打开即出片</p>
+          </div>
+        </section>
+
+        <!-- Column 02 -->
+        <section id="col-2" class="pillar-col">
+          <div class="col-top">
+            <div class="index-group">
+              <div id="idx-2" class="index-num">02</div>
+              <div id="idx-bar-2" class="index-bar"></div>
+            </div>
+            <div id="tag-2" class="col-tag">P—02</div>
+          </div>
+
+          <div class="emblem-stage">
+            <!-- Bespoke Interlocking Open-Source Modular Frame Emblem -->
+            <svg class="emblem-svg" viewBox="0 0 180 180" aria-hidden="true">
+              <rect class="draw-2 stroke-ink" x="18" y="18" width="96" height="96" />
+              <rect class="draw-2 stroke-ink" x="66" y="66" width="96" height="96" />
+              <polyline class="draw-2 stroke-accent" points="66,66 114,66 114,114 66,114 66,66" />
+              <line class="draw-2 stroke-ink" x1="18" y1="162" x2="54" y2="162" />
+              <line class="draw-2 stroke-ink" x1="18" y1="162" x2="18" y2="126" />
+              <line class="draw-2 stroke-ink" x1="126" y1="18" x2="162" y2="18" />
+              <line class="draw-2 stroke-ink" x1="162" y1="18" x2="162" y2="54" />
+              <circle id="dot-2" class="fill-accent" cx="90" cy="90" r="7" />
+            </svg>
+          </div>
+
+          <div class="copy-block">
+            <h2 id="title-2" class="pillar-title" data-var-text="pillar-2">开源可商用</h2>
+            <div id="div-2" class="copy-divider"></div>
+            <p id="desc-2" class="pillar-desc" data-var-text="desc-2">全套源码开放，个人与团队项目皆可使用</p>
+          </div>
+        </section>
+
+        <!-- Column 03 -->
+        <section id="col-3" class="pillar-col">
+          <div class="col-top">
+            <div class="index-group">
+              <div id="idx-3" class="index-num">03</div>
+              <div id="idx-bar-3" class="index-bar"></div>
+            </div>
+            <div id="tag-3" class="col-tag">P—03</div>
+          </div>
+
+          <div class="emblem-stage">
+            <!-- Bespoke Cinema Frame-Accurate Optical Gate Emblem -->
+            <svg class="emblem-svg" viewBox="0 0 180 180" aria-hidden="true">
+              <polyline class="draw-3 stroke-ink" points="14,52 14,14 52,14" />
+              <polyline class="draw-3 stroke-ink" points="128,14 166,14 166,52" />
+              <polyline class="draw-3 stroke-ink" points="166,128 166,166 128,166" />
+              <polyline class="draw-3 stroke-ink" points="52,166 14,166 14,128" />
+              <rect class="draw-3 stroke-ink" x="38" y="46" width="104" height="88" />
+              <polygon class="draw-3 stroke-accent" points="78,70 116,90 78,110" />
+              <line class="draw-3 stroke-accent" x1="38" y1="150" x2="142" y2="150" />
+              <circle id="dot-3" class="fill-accent" cx="142" cy="150" r="5" />
+            </svg>
+          </div>
+
+          <div class="copy-block">
+            <h2 id="title-3" class="pillar-title" data-var-text="pillar-3">帧级高清导出</h2>
+            <div id="div-3" class="copy-divider"></div>
+            <p id="desc-3" class="pillar-desc" data-var-text="desc-3">确定性逐帧渲染，告别掉帧与压缩糊屏</p>
+          </div>
+        </section>
+      </main>
+
+      <div id="rule-bottom" class="h-rule"></div>
+
+      <!-- Bottom Architectural Status Strip -->
+      <footer class="footer-band">
+        <div id="footer-code" class="footer-code">SYSTEM SPEC // DETERMINISTIC RENDER</div>
+        <div class="progress-rail">
+          <div class="progress-seg"><div id="seg-1" class="progress-fill"></div></div>
+          <div class="progress-seg"><div id="seg-2" class="progress-fill"></div></div>
+          <div class="progress-seg"><div id="seg-3" class="progress-fill"></div></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-3point-value-prop";
+
+      // Sync optional runtime variables if supplied by host
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Prepare SVG stroke paths deterministically before timeline
+      function prepareStrokePaths(selector) {
+        const els = Array.from(document.querySelectorAll(selector));
+        return els.map(function (el) {
+          const len = Math.ceil(el.getTotalLength());
+          gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+          return { el: el, len: len };
+        });
+      }
+
+      const paths1 = prepareStrokePaths(".draw-1");
+      const paths2 = prepareStrokePaths(".draw-2");
+      const paths3 = prepareStrokePaths(".draw-3");
+
+      // Deterministic initial states outside timeline
+      gsap.set("#rule-top", { scaleX: 0 });
+      gsap.set("#rule-bottom", { scaleX: 0 });
+      gsap.set("#rule-v1", { scaleY: 0 });
+      gsap.set("#rule-v2", { scaleY: 0 });
+      gsap.set("#kicker-wrap", { opacity: 0, y: 18 });
+      gsap.set("#header-spec", { opacity: 0, y: 18 });
+      gsap.set("#footer-code", { opacity: 0, y: 14 });
+      gsap.set(["#seg-1", "#seg-2", "#seg-3"], { scaleX: 0 });
+
+      for (let i = 1; i <= 3; i++) {
+        gsap.set("#idx-" + i, { opacity: 0, y: 28 });
+        gsap.set("#idx-bar-" + i, { scaleX: 0 });
+        gsap.set("#tag-" + i, { opacity: 0, y: 16 });
+        gsap.set("#dot-" + i, { scale: 0, transformOrigin: "center center", opacity: 0 });
+        gsap.set("#title-" + i, { opacity: 0, y: 26 });
+        gsap.set("#div-" + i, { scaleX: 0 });
+        gsap.set("#desc-" + i, { opacity: 0, y: 22 });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.35s: Swiss architectural grid rules & header frame
+      tl.fromTo(
+        "#rule-top",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.38, ease: "power3.inOut", immediateRender: false },
+        0.0
+      );
+      tl.fromTo(
+        "#rule-bottom",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.38, ease: "power3.inOut", immediateRender: false },
+        0.04
+      );
+      tl.fromTo(
+        "#rule-v1",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.42, ease: "power3.out", immediateRender: false },
+        0.1
+      );
+      tl.fromTo(
+        "#rule-v2",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.42, ease: "power3.out", immediateRender: false },
+        0.16
+      );
+      tl.fromTo(
+        "#kicker-wrap",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", immediateRender: false },
+        0.08
+      );
+      tl.fromTo(
+        "#header-spec",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", immediateRender: false },
+        0.12
+      );
+      tl.fromTo(
+        "#footer-code",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power2.out", immediateRender: false },
+        0.18
+      );
+
+      // Helper to choreograph each architectural column cleanly
+      function addColumnSequence(colIndex, paths, startTime) {
+        // Index number & terracotta bar
+        tl.fromTo(
+          "#idx-" + colIndex,
+          { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: 0.36, ease: "power3.out", immediateRender: false },
+          startTime
+        );
+        tl.fromTo(
+          "#idx-bar-" + colIndex,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.32, ease: "power3.out", immediateRender: false },
+          startTime + 0.08
+        );
+        tl.fromTo(
+          "#tag-" + colIndex,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false },
+          startTime + 0.08
+        );
+
+        // Sequential SVG stroke-draw for geometric emblem
+        const step = 0.065;
+        paths.forEach(function (item, idx) {
+          tl.fromTo(
+            item.el,
+            { strokeDashoffset: item.len },
+            {
+              strokeDashoffset: 0,
+              duration: 0.42,
+              ease: "power2.inOut",
+              immediateRender: false
+            },
+            startTime + 0.1 + idx * step
+          );
+        });
+
+        tl.fromTo(
+          "#dot-" + colIndex,
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2)", immediateRender: false },
+          startTime + 0.56
+        );
+
+        // Pillar title, rule, and explanatory copy
+        tl.fromTo(
+          "#title-" + colIndex,
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.36, ease: "power3.out", immediateRender: false },
+          startTime + 0.36
+        );
+        tl.fromTo(
+          "#div-" + colIndex,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.28, ease: "power2.out", immediateRender: false },
+          startTime + 0.46
+        );
+        tl.fromTo(
+          "#desc-" + colIndex,
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.38, ease: "power3.out", immediateRender: false },
+          startTime + 0.52
+        );
+
+        // Bottom progress segment activation
+        tl.fromTo(
+          "#seg-" + colIndex,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.42, ease: "power3.inOut", immediateRender: false },
+          startTime + 0.15
+        );
+      }
+
+      // 0.30s - 3.15s: Sequential 3-column architectural reveal
+      addColumnSequence(1, paths1, 0.3);
+      addColumnSequence(2, paths2, 1.2);
+      addColumnSequence(3, paths3, 2.1);
+
+      // Hold clean & still 3.40s - 5.80s
+      tl.to({}, { duration: 0.01 }, 5.79);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

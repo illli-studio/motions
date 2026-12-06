@@ -1,0 +1,39 @@
+{
+  "name": "comm-3point-value-prop",
+  "type": "hyperframes:block",
+  "title": "三栏架构核心卖点板",
+  "description": "Dieter Rams inspired Swiss architectural 3-column value proposition grid on crisp alabaster with 2px charcoal structural rules, terracotta index numbers, sequential geometric SVG stroke-draw emblems, and customizable variables.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.8,
+  "tags": [
+    "commerce",
+    "brand",
+    "value-prop",
+    "swiss",
+    "grid",
+    "dieter-rams",
+    "3-column",
+    "svg-draw"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-3point-value-prop.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
