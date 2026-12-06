@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"工程图纸主标题","default":"API RENDER PIPELINE"},
+    {"id":"node-1","type":"string","label":"节点 1 名称","default":"CLIENT"},
+    {"id":"node-2","type":"string","label":"节点 2 名称","default":"EDGE GATEWAY"},
+    {"id":"node-3","type":"string","label":"节点 3 名称","default":"MOTION ENGINE"},
+    {"id":"node-4","type":"string","label":"节点 4 名称","default":"MP4 OUTPUT"},
+    {"id":"status-code","type":"string","label":"响应状态与耗时","default":"200 OK · 42ms"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>瑞士工程图纸风 API 请求流 · Swiss API Circuit Flow</title>
+  <style>
+    :root {
+      --paper-bg: #F7F6F2;
+      --paper-card: #FCFBF8;
+      --ink-black: #18181B;
+      --ink-muted: #52525B;
+      --ink-faint: rgba(24, 24, 27, 0.16);
+      --cobalt: #1E3A8A;
+      --cobalt-tint: rgba(30, 58, 138, 0.08);
+      --emerald: #059669;
+      --emerald-tint: rgba(5, 150, 105, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-bg);
+      color: var(--ink-black);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--paper-bg);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(24, 24, 27, 0.095) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.095) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 160px 160px, 160px 160px;
+      background-position: 48px 44px;
+    }
+
+    /* Outer Swiss Architectural Border Frame */
+    .drafting-frame {
+      position: absolute;
+      left: 48px;
+      top: 44px;
+      width: 1824px;
+      height: 992px;
+      border: 2px solid var(--ink-black);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top Architectural Title Block */
+    .header-band {
+      position: absolute;
+      left: 48px;
+      top: 44px;
+      width: 1824px;
+      height: 104px;
+      border-bottom: 2px solid var(--ink-black);
+      background: rgba(247, 246, 242, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 5;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .header-index-bar {
+      width: 14px;
+      height: 46px;
+      background: var(--cobalt);
+      flex-shrink: 0;
+    }
+
+    .schematic-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--ink-black);
+      line-height: 1;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .drawing-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 20px;
+      border: 2px solid var(--ink-black);
+      background: var(--paper-card);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-black);
+      font-variant-numeric: tabular-nums;
+      min-width: 280px;
+      justify-content: center;
+    }
+
+    .live-status-led {
+      width: 14px;
+      height: 14px;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Full-bleed Orthogonal Circuit SVG Layer */
+    .circuit-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Upper Stage: 4 Crisp Architectural Nodes */
+    .node-card {
+      position: absolute;
+      top: 228px;
+      width: 348px;
+      height: 196px;
+      border: 2px solid var(--ink-black);
+      background: var(--paper-card);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 6px 0 rgba(24, 24, 27, 0.08);
+    }
+
+    .node-1 { left: 126px; }
+    .node-2 { left: 566px; }
+    .node-3 { left: 1006px; }
+    .node-4 { left: 1446px; }
+
+    .node-top-strip {
+      height: 52px;
+      border-bottom: 2px solid var(--ink-black);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(24, 24, 27, 0.03);
+    }
+
+    .node-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .node-badge-dot {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--ink-black);
+      background: var(--paper-bg);
+    }
+
+    .node-body {
+      flex: 1;
+      padding: 22px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .node-name {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink-black);
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .node-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* Active cobalt/emerald frame overlay inside each node */
+    .node-active-outline {
+      position: absolute;
+      inset: -2px;
+      border: 4px solid var(--cobalt);
+      background: var(--cobalt-tint);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .node-emerald-outline {
+      position: absolute;
+      inset: -2px;
+      border: 4px solid var(--emerald);
+      background: var(--emerald-tint);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Floating Return Bus Pill on y = 494 */
+    .return-bus-pill {
+      position: absolute;
+      left: 960px;
+      top: 494px;
+      transform: translate(-50%, -50%);
+      padding: 6px 22px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      z-index: 6;
+      white-space: nowrap;
+      box-shadow: 4px 4px 0 rgba(24, 24, 27, 0.16);
+    }
+
+    /* Lower Stage: JSON Response Blueprint Panel + Telemetry Spec Panel */
+    .json-panel {
+      position: absolute;
+      left: 126px;
+      top: 560px;
+      width: 1134px;
+      height: 432px;
+      border: 2px solid var(--ink-black);
+      background: var(--paper-card);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 8px 0 rgba(24, 24, 27, 0.08);
+      transform-origin: top center;
+    }
+
+    .panel-header {
+      height: 66px;
+      border-bottom: 2px solid var(--ink-black);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(24, 24, 27, 0.035);
+    }
+
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-black);
+      text-transform: uppercase;
+    }
+
+    .panel-status-tag {
+      padding: 4px 16px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .json-body {
+      flex: 1;
+      padding: 24px 36px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      line-height: 1.52;
+      color: var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .json-line {
+      white-space: pre;
+    }
+
+    .j-brace { color: var(--ink-muted); font-weight: 700; }
+    .j-key { color: var(--cobalt); font-weight: 700; }
+    .j-str { color: var(--emerald); font-weight: 600; }
+    .j-val { color: var(--ink-black); font-weight: 600; }
+
+    /* Right Telemetry Specification Panel */
+    .telemetry-panel {
+      position: absolute;
+      left: 1296px;
+      top: 560px;
+      width: 498px;
+      height: 432px;
+      border: 2px solid var(--ink-black);
+      background: var(--paper-card);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 8px 0 rgba(24, 24, 27, 0.08);
+      transform-origin: top center;
+    }
+
+    .telemetry-rows {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .telemetry-row {
+      flex: 1;
+      padding: 0 28px;
+      border-bottom: 2px solid var(--ink-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+    }
+
+    .t-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .t-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-black);
+    }
+
+    .t-value-emerald { color: var(--emerald); }
+    .t-value-cobalt { color: var(--cobalt); }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-api-circuit-flow"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="circuit-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- Outer Swiss Architectural Border -->
+      <div id="drafting-frame" class="drafting-frame"></div>
+
+      <!-- Top Architectural Title Block -->
+      <div id="header-band" class="header-band">
+        <div class="header-left">
+          <div class="header-index-bar"></div>
+          <h1 id="schematic-title" class="schematic-title" data-var-text="title">API RENDER PIPELINE</h1>
+        </div>
+        <div class="header-right">
+          <span class="drawing-code">SCHEMATIC · HTTP/2</span>
+          <div id="live-status-pill" class="live-status-pill">
+            <span id="live-status-led" class="live-status-led"></span>
+            <span id="live-status-text">STANDBY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Bleed Orthogonal 90-Degree Circuit SVG Layer -->
+      <svg
+        id="circuit-svg"
+        class="circuit-svg"
+        viewBox="0 0 1920 1080"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Base Schematic Underlay Traces (Orthogonal 90° Graphite) -->
+        <g id="base-traces" fill="none" stroke="rgba(24, 24, 27, 0.24)" stroke-width="3" stroke-dasharray="8 6">
+          <!-- Forward Request Segments (Node 1 -> 2 -> 3 -> 4) -->
+          <path d="M 474 316 L 504 316 L 504 274 L 536 274 L 536 316 L 566 316" />
+          <path d="M 914 316 L 944 316 L 944 274 L 976 274 L 976 316 L 1006 316" />
+          <path d="M 1354 316 L 1384 316 L 1384 274 L 1416 274 L 1416 316 L 1446 316" />
+          <!-- Overhead Request Sync Bus -->
+          <path d="M 300 228 L 300 186 L 1620 186 L 1620 228" />
+          <!-- Return Response Bus (Node 4 -> Bottom Bus -> Node 1 + Panel Taps) -->
+          <path d="M 1620 424 L 1620 494 L 300 494 L 300 424" />
+          <path d="M 1180 494 L 1180 424" />
+          <path d="M 740 494 L 740 424" />
+          <path d="M 740 494 L 740 560" />
+          <path d="M 1520 494 L 1520 560" />
+        </g>
+
+        <!-- Active Cobalt Forward Request Traces (90° Orthogonal) -->
+        <g id="cobalt-traces" fill="none" stroke="#1E3A8A" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+          <path id="req-seg-1" d="M 474 316 L 504 316 L 504 274 L 536 274 L 536 316 L 566 316" />
+          <path id="req-seg-2" d="M 914 316 L 944 316 L 944 274 L 976 274 L 976 316 L 1006 316" />
+          <path id="req-seg-3" d="M 1354 316 L 1384 316 L 1384 274 L 1416 274 L 1416 316 L 1446 316" />
+          <path id="req-overhead" d="M 300 228 L 300 186 L 1620 186 L 1620 228" stroke-width="3" />
+        </g>
+
+        <!-- Active Emerald Return Response Traces (90° Orthogonal) -->
+        <g id="emerald-traces" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+          <path id="res-main-bus" d="M 1620 424 L 1620 494 L 300 494 L 300 424" />
+          <path id="res-tap-3" d="M 1180 494 L 1180 424" stroke-width="4" />
+          <path id="res-tap-2" d="M 740 494 L 740 424" stroke-width="4" />
+          <path id="res-tap-json" d="M 740 494 L 740 560" stroke-width="4" />
+          <path id="res-tap-tel" d="M 1520 494 L 1520 560" stroke-width="4" />
+        </g>
+
+        <!-- Precision Orthogonal Terminal Pads / Solder Junctions -->
+        <g id="terminal-pads" stroke="#18181B" stroke-width="2" fill="#FCFBF8">
+          <!-- Forward terminals -->
+          <rect x="468" y="310" width="12" height="12" />
+          <rect x="560" y="310" width="12" height="12" />
+          <rect x="908" y="310" width="12" height="12" />
+          <rect x="1000" y="310" width="12" height="12" />
+          <rect x="1348" y="310" width="12" height="12" />
+          <rect x="1440" y="310" width="12" height="12" />
+          <!-- Bottom return bus junctions -->
+          <circle cx="1620" cy="494" r="6" fill="#18181B" />
+          <circle cx="1520" cy="494" r="6" fill="#18181B" />
+          <circle cx="1180" cy="494" r="6" fill="#18181B" />
+          <circle cx="740" cy="494" r="6" fill="#18181B" />
+          <circle cx="300" cy="494" r="6" fill="#18181B" />
+        </g>
+
+        <!-- Traveling Cobalt Request Pulse Capsule (Upper Bus) -->
+        <g id="cobalt-pulse" opacity="0">
+          <rect x="-14" y="-8" width="28" height="16" fill="#1E3A8A" stroke="#FCFBF8" stroke-width="2" />
+        </g>
+
+        <!-- Traveling Emerald Return Pulse Capsule (Lower Bus) -->
+        <g id="emerald-pulse" opacity="0">
+          <rect x="-14" y="-8" width="28" height="16" fill="#059669" stroke="#FCFBF8" stroke-width="2" />
+        </g>
+      </svg>
+
+      <!-- Upper Stage: 4 Crisp Architectural Circuit Nodes -->
+      <div id="node-card-1" class="node-card node-1">
+        <div id="node-cobalt-1" class="node-active-outline"></div>
+        <div id="node-emerald-1" class="node-emerald-outline"></div>
+        <div class="node-top-strip">
+          <span class="node-index">NODE 01</span>
+          <span id="node-dot-1" class="node-badge-dot"></span>
+        </div>
+        <div class="node-body">
+          <div id="node-name-1" class="node-name" data-var-text="node-1">CLIENT</div>
+          <div class="node-sub">POST /v1/render</div>
+        </div>
+      </div>
+
+      <div id="node-card-2" class="node-card node-2">
+        <div id="node-cobalt-2" class="node-active-outline"></div>
+        <div id="node-emerald-2" class="node-emerald-outline"></div>
+        <div class="node-top-strip">
+          <span class="node-index">NODE 02</span>
+          <span id="node-dot-2" class="node-badge-dot"></span>
+        </div>
+        <div class="node-body">
+          <div id="node-name-2" class="node-name" data-var-text="node-2">EDGE GATEWAY</div>
+          <div class="node-sub">TLS 1.3 · AUTH</div>
+        </div>
+      </div>
+
+      <div id="node-card-3" class="node-card node-3">
+        <div id="node-cobalt-3" class="node-active-outline"></div>
+        <div id="node-emerald-3" class="node-emerald-outline"></div>
+        <div class="node-top-strip">
+          <span class="node-index">NODE 03</span>
+          <span id="node-dot-3" class="node-badge-dot"></span>
+        </div>
+        <div class="node-body">
+          <div id="node-name-3" class="node-name" data-var-text="node-3">MOTION ENGINE</div>
+          <div class="node-sub">GSAP · CHROMIUM</div>
+        </div>
+      </div>
+
+      <div id="node-card-4" class="node-card node-4">
+        <div id="node-cobalt-4" class="node-active-outline"></div>
+        <div id="node-emerald-4" class="node-emerald-outline"></div>
+        <div class="node-top-strip">
+          <span class="node-index">NODE 04</span>
+          <span id="node-dot-4" class="node-badge-dot"></span>
+        </div>
+        <div class="node-body">
+          <div id="node-name-4" class="node-name" data-var-text="node-4">MP4 OUTPUT</div>
+          <div class="node-sub">H.264 · 1080P</div>
+        </div>
+      </div>
+
+      <!-- Floating Return Bus Status Pill -->
+      <div id="return-bus-pill" class="return-bus-pill">◄ <span id="return-bus-code" data-var-text="status-code">200 OK · 42ms</span></div>
+
+      <!-- Lower Stage: JSON Response Blueprint Panel -->
+      <div id="json-panel" class="json-panel">
+        <div class="panel-header">
+          <span class="panel-title">RESPONSE PAYLOAD · JSON</span>
+          <span id="panel-status-tag" class="panel-status-tag" data-var-text="status-code">200 OK · 42ms</span>
+        </div>
+        <div class="json-body">
+          <div class="json-line" id="jl-1"><span class="j-brace">{</span></div>
+          <div class="json-line" id="jl-2">  <span class="j-key">"status"</span>: <span class="j-str">"completed"</span>,</div>
+          <div class="json-line" id="jl-3">  <span class="j-key">"job_id"</span>: <span class="j-val">"hf_98a2c4f1"</span>,</div>
+          <div class="json-line" id="jl-4">  <span class="j-key">"resolution"</span>: <span class="j-val">"1920x1080@30fps"</span>,</div>
+          <div class="json-line" id="jl-5">  <span class="j-key">"codec"</span>: <span class="j-val">"h264_yuv420p"</span>,</div>
+          <div class="json-line" id="jl-6">  <span class="j-key">"output_url"</span>: <span class="j-str">"cdn.ui2v.com/render.mp4"</span></div>
+          <div class="json-line" id="jl-7"><span class="j-brace">}</span></div>
+        </div>
+      </div>
+
+      <!-- Lower Stage: Right Telemetry Spec Panel -->
+      <div id="telemetry-panel" class="telemetry-panel">
+        <div class="panel-header">
+          <span class="panel-title">TELEMETRY SPEC</span>
+        </div>
+        <div class="telemetry-rows">
+          <div class="telemetry-row" id="tel-row-1">
+            <span class="t-label">LATENCY</span>
+            <span class="t-value t-value-emerald">42 ms</span>
+          </div>
+          <div class="telemetry-row" id="tel-row-2">
+            <span class="t-label">THROUGHPUT</span>
+            <span class="t-value t-value-cobalt">120 FPS</span>
+          </div>
+          <div class="telemetry-row" id="tel-row-3">
+            <span class="t-label">PROTOCOL</span>
+            <span class="t-value">HTTP/2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-api-circuit-flow";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["title"]) {
+        document.getElementById("schematic-title").textContent = vars["title"];
+      }
+      if (vars["node-1"]) document.getElementById("node-name-1").textContent = vars["node-1"];
+      if (vars["node-2"]) document.getElementById("node-name-2").textContent = vars["node-2"];
+      if (vars["node-3"]) document.getElementById("node-name-3").textContent = vars["node-3"];
+      if (vars["node-4"]) document.getElementById("node-name-4").textContent = vars["node-4"];
+      const statusCode = vars["status-code"] || "200 OK · 42ms";
+      document.getElementById("return-bus-code").textContent = statusCode;
+      document.getElementById("panel-status-tag").textContent = statusCode;
+
+      // Measure SVG path lengths for crisp deterministic stroke-dashoffset drawing
+      function prepStroke(id) {
+        const el = document.getElementById(id);
+        const len = Math.ceil(el.getTotalLength());
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+        return { el, len };
+      }
+
+      const reqSeg1 = prepStroke("req-seg-1");
+      const reqSeg2 = prepStroke("req-seg-2");
+      const reqSeg3 = prepStroke("req-seg-3");
+      const reqOverhead = prepStroke("req-overhead");
+
+      const resMain = prepStroke("res-main-bus");
+      const resTap3 = prepStroke("res-tap-3");
+      const resTap2 = prepStroke("res-tap-2");
+      const resTapJson = prepStroke("res-tap-json");
+      const resTapTel = prepStroke("res-tap-tel");
+
+      // Header live status text state
+      const statusTextEl = document.getElementById("live-status-text");
+      const statusLedEl = document.getElementById("live-status-led");
+      const statusPillEl = document.getElementById("live-status-pill");
+      const phaseState = { stage: 0 };
+
+      function syncHeaderStatus() {
+        const s = Math.round(phaseState.stage);
+        if (s === 0) {
+          statusTextEl.textContent = "STANDBY";
+          statusLedEl.style.background = "#52525B";
+          statusPillEl.style.borderColor = "#18181B";
+          statusPillEl.style.color = "#18181B";
+        } else if (s === 1) {
+          statusTextEl.textContent = "TX · POST";
+          statusLedEl.style.background = "#1E3A8A";
+          statusPillEl.style.borderColor = "#1E3A8A";
+          statusPillEl.style.color = "#1E3A8A";
+        } else {
+          statusTextEl.textContent = statusCode;
+          statusLedEl.style.background = "#059669";
+          statusPillEl.style.borderColor = "#059669";
+          statusPillEl.style.color = "#059669";
+        }
+      }
+
+      // Deterministic initial state via gsap.set
+      gsap.set(["#node-card-1", "#node-card-2", "#node-card-3", "#node-card-4"], {
+        opacity: 0,
+        y: 18
+      });
+      gsap.set(
+        ["#node-cobalt-1", "#node-cobalt-2", "#node-cobalt-3", "#node-cobalt-4"],
+        { opacity: 0 }
+      );
+      gsap.set(
+        ["#node-emerald-1", "#node-emerald-2", "#node-emerald-3", "#node-emerald-4"],
+        { opacity: 0 }
+      );
+      gsap.set("#return-bus-pill", { opacity: 0, scale: 0.86 });
+      gsap.set("#json-panel", { opacity: 0, scaleY: 0.08 });
+      gsap.set("#telemetry-panel", { opacity: 0, scaleY: 0.08 });
+      gsap.set(
+        ["#jl-1", "#jl-2", "#jl-3", "#jl-4", "#jl-5", "#jl-6", "#jl-7"],
+        { opacity: 0, x: -16 }
+      );
+      gsap.set(["#tel-row-1", "#tel-row-2", "#tel-row-3"], { opacity: 0, x: 18 });
+      gsap.set("#cobalt-pulse", { opacity: 0, x: 300, y: 186 });
+      gsap.set("#emerald-pulse", { opacity: 0, x: 1620, y: 494 });
+      syncHeaderStatus();
+
+      // Master paused timeline (6.0s total, clean hold 4.0s -> 6.0s)
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s -> 0.42s: 4 architectural nodes snap onto the drafting grid
+      tl.fromTo(
+        ["#node-card-1", "#node-card-2", "#node-card-3", "#node-card-4"],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.36, stagger: 0.06, ease: "power3.out" },
+        0.04
+      );
+
+      // 0.40s -> 2.40s: Cobalt Request Pulse travels Left -> Right across Nodes 1 -> 4
+      tl.fromTo(
+        phaseState,
+        { stage: 0 },
+        { stage: 1, duration: 0.05, ease: "none", onUpdate: syncHeaderStatus },
+        0.4
+      );
+
+      // Overhead sync bus trace + traveling cobalt capsule
+      tl.fromTo(
+        reqOverhead.el,
+        { strokeDashoffset: reqOverhead.len },
+        { strokeDashoffset: 0, duration: 1.95, ease: "power1.inOut" },
+        0.42
+      );
+      tl.fromTo(
+        "#cobalt-pulse",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.12, ease: "none" },
+        0.42
+      );
+      tl.fromTo(
+        "#cobalt-pulse",
+        { x: 300, y: 186 },
+        { x: 1620, y: 186, duration: 1.82, ease: "power1.inOut", immediateRender: false },
+        0.48
+      );
+      tl.fromTo(
+        "#cobalt-pulse",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false },
+        2.28
+      );
+
+      // Node 1 lights cobalt at 0.42s
+      tl.fromTo("#node-cobalt-1", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0.42);
+      tl.fromTo("#node-dot-1", { backgroundColor: "#F7F6F2" }, { backgroundColor: "#1E3A8A", duration: 0.18 }, 0.42);
+
+      // Segment 1 draws 0.62 -> 0.98s, lighting Node 2 at 0.98s
+      tl.fromTo(
+        reqSeg1.el,
+        { strokeDashoffset: reqSeg1.len },
+        { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" },
+        0.62
+      );
+      tl.fromTo("#node-cobalt-2", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0.96);
+      tl.fromTo("#node-dot-2", { backgroundColor: "#F7F6F2" }, { backgroundColor: "#1E3A8A", duration: 0.18 }, 0.96);
+
+      // Segment 2 draws 1.20 -> 1.56s, lighting Node 3 at 1.54s
+      tl.fromTo(
+        reqSeg2.el,
+        { strokeDashoffset: reqSeg2.len },
+        { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" },
+        1.2
+      );
+      tl.fromTo("#node-cobalt-3", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 1.54);
+      tl.fromTo("#node-dot-3", { backgroundColor: "#F7F6F2" }, { backgroundColor: "#1E3A8A", duration: 0.18 }, 1.54);
+
+      // Segment 3 draws 1.80 -> 2.16s, lighting Node 4 at 2.14s
+      tl.fromTo(
+        reqSeg3.el,
+        { strokeDashoffset: reqSeg3.len },
+        { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" },
+        1.8
+      );
+      tl.fromTo("#node-cobalt-4", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 2.14);
+      tl.fromTo("#node-dot-4", { backgroundColor: "#F7F6F2" }, { backgroundColor: "#1E3A8A", duration: 0.18 }, 2.14);
+
+      // 2.45s -> 3.60s: Emerald 200 OK Return Pulse zips Right -> Left along lower orthogonal bus
+      tl.fromTo(
+        phaseState,
+        { stage: 1 },
+        { stage: 2, duration: 0.05, ease: "none", immediateRender: false, onUpdate: syncHeaderStatus },
+        2.5
+      );
+
+      tl.fromTo(
+        resMain.el,
+        { strokeDashoffset: resMain.len },
+        { strokeDashoffset: 0, duration: 1.05, ease: "power2.inOut" },
+        2.45
+      );
+      tl.fromTo(
+        "#emerald-pulse",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.1, ease: "none" },
+        2.48
+      );
+      tl.fromTo(
+        "#emerald-pulse",
+        { x: 1620, y: 494 },
+        { x: 300, y: 494, duration: 0.92, ease: "power2.inOut", immediateRender: false },
+        2.54
+      );
+      tl.fromTo(
+        "#emerald-pulse",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.14, ease: "power2.out", immediateRender: false },
+        3.44
+      );
+
+      // Return taps into Telemetry, Nodes 3 & 2, and JSON Panel
+      tl.fromTo(resTapTel.el, { strokeDashoffset: resTapTel.len }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.out" }, 2.58);
+      tl.fromTo(resTap3.el, { strokeDashoffset: resTap3.len }, { strokeDashoffset: 0, duration: 0.22, ease: "power2.out" }, 2.74);
+      tl.fromTo(resTap2.el, { strokeDashoffset: resTap2.len }, { strokeDashoffset: 0, duration: 0.22, ease: "power2.out" }, 3.04);
+      tl.fromTo(resTapJson.el, { strokeDashoffset: resTapJson.len }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.out" }, 2.98);
+
+      // Nodes transition to crisp Emerald 200 OK confirmation in reverse sequence (4 -> 3 -> 2 -> 1)
+      const returnNodes = [
+        { idx: 4, t: 2.48 },
+        { idx: 3, t: 2.82 },
+        { idx: 2, t: 3.12 },
+        { idx: 1, t: 3.42 }
+      ];
+      returnNodes.forEach(({ idx, t }) => {
+        tl.fromTo(
+          `#node-cobalt-${idx}`,
+          { opacity: 1 },
+          { opacity: 0, duration: 0.2, immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          `#node-emerald-${idx}`,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.22, ease: "power2.out" },
+          t
+        );
+        tl.fromTo(
+          `#node-dot-${idx}`,
+          { backgroundColor: "#1E3A8A" },
+          { backgroundColor: "#059669", duration: 0.2, immediateRender: false },
+          t
+        );
+      });
+
+      // Return Bus 200 OK pill snaps into center of lower bus
+      tl.fromTo(
+        "#return-bus-pill",
+        { opacity: 0, scale: 0.86 },
+        { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(1.7)" },
+        2.86
+      );
+
+      // 2.60s -> 3.80s: Lower-Stage JSON Response Panel & Telemetry Spec unfold cleanly
+      tl.fromTo(
+        "#json-panel",
+        { opacity: 0, scaleY: 0.08 },
+        { opacity: 1, scaleY: 1, duration: 0.56, ease: "power3.out" },
+        2.65
+      );
+      tl.fromTo(
+        "#telemetry-panel",
+        { opacity: 0, scaleY: 0.08 },
+        { opacity: 1, scaleY: 1, duration: 0.56, ease: "power3.out" },
+        2.72
+      );
+
+      // Staggered JSON response lines reveal
+      tl.fromTo(
+        ["#jl-1", "#jl-2", "#jl-3", "#jl-4", "#jl-5", "#jl-6", "#jl-7"],
+        { opacity: 0, x: -16 },
+        { opacity: 1, x: 0, duration: 0.32, stagger: 0.07, ease: "power2.out" },
+        3.02
+      );
+
+      // Telemetry spec rows lock in
+      tl.fromTo(
+        ["#tel-row-1", "#tel-row-2", "#tel-row-3"],
+        { opacity: 0, x: 18 },
+        { opacity: 1, x: 0, duration: 0.34, stagger: 0.1, ease: "power2.out" },
+        3.16
+      );
+
+      // Steady museum hold 4.00s -> 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "launch-api-circuit-flow",
+  "type": "hyperframes:block",
+  "title": "瑞士工程图纸风 API 请求流",
+  "description": "Swiss architectural schematic API request/response pipeline on warm drafting paper with 2px ink nodes, orthogonal 90-degree SVG circuit traces, cobalt request pulse, emerald 200 OK return trace, and unfolding JSON response blueprint panel.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "launch",
+    "api",
+    "architecture",
+    "circuit",
+    "swiss",
+    "developer",
+    "json",
+    "pipeline"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-api-circuit-flow.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
