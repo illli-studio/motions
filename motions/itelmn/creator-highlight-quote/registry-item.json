@@ -1,0 +1,37 @@
+{
+  "name": "creator-highlight-quote",
+  "type": "hyperframes:block",
+  "title": "重点金句荧光笔划词卡 (Highlight Quote)",
+  "description": "Editorial magazine quote card on warm ivory with blur-clear typography, realistic marker-yellow highlighter sweep behind the key phrase, and steady print-grade hold.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "quote",
+    "highlighter",
+    "editorial",
+    "creator",
+    "typography",
+    "chinese"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-highlight-quote.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
