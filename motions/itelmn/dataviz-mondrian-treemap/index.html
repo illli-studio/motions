@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"海报主标题","default":"预算分配 · 100% 占比拆解"},
+    {"id":"b1-label","type":"string","label":"色块 1 名称","default":"核心研发"},
+    {"id":"b1-pct","type":"number","label":"色块 1 占比(%)","default":42,"min":1,"max":90,"step":1},
+    {"id":"b2-label","type":"string","label":"色块 2 名称","default":"算力基建"},
+    {"id":"b2-pct","type":"number","label":"色块 2 占比(%)","default":24,"min":1,"max":90,"step":1},
+    {"id":"b3-label","type":"string","label":"色块 3 名称","default":"产品设计"},
+    {"id":"b3-pct","type":"number","label":"色块 3 占比(%)","default":16,"min":1,"max":90,"step":1},
+    {"id":"b4-label","type":"string","label":"色块 4 名称","default":"增长营销"},
+    {"id":"b4-pct","type":"number","label":"色块 4 占比(%)","default":11,"min":1,"max":90,"step":1},
+    {"id":"b5-label","type":"string","label":"色块 5 名称","default":"社区运营"},
+    {"id":"b5-pct","type":"number","label":"色块 5 占比(%)","default":7,"min":1,"max":90,"step":1}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蒙德里安色块占比图 · Mondrian Treemap</title>
+  <style>
+    :root {
+      --ink-grid: #141414;
+      --paper-header: #F6F3EC;
+      --paper-undercoat: #E7E2D8;
+      --pigment-cobalt: #1E40AF;
+      --pigment-ochre: #D97706;
+      --pigment-green: #047857;
+      --pigment-chalk: #EFECE6;
+      --pigment-crimson: #BE123C;
+      --ink-light: #F8FAFC;
+      --ink-dark: #141414;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink-grid);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink-grid);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 5px;
+      background: var(--ink-grid);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Top Editorial Header Band */
+    .header-band {
+      height: 144px;
+      flex-shrink: 0;
+      display: flex;
+      gap: 5px;
+      background: var(--ink-grid);
+    }
+
+    .header-title-cell {
+      flex: 1;
+      background: var(--paper-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 44px;
+      overflow: hidden;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mondrian-swatch-bar {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 44px;
+      border: 2px solid var(--ink-grid);
+    }
+
+    .swatch-cobalt { background: var(--pigment-cobalt); }
+    .swatch-ochre { background: var(--pigment-ochre); }
+    .swatch-green { background: var(--pigment-green); }
+    .swatch-crimson { background: var(--pigment-crimson); }
+
+    .poster-title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--ink-dark);
+    }
+
+    .header-edition {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #4A4640;
+      white-space: nowrap;
+    }
+
+    .header-total-cell {
+      width: 310px;
+      flex-shrink: 0;
+      background: var(--paper-header);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 28px;
+    }
+
+    .total-label {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #4A4640;
+    }
+
+    .total-value {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dark);
+    }
+
+    /* Mondrian Treemap Grid (exact 42 / 24 / 16 / 11 / 7 area split) */
+    .treemap-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 5px;
+      background: var(--ink-grid);
+    }
+
+    .col-left {
+      flex: 42 1 0%;
+      display: flex;
+      min-width: 0;
+    }
+
+    .col-right {
+      flex: 58 1 0%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .row-right-top {
+      flex: 24 1 0%;
+      display: flex;
+      min-height: 0;
+    }
+
+    .row-right-bottom {
+      flex: 34 1 0%;
+      display: flex;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .sub-bottom-left {
+      flex: 16 1 0%;
+      display: flex;
+      min-width: 0;
+    }
+
+    .sub-bottom-right {
+      flex: 18 1 0%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .sub-br-top {
+      flex: 11 1 0%;
+      display: flex;
+      min-height: 0;
+    }
+
+    .sub-br-bottom {
+      flex: 7 1 0%;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Cell container & pigment wipe layer */
+    .cell-slot {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--paper-undercoat);
+      overflow: hidden;
+    }
+
+    .pigment-block {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      padding: 30px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pigment-1 {
+      background: var(--pigment-cobalt);
+      color: var(--ink-light);
+    }
+
+    .pigment-2 {
+      background: var(--pigment-ochre);
+      color: var(--ink-dark);
+    }
+
+    .pigment-3 {
+      background: var(--pigment-green);
+      color: var(--ink-light);
+    }
+
+    .pigment-4 {
+      background: var(--pigment-chalk);
+      color: var(--ink-dark);
+    }
+
+    .pigment-5 {
+      background: var(--pigment-crimson);
+      color: var(--ink-light);
+      padding: 20px 30px;
+    }
+
+    /* Top-left cell meta & bold category label */
+    .cell-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pigment-5 .cell-header {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cell-index {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0.78;
+    }
+
+    .cell-label {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .pigment-2 .cell-label { font-size: 40px; }
+    .pigment-3 .cell-label { font-size: 38px; }
+    .pigment-4 .cell-label { font-size: 34px; }
+    .pigment-5 .cell-label { font-size: 32px; }
+
+    /* Monumental cropped percentage numerals */
+    .cell-numeral {
+      position: absolute;
+      right: 22px;
+      bottom: -18px;
+      z-index: 1;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      line-height: 0.86;
+      letter-spacing: -0.055em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .num-1 {
+      font-size: 276px;
+      right: 24px;
+      bottom: -26px;
+    }
+
+    .num-2 {
+      font-size: 214px;
+      right: 28px;
+      bottom: -22px;
+    }
+
+    .num-3 {
+      font-size: 184px;
+      right: 18px;
+      bottom: -18px;
+    }
+
+    .num-4 {
+      font-size: 156px;
+      right: 18px;
+      bottom: -16px;
+    }
+
+    .num-5 {
+      font-size: 130px;
+      right: 20px;
+      bottom: -14px;
+    }
+
+    .num-pct-sign {
+      font-size: 0.56em;
+      font-weight: 800;
+      margin-left: 2px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="dataviz-mondrian-treemap"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="mondrian-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <!-- Top Editorial Header Band -->
+      <header id="header-band" class="header-band">
+        <div class="header-title-cell">
+          <div class="header-title-group">
+            <div id="swatch-bar" class="mondrian-swatch-bar">
+              <span class="swatch-dot swatch-cobalt"></span>
+              <span class="swatch-dot swatch-ochre"></span>
+              <span class="swatch-dot swatch-green"></span>
+              <span class="swatch-dot swatch-crimson"></span>
+            </div>
+            <h1 id="poster-title" class="poster-title" data-var-text="title">预算分配 · 100% 占比拆解</h1>
+          </div>
+          <span id="header-edition" class="header-edition">TREEMAP · DE STIJL</span>
+        </div>
+        <div class="header-total-cell">
+          <span class="total-label">SUM</span>
+          <span id="total-value" class="total-value">100%</span>
+        </div>
+      </header>
+
+      <!-- Full-Bleed Asymmetric Mondrian Treemap -->
+      <main class="treemap-stage">
+        <!-- Block 1: 42% Deep Cobalt -->
+        <div id="layout-col-left" class="col-left">
+          <div class="cell-slot">
+            <div id="block-1" class="pigment-block pigment-1">
+              <div id="meta-1" class="cell-header">
+                <span class="cell-index">01 / CORE</span>
+                <span class="cell-label" data-var-text="b1-label">核心研发</span>
+              </div>
+              <div id="num-1" class="cell-numeral num-1"><span id="val-1">0</span><span class="num-pct-sign">%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 58% Column -->
+        <div id="layout-col-right" class="col-right">
+          <!-- Block 2: 24% Warm Ochre -->
+          <div id="layout-right-top" class="row-right-top">
+            <div class="cell-slot">
+              <div id="block-2" class="pigment-block pigment-2">
+                <div id="meta-2" class="cell-header">
+                  <span class="cell-index">02 / INFRA</span>
+                  <span class="cell-label" data-var-text="b2-label">算力基建</span>
+                </div>
+                <div id="num-2" class="cell-numeral num-2"><span id="val-2">0</span><span class="num-pct-sign">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 34% Row -->
+          <div id="layout-right-bottom" class="row-right-bottom">
+            <!-- Block 3: 16% Botanical Green -->
+            <div id="layout-bottom-left" class="sub-bottom-left">
+              <div class="cell-slot">
+                <div id="block-3" class="pigment-block pigment-3">
+                  <div id="meta-3" class="cell-header">
+                    <span class="cell-index">03 / DESIGN</span>
+                    <span class="cell-label" data-var-text="b3-label">产品设计</span>
+                  </div>
+                  <div id="num-3" class="cell-numeral num-3"><span id="val-3">0</span><span class="num-pct-sign">%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom-Right 18% Column -->
+            <div id="layout-bottom-right" class="sub-bottom-right">
+              <!-- Block 4: 11% Warm Chalk -->
+              <div id="layout-br-top" class="sub-br-top">
+                <div class="cell-slot">
+                  <div id="block-4" class="pigment-block pigment-4">
+                    <div id="meta-4" class="cell-header">
+                      <span class="cell-index">04 / GROWTH</span>
+                      <span class="cell-label" data-var-text="b4-label">增长营销</span>
+                    </div>
+                    <div id="num-4" class="cell-numeral num-4"><span id="val-4">0</span><span class="num-pct-sign">%</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Block 5: 7% Crimson -->
+              <div id="layout-br-bottom" class="sub-br-bottom">
+                <div class="cell-slot">
+                  <div id="block-5" class="pigment-block pigment-5">
+                    <div id="meta-5" class="cell-header">
+                      <span class="cell-index">05</span>
+                      <span class="cell-label" data-var-text="b5-label">社区运营</span>
+                    </div>
+                    <div id="num-5" class="cell-numeral num-5"><span id="val-5">0</span><span class="num-pct-sign">%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "dataviz-mondrian-treemap";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      function readPct(key, fallback) {
+        const n = Number(vars[key]);
+        return Number.isFinite(n) && n > 0 ? n : fallback;
+      }
+
+      const pcts = [
+        readPct("b1-pct", 42),
+        readPct("b2-pct", 24),
+        readPct("b3-pct", 16),
+        readPct("b4-pct", 11),
+        readPct("b5-pct", 7)
+      ];
+
+      // Dynamically keep exact visual area proportions when variables change
+      const sumRight = pcts[1] + pcts[2] + pcts[3] + pcts[4];
+      const sumBottom = pcts[2] + pcts[3] + pcts[4];
+      const sumBR = pcts[3] + pcts[4];
+      const totalPct = pcts[0] + sumRight;
+
+      document.getElementById("layout-col-left").style.flex = `${pcts[0]} 1 0%`;
+      document.getElementById("layout-col-right").style.flex = `${sumRight} 1 0%`;
+      document.getElementById("layout-right-top").style.flex = `${pcts[1]} 1 0%`;
+      document.getElementById("layout-right-bottom").style.flex = `${sumBottom} 1 0%`;
+      document.getElementById("layout-bottom-left").style.flex = `${pcts[2]} 1 0%`;
+      document.getElementById("layout-bottom-right").style.flex = `${sumBR} 1 0%`;
+      document.getElementById("layout-br-top").style.flex = `${pcts[3]} 1 0%`;
+      document.getElementById("layout-br-bottom").style.flex = `${pcts[4]} 1 0%`;
+
+      const totalEl = document.getElementById("total-value");
+      totalEl.textContent = `${Math.round(totalPct)}%`;
+
+      // Geometric clip-path wipe directions for the 5 Mondrian cells
+      const clipFroms = [
+        "inset(0% 100% 0% 0%)", // Block 1: Left-to-right wipe
+        "inset(100% 0% 0% 0%)", // Block 2: Bottom-to-top wipe
+        "inset(0% 0% 100% 0%)", // Block 3: Top-to-bottom wipe
+        "inset(0% 0% 0% 100%)", // Block 4: Right-to-left wipe
+        "inset(100% 0% 0% 0%)"  // Block 5: Bottom-to-top wipe
+      ];
+
+      const wipeStarts = [0.30, 0.72, 1.14, 1.54, 1.94];
+      const wipeDurs = [0.85, 0.80, 0.78, 0.76, 0.76];
+
+      // Deterministic initial states outside timeline
+      gsap.set("#poster-title", { opacity: 0, y: 18 });
+      gsap.set("#swatch-bar", { opacity: 0, x: -16 });
+      gsap.set("#header-edition", { opacity: 0 });
+      gsap.set("#total-value", { opacity: 0, y: 14 });
+
+      const counterStates = [];
+      for (let i = 0; i < 5; i++) {
+        const n = i + 1;
+        counterStates.push({ val: 0 });
+        document.getElementById(`val-${n}`).textContent = "0";
+        gsap.set(`#block-${n}`, { clipPath: clipFroms[i] });
+        gsap.set(`#meta-${n}`, { opacity: 0, y: 16 });
+        gsap.set(`#num-${n}`, { opacity: 0, y: 24 });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.36s: Top editorial header band lands
+      tl.fromTo(
+        "#swatch-bar",
+        { opacity: 0, x: -16 },
+        { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#poster-title",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+        0.04
+      );
+      tl.fromTo(
+        "#header-edition",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: "power2.out" },
+        0.1
+      );
+      tl.fromTo(
+        "#total-value",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" },
+        0.12
+      );
+
+      // 0.30 - 2.80s: 5 asymmetric Mondrian pigment cells geometrically unfold via clip-path inset wipes
+      for (let i = 0; i < 5; i++) {
+        const n = i + 1;
+        const tStart = wipeStarts[i];
+        const dur = wipeDurs[i];
+        const targetVal = pcts[i];
+        const valEl = document.getElementById(`val-${n}`);
+        const stateObj = counterStates[i];
+
+        tl.fromTo(
+          `#block-${n}`,
+          { clipPath: clipFroms[i] },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: dur, ease: "power4.out" },
+          tStart
+        );
+
+        tl.fromTo(
+          `#meta-${n}`,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+          tStart + 0.14
+        );
+
+        tl.fromTo(
+          `#num-${n}`,
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+          tStart + 0.12
+        );
+
+        tl.fromTo(
+          stateObj,
+          { val: 0 },
+          {
+            val: targetVal,
+            duration: 0.95,
+            ease: "power3.out",
+            onUpdate: function () {
+              valEl.textContent = String(Math.round(stateObj.val));
+            }
+          },
+          tStart + 0.14
+        );
+      }
+
+      // Holds dead still 3.30 - 5.50s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

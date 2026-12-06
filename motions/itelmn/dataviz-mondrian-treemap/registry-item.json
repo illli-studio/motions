@@ -1,0 +1,39 @@
+{
+  "name": "dataviz-mondrian-treemap",
+  "type": "hyperframes:block",
+  "title": "蒙德里安色块占比图",
+  "description": "Piet Mondrian × Modernist data poster treemap with full-bleed 5px #141414 architectural ink dividers, 5 curated flat pigment blocks in exact visual area proportions (42/24/16/11/7), clip-path geometric wipes, and monumental cropped percentage counters.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "dataviz",
+    "treemap",
+    "mondrian",
+    "percentage",
+    "breakdown",
+    "budget",
+    "modernist",
+    "poster"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-mondrian-treemap.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
