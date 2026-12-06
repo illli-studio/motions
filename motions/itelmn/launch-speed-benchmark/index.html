@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"测速主标题","default":"RENDER ENGINE BENCHMARK"},
+    {"id":"fast-label","type":"string","label":"高速赛道标签","default":"新引擎"},
+    {"id":"fast-time","type":"string","label":"高速赛道耗时","default":"14ms"},
+    {"id":"slow-label","type":"string","label":"传统赛道标签","default":"传统渲染"},
+    {"id":"slow-time","type":"string","label":"传统赛道耗时","default":"420ms"},
+    {"id":"multiplier","type":"string","label":"速度倍率徽章","default":"30× FASTER"},
+    {"id":"color-yellow","type":"color","label":"赛车黄主色","default":"#FACC15"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赛道级性能测速对比仪表 · Speed Benchmark</title>
+  <style>
+    :root {
+      --bg-carbon: #121315;
+      --bg-lane: #191B1F;
+      --bg-lane-inset: #101114;
+      --ink-light: #F4F4F5;
+      --ink-muted: #A1A1AA;
+      --ink-dim: #71717A;
+      --steel-bar: #52525B;
+      --steel-edge: #71717A;
+      --rule-line: rgba(244, 244, 245, 0.14);
+      --rule-strong: rgba(244, 244, 245, 0.28);
+      --color-yellow: #FACC15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-carbon);
+      color: var(--ink-light);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-carbon);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Matte carbon diagonal micro-weave */
+    .carbon-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 2px,
+          transparent 2px,
+          transparent 10px
+        );
+    }
+
+    /* Subtle vertical telemetry gridlines */
+    .telemetry-grid {
+      position: absolute;
+      left: 96px;
+      top: 196px;
+      width: 1624px;
+      height: 704px;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(244, 244, 245, 0.06) 1px, transparent 1px);
+      background-size: 324.8px 100%;
+    }
+
+    /* Structural Header & Footer Rules */
+    .h-rule {
+      position: absolute;
+      left: 96px;
+      width: 1728px;
+      height: 2px;
+      background: var(--rule-line);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    .h-rule-top {
+      top: 188px;
+    }
+
+    .h-rule-mid {
+      top: 544px;
+      background: rgba(244, 244, 245, 0.08);
+    }
+
+    .h-rule-bottom {
+      top: 904px;
+      background: var(--rule-strong);
+    }
+
+    /* Top Telemetry Header */
+    .header-band {
+      position: absolute;
+      left: 96px;
+      top: 52px;
+      width: 1728px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .yellow-slug {
+      width: 10px;
+      height: 76px;
+      background: var(--color-yellow);
+      flex-shrink: 0;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .main-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 50px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.04;
+      color: var(--ink-light);
+      text-transform: uppercase;
+    }
+
+    .sub-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* Motorsport Start Gantry Lights */
+    .start-gantry {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      background: #1A1C21;
+      border: 1.5px solid var(--rule-line);
+    }
+
+    .gantry-lamp {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2C2F37;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .gantry-lamp.is-armed {
+      background: #EF4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+    }
+
+    .gantry-lamp.is-go {
+      background: var(--color-yellow);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.78);
+    }
+
+    .stopwatch-box {
+      min-width: 284px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      background: #1A1C21;
+      border: 1.5px solid var(--rule-strong);
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .stopwatch-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-yellow);
+      line-height: 1;
+    }
+
+    .stopwatch-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Checkered-Flag Finish Line (Right side at x=1720px) */
+    .finish-line-assembly {
+      position: absolute;
+      left: 1712px;
+      top: 196px;
+      width: 112px;
+      height: 708px;
+      z-index: 8;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .finish-laser {
+      width: 4px;
+      height: 100%;
+      background: rgba(250, 204, 21, 0.45);
+    }
+
+    .checkered-strip {
+      width: 32px;
+      height: 100%;
+      background-color: #121315;
+      background-image:
+        linear-gradient(45deg, #F4F4F5 25%, transparent 25%),
+        linear-gradient(-45deg, #F4F4F5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #F4F4F5 75%),
+        linear-gradient(-45deg, transparent 75%, #F4F4F5 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      border-left: 2px solid #F4F4F5;
+      border-right: 2px solid #F4F4F5;
+    }
+
+    .finish-flash {
+      position: absolute;
+      left: -6px;
+      top: 0;
+      width: 46px;
+      height: 100%;
+      background: var(--color-yellow);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .finish-flag-label {
+      margin-left: 16px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Start Gate Vertical Line (Left side at x=96px) */
+    .start-gate-line {
+      position: absolute;
+      left: 96px;
+      top: 196px;
+      width: 4px;
+      height: 708px;
+      background: #EF4444;
+      z-index: 9;
+      transform-origin: top center;
+    }
+
+    /* Race Track Lanes */
+    .track-lane {
+      position: absolute;
+      left: 96px;
+      width: 1616px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 5;
+    }
+
+    .track-lane-fast {
+      top: 238px;
+    }
+
+    .track-lane-slow {
+      top: 590px;
+    }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 24px;
+    }
+
+    .lane-title-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .lane-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 4px;
+      background: var(--color-yellow);
+      color: #121315;
+    }
+
+    .lane-num.is-legacy {
+      background: #2C2F36;
+      color: #A1A1AA;
+    }
+
+    .lane-name {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--ink-light);
+      letter-spacing: -0.01em;
+    }
+
+    .lane-name.is-legacy {
+      color: var(--ink-muted);
+    }
+
+    .lane-sep {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      color: var(--ink-dim);
+    }
+
+    .lane-target-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--color-yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lane-target-time.is-legacy {
+      color: var(--ink-muted);
+    }
+
+    .lane-live-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .lane-live-timer.is-fast {
+      color: var(--color-yellow);
+    }
+
+    /* Track Rail */
+    .track-rail {
+      position: relative;
+      width: 1616px;
+      height: 156px;
+      background: var(--bg-lane);
+      border: 1.5px solid var(--rule-line);
+      border-right: none;
+      overflow: hidden;
+    }
+
+    .track-rail-inner-line {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+      background: rgba(244, 244, 245, 0.08);
+      pointer-events: none;
+    }
+
+    /* Fast Racing-Yellow Bar */
+    .bar-fast {
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 1616px;
+      height: 128px;
+      background: linear-gradient(90deg, #D4A90B 0%, var(--color-yellow) 78%, #FEF08A 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .bar-fast-stripes {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -60deg,
+        rgba(18, 19, 21, 0.12) 0px,
+        rgba(18, 19, 21, 0.12) 14px,
+        transparent 14px,
+        transparent 38px
+      );
+    }
+
+    /* Slow Muted-Steel Bar */
+    .bar-slow {
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 1616px;
+      height: 128px;
+      background: linear-gradient(90deg, #3F3F46 0%, var(--steel-bar) 90%, var(--steel-edge) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .bar-slow-stripes {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(18, 19, 21, 0.24) 0px,
+        rgba(18, 19, 21, 0.24) 10px,
+        transparent 10px,
+        transparent 24px
+      );
+    }
+
+    /* Finish Stamps Inside Rails */
+    .done-stamp-fast {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 14px 28px;
+      border-radius: 6px;
+      background: #121315;
+      border: 3px solid #121315;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 6;
+      opacity: 0;
+    }
+
+    .done-check {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--color-yellow);
+    }
+
+    .done-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #F4F4F5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .done-stamp-slow {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 12px 24px;
+      border-radius: 6px;
+      background: rgba(18, 19, 21, 0.85);
+      border: 2px solid #71717A;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #D4D4D8;
+      z-index: 6;
+      opacity: 0;
+    }
+
+    /* Monumental Angled Racing-Yellow Multiplier Badge (30x FASTER) */
+    .multiplier-badge-wrap {
+      position: absolute;
+      right: 236px;
+      top: 444px;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .multiplier-badge {
+      position: relative;
+      padding: 24px 54px;
+      background: var(--color-yellow);
+      color: #121315;
+      transform: rotate(-6deg);
+      border: 4px solid #121315;
+      box-shadow:
+        12px 12px 0px #121315,
+        12px 12px 0px 3px var(--color-yellow),
+        0 28px 60px rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .badge-bolt {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #121315;
+      flex-shrink: 0;
+    }
+
+    .multiplier-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 86px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 0.96;
+      color: #121315;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Architectural Ruler Ticks Along Bottom */
+    .ruler-band {
+      position: absolute;
+      left: 96px;
+      top: 904px;
+      width: 1616px;
+      height: 124px;
+      z-index: 6;
+    }
+
+    .ruler-svg {
+      width: 1616px;
+      height: 44px;
+      display: block;
+    }
+
+    .ruler-labels {
+      margin-top: 10px;
+      width: 1616px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .ruler-labels span.is-accent {
+      color: var(--color-yellow);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-speed-benchmark"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="carbon-texture"></div>
+      <div class="telemetry-grid"></div>
+
+      <div class="h-rule h-rule-top" id="rule-top"></div>
+      <div class="h-rule h-rule-mid" id="rule-mid"></div>
+      <div class="h-rule h-rule-bottom" id="rule-bottom"></div>
+
+      <!-- Top Telemetry Header -->
+      <header class="header-band" id="header-band">
+        <div class="header-left">
+          <div class="yellow-slug"></div>
+          <div class="title-stack">
+            <h1 class="main-title" data-var="title">RENDER ENGINE BENCHMARK</h1>
+            <div class="sub-telemetry">
+              <span>TRACK TELEMETRY</span>
+              <span>//</span>
+              <span>COLD START TO FIRST FRAME</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="start-gantry">
+            <div class="gantry-lamp" id="lamp-1"></div>
+            <div class="gantry-lamp" id="lamp-2"></div>
+            <div class="gantry-lamp" id="lamp-3"></div>
+          </div>
+          <div class="stopwatch-box">
+            <span class="stopwatch-value" id="main-stopwatch">000</span>
+            <span class="stopwatch-unit" id="stopwatch-unit">ms</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Start Gate Line -->
+      <div class="start-gate-line" id="start-gate-line"></div>
+
+      <!-- Checkered Finish Line Assembly -->
+      <div class="finish-line-assembly" id="finish-line">
+        <div class="finish-laser"></div>
+        <div class="checkered-strip"></div>
+        <div class="finish-flash" id="finish-flash"></div>
+        <div class="finish-flag-label">FINISH LINE</div>
+      </div>
+
+      <!-- TRACK 01: Hero Racing-Yellow Track -->
+      <section class="track-lane track-lane-fast" id="lane-fast">
+        <div class="lane-header">
+          <div class="lane-title-group">
+            <span class="lane-num">01</span>
+            <span class="lane-name" data-var="fast-label">新引擎</span>
+            <span class="lane-sep">·</span>
+            <span class="lane-target-time" data-var="fast-time">14ms</span>
+          </div>
+          <div class="lane-live-timer is-fast" id="fast-live-timer">0ms</div>
+        </div>
+        <div class="track-rail">
+          <div class="track-rail-inner-line"></div>
+          <div class="bar-fast" id="bar-fast">
+            <div class="bar-fast-stripes"></div>
+          </div>
+          <div class="done-stamp-fast" id="done-stamp-fast">
+            <span class="done-check">✓</span>
+            <span class="done-text" id="done-stamp-fast-text">DONE 14ms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRACK 02: Legacy Muted-Steel Track -->
+      <section class="track-lane track-lane-slow" id="lane-slow">
+        <div class="lane-header">
+          <div class="lane-title-group">
+            <span class="lane-num is-legacy">02</span>
+            <span class="lane-name is-legacy" data-var="slow-label">传统渲染</span>
+            <span class="lane-sep">·</span>
+            <span class="lane-target-time is-legacy" data-var="slow-time">420ms</span>
+          </div>
+          <div class="lane-live-timer" id="slow-live-timer">0ms</div>
+        </div>
+        <div class="track-rail">
+          <div class="track-rail-inner-line"></div>
+          <div class="bar-slow" id="bar-slow">
+            <div class="bar-slow-stripes"></div>
+          </div>
+          <div class="done-stamp-slow" id="done-stamp-slow">420ms</div>
+        </div>
+      </section>
+
+      <!-- Monumental Angled Racing-Yellow Multiplier Badge -->
+      <div class="multiplier-badge-wrap" id="multiplier-badge">
+        <div class="multiplier-badge">
+          <span class="badge-bolt"></span>
+          <span class="multiplier-text" data-var="multiplier">30× FASTER</span>
+          <span class="badge-bolt"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Architectural Ruler -->
+      <footer class="ruler-band" id="ruler-band">
+        <svg class="ruler-svg" viewBox="0 0 1616 44" preserveAspectRatio="none" id="ruler-svg"></svg>
+        <div class="ruler-labels">
+          <span>0%</span>
+          <span>20%</span>
+          <span>40%</span>
+          <span>60%</span>
+          <span>80%</span>
+          <span class="is-accent">100% FINISH</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const DEFAULTS = {
+        'title': 'RENDER ENGINE BENCHMARK',
+        'fast-label': '新引擎',
+        'fast-time': '14ms',
+        'slow-label': '传统渲染',
+        'slow-time': '420ms',
+        'multiplier': '30× FASTER',
+        'color-yellow': '#FACC15'
+      };
+
+      const incoming = window.__HYPERFRAMES_VARIABLES__ || {};
+      const vars = Object.assign({}, DEFAULTS, incoming);
+
+      document.documentElement.style.setProperty('--color-yellow', vars['color-yellow']);
+      document.querySelectorAll('[data-var]').forEach(function (el) {
+        const key = el.getAttribute('data-var');
+        if (vars[key] !== undefined && vars[key] !== null) {
+          el.textContent = String(vars[key]);
+        }
+      });
+
+      // Parse numeric targets & units from fast-time and slow-time
+      function parseMetric(raw, fallbackNum, fallbackUnit) {
+        const str = String(raw || '').trim();
+        const m = str.match(/^([\d.]+)\s*(.*)$/);
+        if (!m) return { num: fallbackNum, unit: fallbackUnit, raw: str };
+        return { num: parseFloat(m[1]), unit: m[2] || fallbackUnit, raw: str };
+      }
+
+      const fastMetric = parseMetric(vars['fast-time'], 14, 'ms');
+      const slowMetric = parseMetric(vars['slow-time'], 420, 'ms');
+
+      document.getElementById('done-stamp-fast-text').textContent = 'DONE ' + fastMetric.raw;
+      document.getElementById('done-stamp-slow').textContent = 'FINISHED · ' + slowMetric.raw;
+      document.getElementById('stopwatch-unit').textContent = slowMetric.unit;
+
+      // Build crisp architectural ruler ticks via SVG
+      const rulerSvg = document.getElementById('ruler-svg');
+      const ns = 'http://www.w3.org/2000/svg';
+      const totalTicks = 50;
+      for (let i = 0; i <= totalTicks; i++) {
+        const x = (i / totalTicks) * 1614 + 1;
+        const isMajor = i % 10 === 0;
+        const isMid = i % 5 === 0 && !isMajor;
+        const h = isMajor ? 38 : (isMid ? 24 : 14);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', x.toFixed(1));
+        line.setAttribute('y1', '0');
+        line.setAttribute('x2', x.toFixed(1));
+        line.setAttribute('y2', String(h));
+        line.setAttribute('stroke', isMajor ? (i === totalTicks ? 'var(--color-yellow)' : '#F4F4F5') : 'rgba(244,244,245,0.34)');
+        line.setAttribute('stroke-width', isMajor ? '2.5' : '1.5');
+        rulerSvg.appendChild(line);
+      }
+
+      const lamp1 = document.getElementById('lamp-1');
+      const lamp2 = document.getElementById('lamp-2');
+      const lamp3 = document.getElementById('lamp-3');
+      const mainStopwatch = document.getElementById('main-stopwatch');
+      const fastLiveTimer = document.getElementById('fast-live-timer');
+      const slowLiveTimer = document.getElementById('slow-live-timer');
+
+      function updateLamps(t) {
+        lamp1.className = 'gantry-lamp' + (t >= 0.05 && t < 0.30 ? ' is-armed' : (t >= 0.30 ? ' is-go' : ''));
+        lamp2.className = 'gantry-lamp' + (t >= 0.16 && t < 0.30 ? ' is-armed' : (t >= 0.30 ? ' is-go' : ''));
+        lamp3.className = 'gantry-lamp' + (t >= 0.30 ? ' is-go' : '');
+      }
+
+      // Deterministic initial state via gsap.set
+      gsap.set(['#rule-top', '#rule-mid', '#rule-bottom'], { scaleX: 0 });
+      gsap.set('#header-band', { opacity: 0, y: -18 });
+      gsap.set(['#lane-fast', '#lane-slow'], { opacity: 0, y: 18 });
+      gsap.set('#finish-line', { opacity: 0 });
+      gsap.set('#ruler-band', { opacity: 0, y: 12 });
+      gsap.set('#start-gate-line', { scaleY: 1, opacity: 0.95 });
+      gsap.set('#bar-fast', { scaleX: 0 });
+      gsap.set('#bar-slow', { scaleX: 0 });
+      gsap.set('#done-stamp-fast', { opacity: 0, scale: 1.32 });
+      gsap.set('#done-stamp-slow', { opacity: 0, x: 16 });
+      gsap.set('#finish-flash', { opacity: 0 });
+      gsap.set('#multiplier-badge', { opacity: 0, scale: 1.48, y: -24 });
+
+      const counters = { fast: 0, slow: 0, main: 0 };
+
+      function renderCounters() {
+        fastLiveTimer.textContent = Math.round(counters.fast) + fastMetric.unit;
+        slowLiveTimer.textContent = Math.round(counters.slow) + slowMetric.unit;
+        mainStopwatch.textContent = String(Math.round(counters.main)).padStart(3, '0');
+      }
+      renderCounters();
+      updateLamps(0);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s - 0.28s: Pit-wall telemetry stage snap-in
+      tl.to(['#rule-top', '#rule-mid', '#rule-bottom'], { scaleX: 1, duration: 0.26, stagger: 0.04, ease: 'power3.out' }, 0.0)
+        .to('#header-band', { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out' }, 0.02)
+        .to(['#lane-fast', '#lane-slow'], { opacity: 1, y: 0, duration: 0.26, stagger: 0.05, ease: 'power2.out' }, 0.04)
+        .to(['#finish-line', '#ruler-band'], { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out' }, 0.06);
+
+      // 0.30s: START GATE DROPS!
+      tl.to('#start-gate-line', { scaleY: 0, opacity: 0, duration: 0.16, ease: 'power3.in' }, 0.30);
+
+      // 0.30s - 0.95s (0.65s duration): Top Racing-Yellow Bar ROCKETS across (power4.out)
+      tl.to('#bar-fast', { scaleX: 1, duration: 0.65, ease: 'power4.out' }, 0.30)
+        .to(counters, { fast: fastMetric.num, duration: 0.65, ease: 'power4.out', onUpdate: renderCounters }, 0.30);
+
+      // 0.95s: Fast Bar crosses finish line -> Finish flash + ✓ DONE 14ms stamp
+      tl.fromTo('#finish-flash',
+        { opacity: 0 },
+        { opacity: 0.72, duration: 0.08, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false },
+        0.93
+      )
+        .fromTo('#done-stamp-fast',
+          { opacity: 0, scale: 1.36 },
+          { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.9)', immediateRender: false },
+          0.95
+        );
+
+      // 0.30s - 3.20s (2.90s duration): Bottom Muted-Steel Bar crawls slowly all the way
+      tl.to('#bar-slow', { scaleX: 1, duration: 2.90, ease: 'none' }, 0.30)
+        .to(counters, { slow: slowMetric.num, main: slowMetric.num, duration: 2.90, ease: 'none', onUpdate: renderCounters }, 0.30);
+
+      // 1.80s: Monumental Angled Racing-Yellow Badge (30x FASTER) stamps in crisply!
+      tl.fromTo('#multiplier-badge',
+        { opacity: 0, scale: 1.48, y: -24 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.30, ease: 'power4.out', immediateRender: false },
+        1.80
+      )
+        .to('#multiplier-badge', { scale: 1.03, duration: 0.10, yoyo: true, repeat: 1, ease: 'power2.out' }, 2.10);
+
+      // 3.20s: Bottom legacy bar finally finishes
+      tl.fromTo('#done-stamp-slow',
+        { opacity: 0, x: 18 },
+        { opacity: 1, x: 0, duration: 0.24, ease: 'power2.out', immediateRender: false },
+        3.20
+      );
+
+      // Hold cleanly until 5.50s
+      tl.to({}, { duration: 2.06 }, 3.44);
+
+      tl.eventCallback('onUpdate', function () {
+        updateLamps(tl.time());
+        renderCounters();
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['launch-speed-benchmark'] = tl;
+    })();
+  </script>
+</body>
+</html>

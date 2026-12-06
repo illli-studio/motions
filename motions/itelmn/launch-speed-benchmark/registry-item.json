@@ -1,0 +1,38 @@
+{
+  "name": "launch-speed-benchmark",
+  "type": "hyperframes:block",
+  "title": "赛道级性能测速对比仪表",
+  "description": "Porsche Motorsport Telemetry speed benchmark on matte carbon (#121315) pitting a racing-yellow (#FACC15) hero track (14ms in 0.65s with ✓ DONE stamp) against a muted-steel legacy track crawling to 3.2s, checkered finish line, bottom architectural ruler, and a monumental angled 30× FASTER stamp badge.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "benchmark",
+    "speed",
+    "performance",
+    "telemetry",
+    "motorsport",
+    "comparison"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-speed-benchmark.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
