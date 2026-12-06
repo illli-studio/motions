@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"蓝图主标题","default":"三步完成标准化流程拆解"},
+    {"id":"step-1","type":"string","label":"步骤 01 文案","default":"01 拆解需求"},
+    {"id":"step-2","type":"string","label":"步骤 02 文案","default":"02 组装模块"},
+    {"id":"step-3","type":"string","label":"步骤 03 文案","default":"03 一键渲染"},
+    {"id":"color-blueprint","type":"color","label":"普鲁士蓝底色","default":"#0D2B52"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普鲁士蓝图 1-2-3 流程拆解 · Prussian Blueprint 3-Step</title>
+  <style>
+    :root {
+      --color-blueprint: #0D2B52;
+      --chalk-bright: #F8FAFC;
+      --chalk-mid: rgba(248, 250, 252, 0.72);
+      --chalk-line: rgba(248, 250, 252, 0.24);
+      --chalk-grid-major: rgba(248, 250, 252, 0.14);
+      --chalk-grid-minor: rgba(248, 250, 252, 0.055);
+      --draft-yellow: #FDE047;
+      --draft-yellow-soft: rgba(253, 224, 71, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--color-blueprint);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--chalk-bright);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--color-blueprint);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--color-blueprint);
+      background-image:
+        radial-gradient(ellipse 80% 72% at 50% 48%, rgba(255, 255, 255, 0.07) 0%, rgba(0, 0, 0, 0.28) 100%);
+    }
+
+    /* Crisp 1.5px chalk-white architectural drafting grid */
+    .drafting-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--chalk-grid-major) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, var(--chalk-grid-major) 1.5px, transparent 1.5px),
+        linear-gradient(to right, var(--chalk-grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--chalk-grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 30px 30px, 30px 30px;
+      background-position: 60px 60px;
+    }
+
+    /* Architectural double drawing frame */
+    .blueprint-frame {
+      position: absolute;
+      inset: 44px;
+      border: 1.5px solid rgba(248, 250, 252, 0.65);
+      pointer-events: none;
+    }
+
+    .blueprint-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(248, 250, 252, 0.25);
+    }
+
+    /* Corner registration ticks */
+    .reg-mark {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .reg-mark::before,
+    .reg-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--draft-yellow);
+    }
+
+    .reg-mark::before {
+      width: 24px;
+      height: 2px;
+      top: 11px;
+      left: 0;
+    }
+
+    .reg-mark::after {
+      width: 2px;
+      height: 24px;
+      left: 11px;
+      top: 0;
+    }
+
+    .reg-tl { top: 32px; left: 32px; }
+    .reg-tr { top: 32px; right: 32px; }
+    .reg-bl { bottom: 32px; left: 32px; }
+    .reg-br { bottom: 32px; right: 32px; }
+
+    /* Top header + Architectural Title Block */
+    .top-band {
+      position: absolute;
+      top: 76px;
+      left: 84px;
+      right: 84px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .title-cluster {
+      max-width: 1120px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .yellow-pip {
+      width: 14px;
+      height: 14px;
+      background: var(--draft-yellow);
+      flex-shrink: 0;
+    }
+
+    .eyebrow-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--draft-yellow);
+      text-transform: uppercase;
+    }
+
+    .main-title {
+      font-size: 58px;
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      color: var(--chalk-bright);
+    }
+
+    /* Architectural Title Block (top-right) */
+    .title-block {
+      border: 1.5px solid rgba(248, 250, 252, 0.78);
+      background: rgba(7, 23, 46, 0.45);
+      min-width: 510px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      border-bottom: 1.5px solid rgba(248, 250, 252, 0.35);
+    }
+
+    .tb-row:last-child {
+      border-bottom: none;
+    }
+
+    .tb-primary {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--draft-yellow);
+    }
+
+    .tb-meta {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--chalk-bright);
+    }
+
+    /* Full-bleed SVG drafting layer */
+    .blueprint-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Step label callout plaques positioned cleanly beneath each circular node */
+    .step-labels-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .step-plaque {
+      position: absolute;
+      top: 718px;
+      width: 440px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .step-plaque-1 { left: 380px; }
+    .step-plaque-2 { left: 960px; }
+    .step-plaque-3 { left: 1540px; }
+
+    .plaque-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border: 1.5px solid rgba(248, 250, 252, 0.72);
+      background: rgba(7, 24, 48, 0.62);
+    }
+
+    .plaque-box-accent {
+      border-color: var(--draft-yellow);
+      background: rgba(253, 224, 71, 0.12);
+    }
+
+    .plaque-bar {
+      width: 6px;
+      height: 34px;
+      background: var(--draft-yellow);
+      flex-shrink: 0;
+    }
+
+    .step-label-text {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      color: var(--chalk-bright);
+      white-space: nowrap;
+    }
+
+    /* Bottom specification legend strip */
+    .spec-legend {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 72px;
+      height: 82px;
+      border: 1.5px solid rgba(248, 250, 252, 0.65);
+      background: rgba(7, 23, 46, 0.55);
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 1.15fr 0.95fr;
+      z-index: 4;
+    }
+
+    .spec-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 22px;
+      border-right: 1.5px solid rgba(248, 250, 252, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--chalk-bright);
+      white-space: nowrap;
+    }
+
+    .spec-cell:last-child {
+      border-right: none;
+      color: var(--draft-yellow);
+    }
+
+    .spec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--draft-yellow);
+      flex-shrink: 0;
+    }
+
+    .spec-tag {
+      color: var(--draft-yellow);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-3step-blueprint"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="blueprint-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <div id="drafting-grid" class="drafting-grid"></div>
+      <div id="blueprint-frame" class="blueprint-frame"></div>
+
+      <div id="reg-tl" class="reg-mark reg-tl"></div>
+      <div id="reg-tr" class="reg-mark reg-tr"></div>
+      <div id="reg-bl" class="reg-mark reg-bl"></div>
+      <div id="reg-br" class="reg-mark reg-br"></div>
+
+      <!-- Top Header & Architectural Title Block -->
+      <div class="top-band">
+        <div id="title-cluster" class="title-cluster">
+          <div class="eyebrow-row">
+            <span class="yellow-pip"></span>
+            <span class="eyebrow-text">CYANOTYPE SCHEMATIC · 3-STAGE FLOW</span>
+          </div>
+          <h1 id="main-title" class="main-title" data-var-text="title">三步完成标准化流程拆解</h1>
+        </div>
+
+        <div id="title-block" class="title-block">
+          <div class="tb-row">
+            <span class="tb-primary">DWG NO. 03 · PROCESS</span>
+          </div>
+          <div class="tb-row">
+            <span class="tb-meta">SCALE 1:1 · 1920×1080</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precision Blueprint SVG Drafting Layer -->
+      <svg class="blueprint-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Horizontal architectural datum centerline -->
+        <line id="datum-axis" x1="120" y1="510" x2="1800" y2="510" stroke="rgba(248,250,252,0.22)" stroke-width="1.5" stroke-dasharray="10 10" />
+
+        <!-- Dimension baseline & vertical witness lines -->
+        <g id="dimension-group">
+          <line x1="380" y1="828" x2="380" y2="878" stroke="rgba(248,250,252,0.5)" stroke-width="1.5" />
+          <line x1="960" y1="828" x2="960" y2="878" stroke="rgba(248,250,252,0.5)" stroke-width="1.5" />
+          <line x1="1540" y1="828" x2="1540" y2="878" stroke="rgba(248,250,252,0.5)" stroke-width="1.5" />
+          <line id="dim-line-main" x1="356" y1="854" x2="1564" y2="854" stroke="rgba(248,250,252,0.68)" stroke-width="1.5" />
+          <!-- Architectural 45-degree dimension ticks -->
+          <line x1="370" y1="864" x2="390" y2="844" stroke="#FDE047" stroke-width="2.5" />
+          <line x1="950" y1="864" x2="970" y2="844" stroke="#FDE047" stroke-width="2.5" />
+          <line x1="1530" y1="864" x2="1550" y2="844" stroke="#FDE047" stroke-width="2.5" />
+          <!-- Dimension labels (28px mono) -->
+          <rect x="606" y="832" width="128" height="40" fill="var(--color-blueprint)" />
+          <text x="670" y="862" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="600">580mm</text>
+          <rect x="1186" y="832" width="128" height="40" fill="var(--color-blueprint)" />
+          <text x="1250" y="862" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="600">580mm</text>
+        </g>
+
+        <!-- Sweeping Dashed Arc Arrow 1 -> 2 -->
+        <g id="arc-12-group">
+          <path
+            id="arc-12-path"
+            d="M 520 432 Q 670 278 820 432"
+            stroke="#F8FAFC"
+            stroke-width="2.5"
+            stroke-dasharray="12 10"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <polygon id="arc-12-head" points="824,436 798,424 812,406" fill="#FDE047" />
+          <circle id="arc-12-dot" cx="670" cy="355" r="7" fill="#FDE047" />
+          <text id="arc-12-label" x="670" y="328" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700">01→02</text>
+        </g>
+
+        <!-- Sweeping Dashed Arc Arrow 2 -> 3 -->
+        <g id="arc-23-group">
+          <path
+            id="arc-23-path"
+            d="M 1100 432 Q 1250 278 1400 432"
+            stroke="#F8FAFC"
+            stroke-width="2.5"
+            stroke-dasharray="12 10"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <polygon id="arc-23-head" points="1404,436 1378,424 1392,406" fill="#FDE047" />
+          <circle id="arc-23-dot" cx="1250" cy="355" r="7" fill="#FDE047" />
+          <text id="arc-23-label" x="1250" y="328" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700">02→03</text>
+        </g>
+
+        <!-- NODE 01: Center (380, 510) -->
+        <g id="node-1">
+          <circle id="n1-compass" cx="380" cy="510" r="168" stroke="rgba(248,250,252,0.34)" stroke-width="1.5" stroke-dasharray="6 10" />
+          <!-- Cardinal ticks -->
+          <line x1="380" y1="328" x2="380" y2="348" stroke="#FDE047" stroke-width="2" />
+          <line x1="380" y1="672" x2="380" y2="692" stroke="#FDE047" stroke-width="2" />
+          <line x1="198" y1="510" x2="218" y2="510" stroke="rgba(248,250,252,0.6)" stroke-width="2" />
+          <line x1="542" y1="510" x2="562" y2="510" stroke="rgba(248,250,252,0.6)" stroke-width="2" />
+          <!-- Main blueprint stroke circle -->
+          <circle id="n1-ring" cx="380" cy="510" r="140" fill="rgba(255,255,255,0.035)" stroke="#F8FAFC" stroke-width="3" transform="rotate(-90 380 510)" />
+          <circle id="n1-inner" cx="380" cy="510" r="118" stroke="rgba(248,250,252,0.28)" stroke-width="1.5" />
+          <!-- Crosshair & geometric blueprint drafting icon (deconstruct grid) -->
+          <g id="n1-content">
+            <rect x="342" y="424" width="32" height="32" stroke="#F8FAFC" stroke-width="2.2" />
+            <rect x="386" y="424" width="32" height="32" stroke="#FDE047" stroke-width="2.2" stroke-dasharray="5 4" />
+            <rect x="342" y="468" width="32" height="32" stroke="#F8FAFC" stroke-width="2.2" />
+            <rect x="386" y="468" width="32" height="32" stroke="#F8FAFC" stroke-width="2.2" />
+            <text x="380" y="576" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="60" font-weight="800">01</text>
+          </g>
+        </g>
+
+        <!-- NODE 02: Center (960, 510) -->
+        <g id="node-2">
+          <circle id="n2-compass" cx="960" cy="510" r="168" stroke="rgba(248,250,252,0.34)" stroke-width="1.5" stroke-dasharray="6 10" />
+          <line x1="960" y1="328" x2="960" y2="348" stroke="#FDE047" stroke-width="2" />
+          <line x1="960" y1="672" x2="960" y2="692" stroke="#FDE047" stroke-width="2" />
+          <line x1="778" y1="510" x2="798" y2="510" stroke="rgba(248,250,252,0.6)" stroke-width="2" />
+          <line x1="1122" y1="510" x2="1142" y2="510" stroke="rgba(248,250,252,0.6)" stroke-width="2" />
+          <circle id="n2-ring" cx="960" cy="510" r="140" fill="rgba(255,255,255,0.035)" stroke="#F8FAFC" stroke-width="3" transform="rotate(-90 960 510)" />
+          <circle id="n2-inner" cx="960" cy="510" r="118" stroke="rgba(248,250,252,0.28)" stroke-width="1.5" />
+          <!-- Geometric modular assembly icon (interlocking hexagons/layers) -->
+          <g id="n2-content">
+            <polygon points="960,418 1002,442 960,466 918,442" stroke="#FDE047" stroke-width="2.4" fill="rgba(253,224,71,0.12)" />
+            <polyline points="918,464 960,488 1002,464" stroke="#F8FAFC" stroke-width="2.2" fill="none" />
+            <polyline points="918,484 960,508 1002,484" stroke="#F8FAFC" stroke-width="2.2" fill="none" />
+            <text x="960" y="576" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="60" font-weight="800">02</text>
+          </g>
+        </g>
+
+        <!-- NODE 03: Center (1540, 510) -->
+        <g id="node-3">
+          <circle id="n3-compass" cx="1540" cy="510" r="168" stroke="rgba(253,224,71,0.48)" stroke-width="1.8" stroke-dasharray="8 8" />
+          <line x1="1540" y1="328" x2="1540" y2="348" stroke="#FDE047" stroke-width="2.5" />
+          <line x1="1540" y1="672" x2="1540" y2="692" stroke="#FDE047" stroke-width="2.5" />
+          <line x1="1358" y1="510" x2="1378" y2="510" stroke="#FDE047" stroke-width="2" />
+          <line x1="1702" y1="510" x2="1722" y2="510" stroke="#FDE047" stroke-width="2" />
+          <circle id="n3-ring" cx="1540" cy="510" r="140" fill="rgba(253,224,71,0.06)" stroke="#FDE047" stroke-width="3.5" transform="rotate(-90 1540 510)" />
+          <circle id="n3-inner" cx="1540" cy="510" r="118" stroke="rgba(248,250,252,0.4)" stroke-width="1.5" />
+          <!-- Geometric render output icon (precision play prism inside frame) -->
+          <g id="n3-content">
+            <rect x="1498" y="424" width="84" height="72" rx="4" stroke="#F8FAFC" stroke-width="2.2" />
+            <polygon points="1530,444 1530,476 1558,460" fill="#FDE047" />
+            <text x="1540" y="576" text-anchor="middle" fill="#FDE047" font-family="'JetBrains Mono', monospace" font-size="60" font-weight="800">03</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Crisp Step Label Plaques -->
+      <div class="step-labels-layer">
+        <div id="plaque-1" class="step-plaque step-plaque-1">
+          <div class="plaque-box">
+            <span class="plaque-bar"></span>
+            <span class="step-label-text" data-var-text="step-1">01 拆解需求</span>
+          </div>
+        </div>
+
+        <div id="plaque-2" class="step-plaque step-plaque-2">
+          <div class="plaque-box">
+            <span class="plaque-bar"></span>
+            <span class="step-label-text" data-var-text="step-2">02 组装模块</span>
+          </div>
+        </div>
+
+        <div id="plaque-3" class="step-plaque step-plaque-3">
+          <div class="plaque-box plaque-box-accent">
+            <span class="plaque-bar"></span>
+            <span class="step-label-text" data-var-text="step-3">03 一键渲染</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Specification Legend -->
+      <div id="spec-legend" class="spec-legend">
+        <div id="spec-1" class="spec-cell">
+          <span class="spec-tag">S1</span>
+          <span>SPEC · STRUCTURE</span>
+        </div>
+        <div id="spec-2" class="spec-cell">
+          <span class="spec-tag">S2</span>
+          <span>MODULAR · ASSEMBLY</span>
+        </div>
+        <div id="spec-3" class="spec-cell">
+          <span class="spec-tag">S3</span>
+          <span>EXPORT · 1080P/30</span>
+        </div>
+        <div id="spec-4" class="spec-cell">
+          <span class="spec-dot"></span>
+          <span>VERIFIED</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-3step-blueprint";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      if (vars["color-blueprint"]) {
+        document.documentElement.style.setProperty("--color-blueprint", vars["color-blueprint"]);
+      }
+
+      // Exact geometric stroke lengths
+      const ringRadius = 140;
+      const ringCircumference = 2 * Math.PI * ringRadius; // ~879.65
+
+      const arc12 = document.getElementById("arc-12-path");
+      const arc23 = document.getElementById("arc-23-path");
+      const arc12Len = arc12 ? arc12.getTotalLength() : 390;
+      const arc23Len = arc23 ? arc23.getTotalLength() : 390;
+
+      // Deterministic initial states outside timeline
+      gsap.set("#drafting-grid", { opacity: 0 });
+      gsap.set("#blueprint-frame", { opacity: 0, scale: 0.985, transformOrigin: "50% 50%" });
+      gsap.set(".reg-mark", { opacity: 0, scale: 0.4 });
+      gsap.set("#title-cluster", { opacity: 0, y: 24 });
+      gsap.set("#title-block", { opacity: 0, x: 28 });
+      gsap.set("#datum-axis", { opacity: 0, scaleX: 0, transformOrigin: "50% 50%" });
+
+      // Node circles prepared for stroke draw
+      ["#n1-ring", "#n2-ring", "#n3-ring"].forEach(function (sel) {
+        gsap.set(sel, {
+          strokeDasharray: ringCircumference,
+          strokeDashoffset: ringCircumference,
+          opacity: 0
+        });
+      });
+
+      gsap.set(["#n1-compass", "#n2-compass", "#n3-compass"], {
+        opacity: 0,
+        scale: 0.86,
+        rotation: -18,
+        svgOrigin: "0 0"
+      });
+      gsap.set("#n1-compass", { svgOrigin: "380 510" });
+      gsap.set("#n2-compass", { svgOrigin: "960 510" });
+      gsap.set("#n3-compass", { svgOrigin: "1540 510" });
+
+      gsap.set(["#n1-inner", "#n2-inner", "#n3-inner"], { opacity: 0 });
+      gsap.set(["#n1-content", "#n2-content", "#n3-content"], { opacity: 0, y: 18 });
+      gsap.set(["#plaque-1", "#plaque-2", "#plaque-3"], { opacity: 0, y: 24 });
+
+      // Arcs prepared for sweeping draw
+      gsap.set("#arc-12-path", {
+        strokeDasharray: "12 10",
+        opacity: 0,
+        strokeDashoffset: arc12Len
+      });
+      gsap.set("#arc-23-path", {
+        strokeDasharray: "12 10",
+        opacity: 0,
+        strokeDashoffset: arc23Len
+      });
+      gsap.set(["#arc-12-head", "#arc-23-head"], { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" });
+      gsap.set(["#arc-12-dot", "#arc-23-dot"], { opacity: 0, scale: 0, transformOrigin: "50% 50%" });
+      gsap.set(["#arc-12-label", "#arc-23-label"], { opacity: 0, y: 10 });
+
+      // Dimension ruler & bottom spec legend
+      gsap.set("#dimension-group", { opacity: 0, y: 14 });
+      gsap.set("#spec-legend", { opacity: 0, y: 20 });
+      gsap.set(["#spec-1", "#spec-2", "#spec-3", "#spec-4"], { opacity: 0, y: 12 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Blueprint grid, architectural frame, title & title block
+      tl.fromTo(
+        "#drafting-grid",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#blueprint-frame",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "power3.out" },
+        0.04
+      );
+      tl.fromTo(
+        ".reg-mark",
+        { opacity: 0, scale: 0.4 },
+        { opacity: 1, scale: 1, duration: 0.3, stagger: 0.04, ease: "back.out(2)" },
+        0.08
+      );
+      tl.fromTo(
+        "#title-cluster",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#title-block",
+        { opacity: 0, x: 28 },
+        { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#datum-axis",
+        { opacity: 0, scaleX: 0 },
+        { opacity: 1, scaleX: 1, duration: 0.45, ease: "power2.inOut" },
+        0.16
+      );
+
+      // 0.20 - 1.15s: Node 01 draws in
+      tl.fromTo(
+        "#n1-ring",
+        { opacity: 0, strokeDashoffset: ringCircumference },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.78, ease: "power3.inOut" },
+        0.2
+      );
+      tl.fromTo(
+        "#n1-compass",
+        { opacity: 0, scale: 0.86, rotation: -18 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.65, ease: "power2.out" },
+        0.28
+      );
+      tl.fromTo(
+        "#n1-inner",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" },
+        0.48
+      );
+      tl.fromTo(
+        "#n1-content",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.52
+      );
+      tl.fromTo(
+        "#plaque-1",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.64
+      );
+
+      // 1.00 - 1.55s: Sweeping dashed arc 1 -> 2
+      tl.fromTo(
+        "#arc-12-path",
+        { opacity: 0, strokeDashoffset: arc12Len },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" },
+        1.0
+      );
+      tl.fromTo(
+        "#arc-12-head",
+        { opacity: 0, scale: 0.3 },
+        { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.2)" },
+        1.42
+      );
+      tl.fromTo(
+        "#arc-12-dot",
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" },
+        1.26
+      );
+      tl.fromTo(
+        "#arc-12-label",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" },
+        1.3
+      );
+
+      // 1.32 - 2.28s: Node 02 draws in
+      tl.fromTo(
+        "#n2-ring",
+        { opacity: 0, strokeDashoffset: ringCircumference },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.78, ease: "power3.inOut" },
+        1.32
+      );
+      tl.fromTo(
+        "#n2-compass",
+        { opacity: 0, scale: 0.86, rotation: -18 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.65, ease: "power2.out" },
+        1.4
+      );
+      tl.fromTo(
+        "#n2-inner",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" },
+        1.6
+      );
+      tl.fromTo(
+        "#n2-content",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        1.64
+      );
+      tl.fromTo(
+        "#plaque-2",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        1.76
+      );
+
+      // 2.12 - 2.68s: Sweeping dashed arc 2 -> 3
+      tl.fromTo(
+        "#arc-23-path",
+        { opacity: 0, strokeDashoffset: arc23Len },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" },
+        2.12
+      );
+      tl.fromTo(
+        "#arc-23-head",
+        { opacity: 0, scale: 0.3 },
+        { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.2)" },
+        2.54
+      );
+      tl.fromTo(
+        "#arc-23-dot",
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" },
+        2.38
+      );
+      tl.fromTo(
+        "#arc-23-label",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" },
+        2.42
+      );
+
+      // 2.44 - 3.40s: Node 03 draws in with drafting yellow emphasis
+      tl.fromTo(
+        "#n3-ring",
+        { opacity: 0, strokeDashoffset: ringCircumference },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.78, ease: "power3.inOut" },
+        2.44
+      );
+      tl.fromTo(
+        "#n3-compass",
+        { opacity: 0, scale: 0.86, rotation: -18 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.65, ease: "power2.out" },
+        2.52
+      );
+      tl.fromTo(
+        "#n3-inner",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" },
+        2.72
+      );
+      tl.fromTo(
+        "#n3-content",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        2.76
+      );
+      tl.fromTo(
+        "#plaque-3",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        2.92
+      );
+
+      // 3.20 - 3.92s: Dimension ticks & bottom specification legend lock in
+      tl.fromTo(
+        "#dimension-group",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        3.2
+      );
+      tl.fromTo(
+        "#spec-legend",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        3.36
+      );
+      tl.fromTo(
+        ["#spec-1", "#spec-2", "#spec-3", "#spec-4"],
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.32, stagger: 0.08, ease: "power2.out" },
+        3.46
+      );
+
+      // Hold steady 4.00 - 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

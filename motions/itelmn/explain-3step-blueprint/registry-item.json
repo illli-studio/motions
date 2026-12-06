@@ -1,0 +1,38 @@
+{
+  "name": "explain-3step-blueprint",
+  "type": "hyperframes:block",
+  "title": "普鲁士蓝图 1-2-3 流程拆解",
+  "description": "Prussian cyanotype architectural blueprint 3-step explainer with chalk-white 1.5px drafting grid, title block, SVG stroke-drawn circular nodes, sweeping dashed arc arrows, dimension ticks, and bottom specification legend.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "explainer",
+    "blueprint",
+    "process",
+    "3-step",
+    "architecture",
+    "cyanotype",
+    "diagram"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-3step-blueprint.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
