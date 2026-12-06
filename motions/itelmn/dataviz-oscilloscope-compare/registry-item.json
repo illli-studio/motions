@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-oscilloscope-compare",
+  "type": "hyperframes:block",
+  "title": "示波器双曲线趋势对决",
+  "description": "Teenage Engineering x Vintage Tektronix phosphor oscilloscope dual-curve comparison with emerald calibration reticle, translucent delta area fill, live scanning measurement cursor, and peak gap lock callout.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "dataviz",
+    "oscilloscope",
+    "comparison",
+    "chart",
+    "trend",
+    "hardware",
+    "tektronix"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-oscilloscope-compare.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
