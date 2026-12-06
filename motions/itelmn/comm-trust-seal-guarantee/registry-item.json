@@ -1,0 +1,38 @@
+{
+  "name": "comm-trust-seal-guarantee",
+  "type": "hyperframes:block",
+  "title": "品质认证印章保障卡",
+  "description": "Swiss horology certification plate on warm cream with fine charcoal engraving rules, a precision stamping SVG circular guarantee seal with gentle bezel rotation, and three animated SVG checkmark commitment rows.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.0,
+  "tags": [
+    "commerce",
+    "trust",
+    "seal",
+    "guarantee",
+    "certification",
+    "swiss",
+    "checklist"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-trust-seal-guarantee.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
