@@ -1,0 +1,38 @@
+{
+  "name": "social-poll-live-vote",
+  "type": "hyperframes:block",
+  "title": "实时投票百分比对决条",
+  "description": "Swiss editorial poll composition on warm archival paper with stark 2.5px ink borders, expressive vector cursor click, synchronized inverted-text vermilion winning bar, live tabular percentages, and a bold WINNER stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "poll",
+    "vote",
+    "bar-chart",
+    "swiss",
+    "editorial",
+    "interactive"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-poll-live-vote.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

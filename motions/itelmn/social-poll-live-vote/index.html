@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"question","type":"string","label":"投票问题","default":"做一条爆款数据动效视频，你最倾向哪种方式？"},
+    {"id":"opt-1","type":"string","label":"选项 1（获胜项）","default":"直接套开源代码模板"},
+    {"id":"opt-2","type":"string","label":"选项 2","default":"AE 手动打关键帧"},
+    {"id":"opt-3","type":"string","label":"选项 3","default":"剪映内置特效拼接"},
+    {"id":"opt-4","type":"string","label":"选项 4","default":"纯文字字幕不加动效"},
+    {"id":"total-votes","type":"string","label":"总票数文案","default":"12,480 票"},
+    {"id":"color-win","type":"color","label":"获胜进度条主色","default":"#DC2626"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时投票百分比对决条 · Swiss Editorial Poll</title>
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --paper-deep: #F1EDE5;
+      --ink: #141413;
+      --ink-muted: #575550;
+      --color-win: #DC2626;
+      --taupe: #D6D3CD;
+      --taupe-dark: #BDB8B0;
+      --grid-line: rgba(20, 20, 19, 0.055);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    /* Full-bleed Swiss editorial graph paper backdrop */
+    .editorial-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 96px 96px;
+      pointer-events: none;
+    }
+
+    /* Subtle editorial paper grain overlay via inline SVG pattern */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.035;
+      pointer-events: none;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 56px 88px 48px 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top masthead strip */
+    .masthead {
+      width: 100%;
+    }
+
+    .masthead-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .live-dot-wrap {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--color-win);
+    }
+
+    .live-dot-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 999px;
+      border: 2px solid var(--color-win);
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .issue-tag {
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .votes-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 20px;
+      border: 2.5px solid var(--ink);
+      background: var(--paper-deep);
+    }
+
+    .votes-chip-label {
+      color: var(--ink-muted);
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .rule-heavy {
+      width: 100%;
+      height: 3px;
+      background: var(--ink);
+      transform-origin: left center;
+    }
+
+    .rule-thin {
+      width: 100%;
+      height: 2.5px;
+      background: var(--ink);
+      transform-origin: left center;
+    }
+
+    /* Question header */
+    .question-block {
+      margin-top: 26px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .question-title {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      max-width: 1520px;
+    }
+
+    .question-meta {
+      flex-shrink: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Poll tracks stack */
+    .poll-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .poll-track {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      border: 2.5px solid var(--ink);
+      background: var(--paper);
+      display: flex;
+      align-items: stretch;
+      overflow: visible;
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .track-index {
+      position: relative;
+      width: 92px;
+      flex-shrink: 0;
+      border-right: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--paper-deep);
+      z-index: 4;
+    }
+
+    .track-index-check {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      color: var(--paper);
+      opacity: 0;
+    }
+
+    .track-body {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Base dark-ink content layer */
+    .track-content-base {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px 0 36px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .opt-label {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .opt-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .opt-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 48px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      min-width: 132px;
+      text-align: right;
+    }
+
+    /* Horizontal fill bar */
+    .bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .bar-fill-win {
+      background: var(--color-win);
+      border-right: 2.5px solid var(--ink);
+      z-index: 3;
+    }
+
+    .bar-fill-other {
+      background: var(--taupe);
+      border-right: 2.5px solid var(--ink);
+    }
+
+    /* Diagonal editorial print stripes inside winning bar */
+    .bar-win-hatch {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(250, 248, 244, 0.12) 0px,
+        rgba(250, 248, 244, 0.12) 2px,
+        transparent 2px,
+        transparent 14px
+      );
+      pointer-events: none;
+    }
+
+    /* Inverted white text mirror inside the winning vermilion bar */
+    .track-content-inverted {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1647px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px 0 36px;
+      pointer-events: none;
+    }
+
+    .track-content-inverted .opt-label {
+      color: var(--paper);
+    }
+
+    /* Click flash highlight inside Option 1 */
+    .click-flash {
+      position: absolute;
+      inset: 0;
+      background: var(--color-win);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Bold ✓ WINNER rubber stamp on Option 1 */
+    .winner-stamp {
+      position: absolute;
+      right: 204px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-2deg);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--color-win);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .winner-stamp-check {
+      color: var(--color-win);
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    /* Winner pct underline accent */
+    .win-pct-accent {
+      position: absolute;
+      right: 38px;
+      bottom: 24px;
+      width: 112px;
+      height: 5px;
+      background: var(--color-win);
+      transform-origin: left center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Bottom scale axis & footer */
+    .footer-area {
+      width: 100%;
+      margin-top: 22px;
+    }
+
+    .scale-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 92px;
+      padding-top: 14px;
+      padding-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .scale-tick {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-tick-mark {
+      width: 2.5px;
+      height: 14px;
+      background: var(--ink);
+      display: inline-block;
+    }
+
+    /* Expressive Vector Cursor + Click Ripples */
+    .cursor-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .cursor-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 68px;
+      height: 68px;
+      transform-origin: 8px 6px;
+      filter: drop-shadow(4px 6px 0 rgba(20, 20, 19, 0.22));
+    }
+
+    .click-ripple {
+      position: absolute;
+      left: 580px;
+      top: 382px;
+      width: 96px;
+      height: 96px;
+      margin-left: -48px;
+      margin-top: -48px;
+      border-radius: 999px;
+      border: 3px solid var(--color-win);
+      pointer-events: none;
+    }
+
+    .click-ripple-outer {
+      position: absolute;
+      left: 580px;
+      top: 382px;
+      width: 148px;
+      height: 148px;
+      margin-left: -74px;
+      margin-top: -74px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-poll-live-vote"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="editorial-grid"></div>
+    <svg class="paper-grain" width="1920" height="1080" aria-hidden="true">
+      <filter id="paperNoise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+      </filter>
+      <rect width="1920" height="1080" filter="url(#paperNoise)" />
+    </svg>
+
+    <div id="poll-stage" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- Top Editorial Masthead -->
+      <header class="masthead">
+        <div class="masthead-row" id="masthead-row">
+          <div class="live-pill">
+            <span class="live-dot-wrap">
+              <span class="live-dot-ring" id="live-dot-ring"></span>
+              <span class="live-dot"></span>
+            </span>
+            <span>LIVE POLL · 实时投票对决</span>
+          </div>
+          <div class="masthead-right">
+            <span class="issue-tag">POLL NO. 042</span>
+            <div class="votes-chip" id="votes-chip">
+              <span class="votes-chip-label">已参与</span>
+              <span id="total-votes-text">12,480 票</span>
+            </div>
+          </div>
+        </div>
+        <div class="rule-heavy" id="rule-top"></div>
+      </header>
+
+      <!-- Editorial Question -->
+      <section class="question-block" id="question-block">
+        <h1 class="question-title" id="question-text">做一条爆款数据动效视频，你最倾向哪种方式？</h1>
+        <div class="question-meta">4 OPTIONS</div>
+      </section>
+
+      <!-- 4 Wide Bordered Option Tracks -->
+      <main class="poll-stack">
+        <!-- Option 1 (Winner 54%) -->
+        <div class="poll-track" id="track-1">
+          <div class="track-index">
+            <span>A</span>
+            <div class="track-index-check" id="index-check-1">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+                <path d="M7 17.5L14 24.5L27.5 10" stroke="#FAF8F4" stroke-width="4" stroke-linecap="square" />
+              </svg>
+            </div>
+          </div>
+          <div class="track-body">
+            <div class="click-flash" id="click-flash-1"></div>
+            <div class="bar-fill bar-fill-win" id="bar-1">
+              <div class="bar-win-hatch"></div>
+              <div class="track-content-inverted">
+                <span class="opt-label" id="opt-1-inv">直接套开源代码模板</span>
+              </div>
+            </div>
+            <div class="track-content-base">
+              <span class="opt-label" id="opt-1-text">直接套开源代码模板</span>
+              <div class="opt-right">
+                <span class="opt-pct" id="pct-1">0%</span>
+              </div>
+            </div>
+            <div class="winner-stamp" id="winner-stamp">
+              <span class="winner-stamp-check">✓</span>
+              <span>WINNER</span>
+            </div>
+            <div class="win-pct-accent" id="win-pct-accent"></div>
+          </div>
+        </div>
+
+        <!-- Option 2 (24%) -->
+        <div class="poll-track" id="track-2">
+          <div class="track-index"><span>B</span></div>
+          <div class="track-body">
+            <div class="bar-fill bar-fill-other" id="bar-2"></div>
+            <div class="track-content-base">
+              <span class="opt-label" id="opt-2-text">AE 手动打关键帧</span>
+              <div class="opt-right">
+                <span class="opt-pct" id="pct-2">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 3 (14%) -->
+        <div class="poll-track" id="track-3">
+          <div class="track-index"><span>C</span></div>
+          <div class="track-body">
+            <div class="bar-fill bar-fill-other" id="bar-3"></div>
+            <div class="track-content-base">
+              <span class="opt-label" id="opt-3-text">剪映内置特效拼接</span>
+              <div class="opt-right">
+                <span class="opt-pct" id="pct-3">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 4 (8%) -->
+        <div class="poll-track" id="track-4">
+          <div class="track-index"><span>D</span></div>
+          <div class="track-body">
+            <div class="bar-fill bar-fill-other" id="bar-4"></div>
+            <div class="track-content-base">
+              <span class="opt-label" id="opt-4-text">纯文字字幕不加动效</span>
+              <div class="opt-right">
+                <span class="opt-pct" id="pct-4">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Editorial Axis -->
+      <footer class="footer-area">
+        <div class="rule-thin" id="rule-bottom"></div>
+        <div class="scale-row" id="scale-row">
+          <span class="scale-tick"><span class="scale-tick-mark"></span>0%</span>
+          <span class="scale-tick"><span class="scale-tick-mark"></span>25%</span>
+          <span class="scale-tick"><span class="scale-tick-mark"></span>50%</span>
+          <span class="scale-tick"><span class="scale-tick-mark"></span>75%</span>
+          <span class="scale-tick">实时计票 · RESULT LOCKED</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Expressive Vector Cursor Layer -->
+    <div class="cursor-layer">
+      <div class="click-ripple" id="click-ripple-1"></div>
+      <div class="click-ripple-outer" id="click-ripple-2"></div>
+      <div class="cursor-actor" id="vector-cursor">
+        <svg width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+          <path
+            d="M10 6L10 56L24.5 42.5L34.5 62L43.5 57.5L33.5 38L53 36.5L10 6Z"
+            fill="#141413"
+            stroke="#FAF8F4"
+            stroke-width="3.5"
+            stroke-linejoin="miter"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      var compId = "social-poll-live-vote";
+      var vars = (window.__hyperframes && window.__hyperframes.variables) || {};
+
+      var question = typeof vars["question"] === "string" && vars["question"].trim()
+        ? vars["question"]
+        : "做一条爆款数据动效视频，你最倾向哪种方式？";
+      var opt1 = typeof vars["opt-1"] === "string" && vars["opt-1"].trim()
+        ? vars["opt-1"]
+        : "直接套开源代码模板";
+      var opt2 = typeof vars["opt-2"] === "string" && vars["opt-2"].trim()
+        ? vars["opt-2"]
+        : "AE 手动打关键帧";
+      var opt3 = typeof vars["opt-3"] === "string" && vars["opt-3"].trim()
+        ? vars["opt-3"]
+        : "剪映内置特效拼接";
+      var opt4 = typeof vars["opt-4"] === "string" && vars["opt-4"].trim()
+        ? vars["opt-4"]
+        : "纯文字字幕不加动效";
+      var totalVotes = typeof vars["total-votes"] === "string" && vars["total-votes"].trim()
+        ? vars["total-votes"]
+        : "12,480 票";
+      var colorWin = typeof vars["color-win"] === "string" && vars["color-win"].trim()
+        ? vars["color-win"]
+        : "#DC2626";
+
+      document.documentElement.style.setProperty("--color-win", colorWin);
+      document.getElementById("question-text").textContent = question;
+      document.getElementById("opt-1-text").textContent = opt1;
+      document.getElementById("opt-1-inv").textContent = opt1;
+      document.getElementById("opt-2-text").textContent = opt2;
+      document.getElementById("opt-3-text").textContent = opt3;
+      document.getElementById("opt-4-text").textContent = opt4;
+      document.getElementById("total-votes-text").textContent = totalVotes;
+
+      var pctTargets = [54, 24, 14, 8];
+      var pctEls = [
+        document.getElementById("pct-1"),
+        document.getElementById("pct-2"),
+        document.getElementById("pct-3"),
+        document.getElementById("pct-4")
+      ];
+      var pctState = { p1: 0, p2: 0, p3: 0, p4: 0 };
+
+      // Deterministic initial states
+      gsap.set("#rule-top, #rule-bottom", { scaleX: 0 });
+      gsap.set("#masthead-row, #scale-row", { opacity: 0, y: 14 });
+      gsap.set("#question-block", { opacity: 0, y: 24 });
+      gsap.set("#track-1, #track-2, #track-3, #track-4", { opacity: 0, y: 28 });
+      gsap.set("#bar-1, #bar-2, #bar-3, #bar-4", { width: "0%" });
+      gsap.set("#pct-1, #pct-2, #pct-3, #pct-4", { opacity: 0, x: 16 });
+      gsap.set("#index-check-1", { opacity: 0, scale: 0.6 });
+      gsap.set("#click-flash-1", { opacity: 0 });
+      gsap.set("#winner-stamp", { opacity: 0, scale: 1.45, rotation: -8 });
+      gsap.set("#win-pct-accent", { scaleX: 0 });
+      gsap.set("#live-dot-ring", { scale: 1, opacity: 0.8 });
+      gsap.set("#vector-cursor", { x: 1120, y: 840, opacity: 0, scale: 1, rotation: -6 });
+      gsap.set("#click-ripple-1, #click-ripple-2", { scale: 0.2, opacity: 0 });
+
+      var tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Swiss editorial masthead, rules, and question enter
+      tl.to("#rule-top", { scaleX: 1, duration: 0.48, ease: "power3.out" }, 0.0);
+      tl.to("#rule-bottom", { scaleX: 1, duration: 0.48, ease: "power3.out" }, 0.06);
+      tl.to("#masthead-row", { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, 0.06);
+      tl.to("#question-block", { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.12);
+      tl.to("#scale-row", { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 0.24);
+
+      // Subtle live pulse on masthead red dot
+      tl.fromTo(
+        "#live-dot-ring",
+        { scale: 1, opacity: 0.85 },
+        { scale: 1.95, opacity: 0, duration: 0.9, ease: "power2.out", immediateRender: false },
+        0.4
+      );
+      tl.fromTo(
+        "#live-dot-ring",
+        { scale: 1, opacity: 0.85 },
+        { scale: 1.95, opacity: 0, duration: 0.9, ease: "power2.out", immediateRender: false },
+        1.8
+      );
+
+      // 0.18 - 0.68s: 4 bordered option tracks stagger in crisply
+      tl.to(
+        ["#track-1", "#track-2", "#track-3", "#track-4"],
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.38,
+          stagger: 0.07,
+          ease: "power3.out"
+        },
+        0.18
+      );
+
+      // 0.52 - 0.98s: Expressive vector cursor glides into Option 1
+      tl.to("#vector-cursor", { opacity: 1, duration: 0.18, ease: "power1.out" }, 0.52);
+      tl.to(
+        "#vector-cursor",
+        {
+          x: 572,
+          y: 376,
+          rotation: 0,
+          duration: 0.46,
+          ease: "power3.inOut"
+        },
+        0.52
+      );
+
+      // 1.00s: Crisp click impact on Option 1
+      tl.to("#vector-cursor", { scale: 0.82, duration: 0.08, ease: "power2.in" }, 1.0);
+      tl.to("#vector-cursor", { scale: 1, duration: 0.14, ease: "back.out(2.2)" }, 1.08);
+
+      // Click ripple rings + Option 1 ink shadow lock-in
+      tl.fromTo(
+        "#click-ripple-1",
+        { scale: 0.25, opacity: 0.95 },
+        { scale: 1.45, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false },
+        1.02
+      );
+      tl.fromTo(
+        "#click-ripple-2",
+        { scale: 0.3, opacity: 0.75 },
+        { scale: 1.35, opacity: 0, duration: 0.52, ease: "power2.out", immediateRender: false },
+        1.06
+      );
+      tl.fromTo(
+        "#click-flash-1",
+        { opacity: 0.28 },
+        { opacity: 0, duration: 0.32, ease: "power2.out", immediateRender: false },
+        1.02
+      );
+      tl.to(
+        "#track-1",
+        {
+          boxShadow: "7px 7px 0px #141413",
+          x: -3,
+          y: -3,
+          duration: 0.24,
+          ease: "power3.out"
+        },
+        1.04
+      );
+      tl.to(
+        "#index-check-1",
+        { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" },
+        1.04
+      );
+
+      // Votes chip subtle punch
+      tl.fromTo(
+        "#votes-chip",
+        { scale: 1 },
+        { scale: 1.06, duration: 0.12, ease: "power2.out", immediateRender: false },
+        1.06
+      );
+      tl.to("#votes-chip", { scale: 1, duration: 0.2, ease: "power2.out" }, 1.18);
+
+      // 1.12 - 2.65s: All 4 horizontal bars race out with live tabular percentages
+      tl.to(
+        ["#pct-1", "#pct-2", "#pct-3", "#pct-4"],
+        { opacity: 1, x: 0, duration: 0.26, stagger: 0.05, ease: "power2.out" },
+        1.1
+      );
+
+      tl.to("#bar-1", { width: pctTargets[0] + "%", duration: 1.42, ease: "power3.out" }, 1.12);
+      tl.to("#bar-2", { width: pctTargets[1] + "%", duration: 1.32, ease: "power3.out" }, 1.18);
+      tl.to("#bar-3", { width: pctTargets[2] + "%", duration: 1.22, ease: "power3.out" }, 1.24);
+      tl.to("#bar-4", { width: pctTargets[3] + "%", duration: 1.12, ease: "power3.out" }, 1.3);
+
+      tl.to(
+        pctState,
+        {
+          p1: pctTargets[0],
+          duration: 1.42,
+          ease: "power3.out",
+          onUpdate: function () {
+            pctEls[0].textContent = Math.round(pctState.p1) + "%";
+          }
+        },
+        1.12
+      );
+      tl.to(
+        pctState,
+        {
+          p2: pctTargets[1],
+          duration: 1.32,
+          ease: "power3.out",
+          onUpdate: function () {
+            pctEls[1].textContent = Math.round(pctState.p2) + "%";
+          }
+        },
+        1.18
+      );
+      tl.to(
+        pctState,
+        {
+          p3: pctTargets[2],
+          duration: 1.22,
+          ease: "power3.out",
+          onUpdate: function () {
+            pctEls[2].textContent = Math.round(pctState.p3) + "%";
+          }
+        },
+        1.24
+      );
+      tl.to(
+        pctState,
+        {
+          p4: pctTargets[3],
+          duration: 1.12,
+          ease: "power3.out",
+          onUpdate: function () {
+            pctEls[3].textContent = Math.round(pctState.p4) + "%";
+          }
+        },
+        1.3
+      );
+
+      // 1.55 - 2.05s: Cursor exits cleanly toward lower-right margin
+      tl.to(
+        "#vector-cursor",
+        {
+          x: 1380,
+          y: 940,
+          opacity: 0,
+          rotation: 8,
+          duration: 0.5,
+          ease: "power2.inOut"
+        },
+        1.55
+      );
+
+      // 2.52 - 3.10s: Bold ✓ WINNER stamp slams in + vermilion underline on 54%
+      tl.to(
+        "#winner-stamp",
+        {
+          opacity: 1,
+          scale: 1,
+          rotation: -2,
+          duration: 0.36,
+          ease: "back.out(2.1)"
+        },
+        2.52
+      );
+      tl.to(
+        "#win-pct-accent",
+        {
+          scaleX: 1,
+          duration: 0.34,
+          ease: "power3.out"
+        },
+        2.68
+      );
+
+      // 3.30 - 5.50s: Clean hold to 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
