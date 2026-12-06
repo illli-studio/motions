@@ -1,0 +1,489 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"section-num","type":"string","label":"Section Number","default":"SECTION 02"},
+    {"id":"section-title","type":"string","label":"Section Title","default":"结构化拆解"},
+    {"id":"color-accent","type":"color","label":"Terracotta Accent","default":"#B84A27"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-editorial-page-wipe</title>
+    <style>
+      :root {
+        --color-accent: #b84a27;
+        --color-paper: #f5f2eb;
+        --color-paper-light: #faf8f3;
+        --color-paper-edge: #eae4d7;
+        --color-ink: #181715;
+        --color-ink-soft: rgba(24, 23, 21, 0.22);
+        --color-ink-faint: rgba(24, 23, 21, 0.09);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .editorial-stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Full-bleed warm archival paper spread */
+      .paper-sheet {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1920px;
+        height: 1080px;
+        background-color: var(--color-paper);
+        background-image:
+          linear-gradient(
+            90deg,
+            var(--color-paper-edge) 0%,
+            var(--color-paper) 5%,
+            var(--color-paper-light) 34%,
+            var(--color-paper) 74%,
+            var(--color-paper-edge) 100%
+          ),
+          radial-gradient(
+            ellipse 75% 75% at 50% 44%,
+            rgba(255, 255, 255, 0.42) 0%,
+            rgba(245, 242, 235, 0) 70%
+          );
+        will-change: transform;
+      }
+
+      /* Crisp vertical binding shadow along leading left edge */
+      .binding-shadow-lead {
+        position: absolute;
+        top: 0;
+        left: -118px;
+        width: 118px;
+        height: 1080px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          rgba(24, 23, 21, 0) 0%,
+          rgba(24, 23, 21, 0.08) 42%,
+          rgba(24, 23, 21, 0.24) 82%,
+          rgba(24, 23, 21, 0.44) 100%
+        );
+      }
+
+      /* Subtle paper-edge bevel & inner binding crease */
+      .binding-crease-inner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 48px;
+        height: 1080px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.72) 0px,
+          rgba(24, 23, 21, 0.08) 2px,
+          rgba(24, 23, 21, 0.03) 14px,
+          rgba(24, 23, 21, 0) 48px
+        );
+      }
+
+      /* Crisp trailing right-edge shadow as the sheet wipes off-left */
+      .binding-shadow-trail {
+        position: absolute;
+        top: 0;
+        right: -118px;
+        width: 118px;
+        height: 1080px;
+        pointer-events: none;
+        background: linear-gradient(
+          270deg,
+          rgba(24, 23, 21, 0) 0%,
+          rgba(24, 23, 21, 0.07) 44%,
+          rgba(24, 23, 21, 0.22) 84%,
+          rgba(24, 23, 21, 0.38) 100%
+        );
+      }
+
+      /* Subtle ambient paper-turn sheen */
+      .paper-sheen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 520px;
+        height: 1080px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.26) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        will-change: transform, opacity;
+      }
+
+      /* Print registration marks & architectural margin rules */
+      .print-marks-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+      }
+
+      /* Editorial spread grid */
+      .editorial-grid {
+        position: absolute;
+        top: 96px;
+        bottom: 96px;
+        left: 140px;
+        right: 140px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Top editorial folio rule */
+      .folio-rule-wrap {
+        position: relative;
+        width: 100%;
+        height: 24px;
+        display: flex;
+        align-items: center;
+      }
+
+      .folio-rule-ink {
+        width: 100%;
+        height: 1px;
+        background: var(--color-ink);
+        opacity: 0.32;
+        will-change: transform;
+      }
+
+      .folio-rule-terracotta {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        margin-top: -1px;
+        width: 168px;
+        height: 2px;
+        background: var(--color-accent);
+        will-change: transform;
+      }
+
+      /* Central printed editorial section header */
+      .section-lockup {
+        position: relative;
+        width: 100%;
+        padding: 40px 0 48px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-kicker-row {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 34px;
+      }
+
+      .terracotta-bar {
+        width: 64px;
+        height: 3px;
+        background: var(--color-accent);
+        flex-shrink: 0;
+        will-change: transform;
+      }
+
+      .text-mask {
+        overflow: hidden;
+        padding: 4px 0;
+      }
+
+      .section-num {
+        font-family: var(--font-mono);
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.15;
+        color: var(--color-accent);
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+
+      .mid-rule-ink {
+        width: 100%;
+        height: 1px;
+        background: var(--color-ink);
+        opacity: 0.24;
+        margin-bottom: 42px;
+        will-change: transform;
+      }
+
+      .title-mask {
+        overflow: hidden;
+        padding: 10px 0 18px 0;
+      }
+
+      .section-title {
+        font-family: var(--font-sans);
+        font-size: 112px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        line-height: 1.08;
+        color: var(--color-ink);
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+
+      /* Bottom colophon hairline rule */
+      .colophon-rule-wrap {
+        position: relative;
+        width: 100%;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .colophon-rule-ink {
+        width: 100%;
+        height: 1px;
+        background: var(--color-ink);
+        opacity: 0.32;
+        will-change: transform;
+      }
+
+      .colophon-pip {
+        position: absolute;
+        right: 0;
+        width: 10px;
+        height: 10px;
+        background: var(--color-accent);
+        will-change: transform, opacity;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-editorial-page-wipe"
+      data-start="0"
+      data-duration="2.8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip" data-start="0" data-duration="2.8"></div>
+      <div id="editorial-stage" class="editorial-stage">
+        <div id="paper-sheet" class="paper-sheet">
+          <div class="binding-shadow-lead"></div>
+          <div class="binding-crease-inner"></div>
+          <div class="binding-shadow-trail"></div>
+          <div id="paper-sheen" class="paper-sheen"></div>
+
+          <!-- Precision print crop & magazine spine registration marks -->
+          <svg
+            id="print-marks"
+            class="print-marks-svg"
+            viewBox="0 0 1920 1080"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- Outer corner crop ticks -->
+            <g stroke="#181715" stroke-width="1" opacity="0.28">
+              <line x1="96" y1="96" x2="122" y2="96" />
+              <line x1="140" y1="54" x2="140" y2="80" />
+
+              <line x1="1798" y1="96" x2="1824" y2="96" />
+              <line x1="1780" y1="54" x2="1780" y2="80" />
+
+              <line x1="96" y1="984" x2="122" y2="984" />
+              <line x1="140" y1="1000" x2="140" y2="1026" />
+
+              <line x1="1798" y1="984" x2="1824" y2="984" />
+              <line x1="1780" y1="1000" x2="1780" y2="1026" />
+            </g>
+
+            <!-- Subtle vertical editorial column hairlines -->
+            <line x1="140" y1="120" x2="140" y2="960" stroke="#181715" stroke-width="1" opacity="0.08" />
+            <line x1="960" y1="120" x2="960" y2="960" stroke="#181715" stroke-width="1" opacity="0.06" />
+
+            <!-- Terracotta editorial center registration dot -->
+            <circle cx="960" cy="68" r="3" fill="var(--color-accent)" opacity="0.85" />
+            <circle cx="960" cy="1012" r="3" fill="var(--color-accent)" opacity="0.85" />
+          </svg>
+
+          <!-- Monocle / Kinfolk Editorial Spread Grid -->
+          <div class="editorial-grid">
+            <div class="folio-rule-wrap">
+              <div id="folio-rule-ink" class="folio-rule-ink"></div>
+              <div id="folio-rule-terracotta" class="folio-rule-terracotta"></div>
+            </div>
+
+            <div class="section-lockup">
+              <div class="section-kicker-row">
+                <div id="terracotta-bar" class="terracotta-bar"></div>
+                <div class="text-mask">
+                  <p id="section-num" class="section-num" data-var-text="section-num">
+                    SECTION 02
+                  </p>
+                </div>
+              </div>
+
+              <div id="mid-rule-ink" class="mid-rule-ink"></div>
+
+              <div class="title-mask">
+                <h1 id="section-title" class="section-title" data-var-text="section-title">
+                  结构化拆解
+                </h1>
+              </div>
+            </div>
+
+            <div class="colophon-rule-wrap">
+              <div id="colophon-rule-ink" class="colophon-rule-ink"></div>
+              <div id="colophon-pip" class="colophon-pip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states set outside timeline for deterministic seek-safe rendering
+        // Paper sheet starts completely off-right (1920px canvas + 120px leading binding shadow)
+        gsap.set('#paper-sheet', { x: 2040 });
+        gsap.set('#paper-sheen', { x: -560, opacity: 0 });
+        gsap.set('#print-marks', { opacity: 0 });
+
+        gsap.set('#folio-rule-ink', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#folio-rule-terracotta', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#terracotta-bar', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#mid-rule-ink', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#colophon-rule-ink', { scaleX: 0, transformOrigin: 'right center' });
+        gsap.set('#colophon-pip', { scale: 0, opacity: 0, transformOrigin: 'center center' });
+
+        gsap.set('#section-num', { yPercent: 115, opacity: 0 });
+        gsap.set('#section-title', { yPercent: 112, opacity: 0 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.10s - 1.10s: Warm archival paper sheet with vertical binding shadow sweeps right-to-left
+        tl.fromTo(
+          '#paper-sheet',
+          { x: 2040 },
+          { x: 0, duration: 1.0, ease: 'power3.inOut' },
+          0.1
+        );
+        tl.fromTo(
+          '#paper-sheen',
+          { x: -560, opacity: 0 },
+          { x: 1980, opacity: 0.85, duration: 1.05, ease: 'power2.inOut' },
+          0.18
+        );
+
+        // 0.95s - 1.85s: Editorial rules & printed section header reveal cleanly and hold
+        tl.fromTo(
+          '#print-marks',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.42, ease: 'power2.out' },
+          0.95
+        );
+        tl.fromTo(
+          '#folio-rule-ink',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.52, ease: 'power3.out' },
+          0.95
+        );
+        tl.fromTo(
+          '#folio-rule-terracotta',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.45, ease: 'power3.out' },
+          1.0
+        );
+        tl.fromTo(
+          '#terracotta-bar',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.36, ease: 'power3.out' },
+          0.98
+        );
+        tl.fromTo(
+          '#section-num',
+          { yPercent: 115, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          1.02
+        );
+        tl.fromTo(
+          '#mid-rule-ink',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.54, ease: 'power3.out' },
+          1.04
+        );
+        tl.fromTo(
+          '#section-title',
+          { yPercent: 112, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power4.out' },
+          1.1
+        );
+        tl.fromTo(
+          '#colophon-rule-ink',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.5, ease: 'power3.out' },
+          1.05
+        );
+        tl.fromTo(
+          '#colophon-pip',
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.3, ease: 'power3.out' },
+          1.18
+        );
+
+        // 1.90s - 2.75s: Entire printed archival spread wipes cleanly off-left
+        tl.fromTo(
+          '#paper-sheet',
+          { x: 0 },
+          { x: -2040, duration: 0.85, ease: 'power3.inOut', immediateRender: false },
+          1.9
+        );
+
+        // Exact 2.80s timeline duration anchor
+        tl.to({}, { duration: 0.01 }, 2.79);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-editorial-page-wipe'] = tl;
+      })();
+    </script>
+  </body>
+</html>

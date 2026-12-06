@@ -1,0 +1,38 @@
+{
+  "name": "trans-editorial-page-wipe",
+  "type": "hyperframes:block",
+  "title": "杂志跨页翻页转场 (Editorial Print Magazine Spread Wipe)",
+  "description": "Monocle and Kinfolk inspired archival warm paper sheet with a crisp vertical binding shadow that sweeps smoothly right-to-left, reveals a printed editorial section header framed by thin terracotta and deep ink rules, and wipes cleanly off-left.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.8,
+  "tags": [
+    "transition",
+    "editorial",
+    "magazine",
+    "paper",
+    "wipe",
+    "minimal",
+    "section"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-editorial-page-wipe.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
