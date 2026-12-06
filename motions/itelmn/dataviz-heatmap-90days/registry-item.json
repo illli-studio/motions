@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-heatmap-90days",
+  "type": "hyperframes:block",
+  "title": "90 天热力打卡矩阵海报",
+  "description": "Botanical minimalist 90-day contribution heatmap data poster on warm bone white with 5-tier emerald intensity ramp, diagonal cascade reveal, peak cell pop, and synced giant tabular streak & commits counters.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "heatmap",
+    "matrix",
+    "streak",
+    "commits",
+    "botanical",
+    "poster"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-heatmap-90days.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
