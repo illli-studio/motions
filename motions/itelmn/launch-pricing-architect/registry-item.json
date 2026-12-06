@@ -1,0 +1,38 @@
+{
+  "name": "launch-pricing-architect",
+  "type": "hyperframes:block",
+  "title": "极简建筑风三档定价揭示",
+  "description": "Stripe Press × Architectural Spec 3-tier pricing reveal on warm chalk with stark 2px ink frames, an inverted matte-black center monolith elevating upward with a signal-orange recommended badge, rolling price numerals, and ticking SVG feature checkmarks.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "pricing",
+    "saas",
+    "tiers",
+    "architectural",
+    "editorial",
+    "monolith"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-pricing-architect.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"headline","type":"string","label":"主标题","default":"极简透明，按需扩展"},
+    {"id":"tier1-name","type":"string","label":"左栏方案名称","default":"免费开源"},
+    {"id":"tier1-price","type":"string","label":"左栏方案价格","default":"¥0"},
+    {"id":"tier2-name","type":"string","label":"中栏推荐方案名称","default":"专业工作室"},
+    {"id":"tier2-price","type":"string","label":"中栏推荐方案价格","default":"¥99"},
+    {"id":"tier3-name","type":"string","label":"右栏方案名称","default":"企业定制"},
+    {"id":"tier3-price","type":"string","label":"右栏方案价格","default":"¥499"},
+    {"id":"color-accent","type":"color","label":"信号橙强调色","default":"#E85D04"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极简建筑风三档定价揭示 · Pricing Architect</title>
+  <style>
+    :root {
+      --bg-chalk: #F5F4F0;
+      --surface-paper: #FAF9F6;
+      --ink-black: #141413;
+      --ink-muted: #5C5B55;
+      --ink-on-dark: #F5F4F0;
+      --ink-dark-muted: #A8A69E;
+      --color-accent: #E85D04;
+      --grid-hairline: rgba(20, 20, 19, 0.055);
+      --rule-dark: rgba(245, 244, 240, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-chalk);
+      color: var(--ink-black);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-chalk);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Subtle architectural blueprint grid */
+    .drafting-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-hairline) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+
+    /* Corner registration ticks */
+    .reg-tick {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+    .reg-tick.tl { left: 28px; top: 24px; border-top: 2px solid var(--ink-black); border-left: 2px solid var(--ink-black); }
+    .reg-tick.tr { right: 28px; top: 24px; border-top: 2px solid var(--ink-black); border-right: 2px solid var(--ink-black); }
+    .reg-tick.bl { left: 28px; bottom: 24px; border-bottom: 2px solid var(--ink-black); border-left: 2px solid var(--ink-black); }
+    .reg-tick.br { right: 28px; bottom: 24px; border-bottom: 2px solid var(--ink-black); border-right: 2px solid var(--ink-black); }
+
+    /* Top Architectural Header Band */
+    .header-band {
+      position: absolute;
+      left: 80px;
+      top: 56px;
+      width: 1760px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-rule {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--ink-black);
+    }
+    .header-rule.top {
+      top: 0;
+      transform-origin: left center;
+    }
+    .header-rule.bottom {
+      bottom: 0;
+      transform-origin: right center;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+    }
+
+    .header-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .header-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-black);
+      line-height: 1.05;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .accent-square {
+      width: 14px;
+      height: 14px;
+      background: var(--color-accent);
+    }
+
+    /* 3-Column Architectural Pricing Stage */
+    .pricing-stage {
+      position: absolute;
+      left: 80px;
+      top: 256px;
+      width: 1760px;
+      height: 752px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      align-items: stretch;
+    }
+
+    /* Base Architectural Column Card */
+    .tier-col {
+      position: relative;
+      background: var(--surface-paper);
+      border: 2px solid var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Inverted Matte Black Center Monolith */
+    .tier-col.featured {
+      background: var(--ink-black);
+      color: var(--ink-on-dark);
+      border: 2px solid var(--ink-black);
+      z-index: 4;
+      box-shadow: 0px 0px 0px rgba(20, 20, 19, 0);
+    }
+
+    /* Top spec index strip */
+    .col-top-bar {
+      height: 68px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink-black);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .tier-col.featured .col-top-bar {
+      background: var(--color-accent);
+      color: #FAF9F6;
+      border-bottom: 2px solid var(--ink-black);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Main Column Body */
+    .col-body {
+      flex: 1;
+      padding: 40px 40px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tier-header-block {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tier-name {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-black);
+      line-height: 1.1;
+    }
+
+    .tier-col.featured .tier-name {
+      color: var(--ink-on-dark);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .price-value {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 92px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-black);
+    }
+
+    .tier-col.featured .price-value {
+      color: var(--ink-on-dark);
+      font-size: 98px;
+    }
+
+    .price-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .tier-col.featured .price-period {
+      color: var(--ink-dark-muted);
+    }
+
+    .col-divider {
+      width: 100%;
+      height: 2px;
+      background: var(--ink-black);
+      margin: 28px 0;
+      transform-origin: left center;
+    }
+
+    .tier-col.featured .col-divider {
+      background: var(--rule-dark);
+    }
+
+    /* Feature Checklist */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink-black);
+    }
+
+    .tier-col.featured .feature-item {
+      color: var(--ink-on-dark);
+    }
+
+    .check-box {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+
+    .tier-col.featured .check-box {
+      border-color: var(--color-accent);
+      background: rgba(232, 93, 4, 0.14);
+    }
+
+    /* Column Footer Bar */
+    .col-footer {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(20, 20, 19, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-black);
+    }
+
+    .tier-col.featured .col-footer {
+      margin-top: 28px;
+      padding: 18px 26px;
+      border-top: none;
+      background: var(--color-accent);
+      color: #FAF9F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-pricing-architect"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-pricing" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="drafting-grid"></div>
+      <div class="reg-tick tl"></div>
+      <div class="reg-tick tr"></div>
+      <div class="reg-tick bl"></div>
+      <div class="reg-tick br"></div>
+
+      <!-- Top Architectural Header Band -->
+      <div class="header-band">
+        <div id="header-rule-top" class="header-rule top"></div>
+        <div id="header-rule-bottom" class="header-rule bottom"></div>
+
+        <div id="header-left" class="header-left">
+          <span class="header-kicker">SPEC · 03</span>
+          <h1 id="headline-el" class="header-title" data-var-text="headline">极简透明，按需扩展</h1>
+        </div>
+
+        <div id="header-right" class="header-right">
+          <span class="accent-square"></span>
+          <span>PRICING ARCHITECTURE</span>
+        </div>
+      </div>
+
+      <!-- 3 Architectural Pricing Columns -->
+      <div class="pricing-stage">
+        <!-- Column 1: Left Light Chalk Frame -->
+        <div id="col-left" class="tier-col">
+          <div class="col-top-bar">
+            <span>01 / OPEN</span>
+            <span>MIT</span>
+          </div>
+          <div class="col-body">
+            <div>
+              <div class="tier-header-block">
+                <div id="tier1-name-el" class="tier-name" data-var-text="tier1-name">免费开源</div>
+                <div class="price-row">
+                  <div id="tier1-price-el" class="price-value" data-var-text="tier1-price">¥0</div>
+                  <span class="price-period">/ 月</span>
+                </div>
+              </div>
+              <div class="col-divider"></div>
+              <ul class="feature-list">
+                <li class="feature-item feat-left">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>完整开源引擎源码</span>
+                </li>
+                <li class="feature-item feat-left">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>本地 1080p 无限渲染</span>
+                </li>
+                <li class="feature-item feat-left">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>社区基础动效组件</span>
+                </li>
+              </ul>
+            </div>
+            <div class="col-footer">
+              <span>INSTANT START</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Center Inverted Matte Black Monolith (Elevates y: -20!) -->
+        <div id="col-center" class="tier-col featured">
+          <div id="featured-badge-bar" class="col-top-bar">
+            <span class="badge-pill">
+              <span>★</span>
+              <span>最受欢迎</span>
+            </span>
+            <span>02 / PRO</span>
+          </div>
+          <div class="col-body">
+            <div>
+              <div class="tier-header-block">
+                <div id="tier2-name-el" class="tier-name" data-var-text="tier2-name">专业工作室</div>
+                <div class="price-row">
+                  <div id="tier2-price-el" class="price-value" data-var-text="tier2-price">¥99</div>
+                  <span class="price-period">/ 月</span>
+                </div>
+              </div>
+              <div class="col-divider"></div>
+              <ul class="feature-list">
+                <li class="feature-item feat-center">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path check-accent" d="M3.5 10.5L8 15L16.5 5.5" stroke="#E85D04" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>全部 100+ 博物馆级模板</span>
+                </li>
+                <li class="feature-item feat-center">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path check-accent" d="M3.5 10.5L8 15L16.5 5.5" stroke="#E85D04" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>4K 60fps 批量无水印导出</span>
+                </li>
+                <li class="feature-item feat-center">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path check-accent" d="M3.5 10.5L8 15L16.5 5.5" stroke="#E85D04" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>商业项目完整授权许可</span>
+                </li>
+                <li class="feature-item feat-center">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path check-accent" d="M3.5 10.5L8 15L16.5 5.5" stroke="#E85D04" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>优先更新与专属工单支持</span>
+                </li>
+              </ul>
+            </div>
+            <div class="col-footer">
+              <span>立即开启工作室版</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Right Light Chalk Frame -->
+        <div id="col-right" class="tier-col">
+          <div class="col-top-bar">
+            <span>03 / SCALE</span>
+            <span>SLA</span>
+          </div>
+          <div class="col-body">
+            <div>
+              <div class="tier-header-block">
+                <div id="tier3-name-el" class="tier-name" data-var-text="tier3-name">企业定制</div>
+                <div class="price-row">
+                  <div id="tier3-price-el" class="price-value" data-var-text="tier3-price">¥499</div>
+                  <span class="price-period">/ 月</span>
+                </div>
+              </div>
+              <div class="col-divider"></div>
+              <ul class="feature-list">
+                <li class="feature-item feat-right">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>私有化集群与 API 接入</span>
+                </li>
+                <li class="feature-item feat-right">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>品牌专属视觉系统定制</span>
+                </li>
+                <li class="feature-item feat-right">
+                  <span class="check-box">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path class="check-path" d="M3.5 10.5L8 15L16.5 5.5" stroke="#141413" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+                    </svg>
+                  </span>
+                  <span>SLA 保障与专属架构师</span>
+                </li>
+              </ul>
+            </div>
+            <div class="col-footer">
+              <span>CONTACT ARCHITECT</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-pricing-architect";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      // Apply accent color variable
+      const accentColor = vars["color-accent"] || "#E85D04";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+      document.querySelectorAll(".check-accent").forEach((p) => {
+        p.setAttribute("stroke", accentColor);
+      });
+
+      // Apply text variables
+      const textBindings = [
+        ["headline", "headline-el"],
+        ["tier1-name", "tier1-name-el"],
+        ["tier2-name", "tier2-name-el"],
+        ["tier3-name", "tier3-name-el"]
+      ];
+      textBindings.forEach(([key, elId]) => {
+        if (typeof vars[key] === "string" && vars[key].trim()) {
+          document.getElementById(elId).textContent = vars[key];
+        }
+      });
+
+      // Parse price string (e.g., "¥99", "$499", "¥0") for smooth numeral rolling
+      function parsePrice(raw, fallback) {
+        const str = (typeof raw === "string" && raw.trim()) ? raw.trim() : fallback;
+        const m = str.match(/^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+        if (!m) {
+          return { prefix: "", num: null, suffix: "", raw: str, hasComma: false, decimals: 0 };
+        }
+        const numStr = m[2];
+        const hasComma = numStr.includes(",");
+        const decPart = numStr.split(".")[1] || "";
+        return {
+          prefix: m[1],
+          num: parseFloat(numStr.replace(/,/g, "")),
+          suffix: m[3],
+          raw: str,
+          hasComma,
+          decimals: decPart.length
+        };
+      }
+
+      function formatPrice(parsed, currentVal) {
+        if (parsed.num === null) return parsed.raw;
+        const fixed = parsed.decimals > 0
+          ? currentVal.toFixed(parsed.decimals)
+          : String(Math.round(currentVal));
+        const parts = fixed.split(".");
+        if (parsed.hasComma || parsed.num >= 1000) {
+          parts[0] = Number(parts[0]).toLocaleString("en-US");
+        }
+        return `${parsed.prefix}${parts.join(".")}${parsed.suffix}`;
+      }
+
+      const p1 = parsePrice(vars["tier1-price"], "¥0");
+      const p2 = parsePrice(vars["tier2-price"], "¥99");
+      const p3 = parsePrice(vars["tier3-price"], "¥499");
+
+      const elP1 = document.getElementById("tier1-price-el");
+      const elP2 = document.getElementById("tier2-price-el");
+      const elP3 = document.getElementById("tier3-price-el");
+
+      const st1 = { val: 0 };
+      const st2 = { val: 0 };
+      const st3 = { val: 0 };
+
+      // Initialize displayed prices at 0 for numeric tiers
+      elP1.textContent = formatPrice(p1, 0);
+      elP2.textContent = formatPrice(p2, 0);
+      elP3.textContent = formatPrice(p3, 0);
+
+      // Prepare SVG checkmark paths for crisp stroke-dashoffset ticking
+      const checkPaths = Array.from(document.querySelectorAll(".check-path"));
+      checkPaths.forEach((path) => {
+        const len = Math.ceil(path.getTotalLength ? path.getTotalLength() : 28);
+        path.setAttribute("stroke-dasharray", String(len));
+        path.setAttribute("stroke-dashoffset", String(len));
+      });
+
+      // Deterministic initial state via gsap.set
+      gsap.set(["#header-rule-top", "#header-rule-bottom"], { scaleX: 0 });
+      gsap.set(["#header-left", "#header-right"], { opacity: 0, y: 22 });
+
+      gsap.set("#col-left", { opacity: 0, y: 54 });
+      gsap.set("#col-right", { opacity: 0, y: 54 });
+      gsap.set("#col-center", {
+        opacity: 0,
+        y: 72,
+        scale: 0.95,
+        boxShadow: "0px 0px 0px rgba(20, 20, 19, 0)"
+      });
+      gsap.set("#featured-badge-bar", { opacity: 0, y: -18 });
+
+      gsap.set(".col-divider", { scaleX: 0 });
+      gsap.set(".feature-item", { opacity: 0, x: -16 });
+
+      // Master paused timeline (5.5s)
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.10 - 0.55s: Architectural header lands cleanly
+      tl.to("#header-rule-top", { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 0.10);
+      tl.to("#header-rule-bottom", { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 0.14);
+      tl.to(["#header-left", "#header-right"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.42,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 0.16);
+
+      // 0.50s: Left column unfolds
+      tl.to("#col-left", {
+        opacity: 1,
+        y: 0,
+        duration: 0.52,
+        ease: "power3.out"
+      }, 0.50);
+
+      // 0.80s: Right column unfolds
+      tl.to("#col-right", {
+        opacity: 1,
+        y: 0,
+        duration: 0.52,
+        ease: "power3.out"
+      }, 0.80);
+
+      // Dividers on left & right draw
+      tl.to("#col-left .col-divider", { scaleX: 1, duration: 0.36, ease: "power2.out" }, 0.78);
+      tl.to("#col-right .col-divider", { scaleX: 1, duration: 0.36, ease: "power2.out" }, 1.05);
+
+      // 1.20s: Center inverted matte-black monolith rises, pops, and elevates upward (y: -20)!
+      tl.to("#col-center", {
+        opacity: 1,
+        y: -20,
+        scale: 1,
+        boxShadow: "14px 20px 0px rgba(20, 20, 19, 0.18)",
+        duration: 0.62,
+        ease: "power4.out"
+      }, 1.20);
+
+      tl.to("#featured-badge-bar", {
+        opacity: 1,
+        y: 0,
+        duration: 0.32,
+        ease: "power3.out"
+      }, 1.46);
+
+      tl.to("#col-center .col-divider", {
+        scaleX: 1,
+        duration: 0.38,
+        ease: "power2.out"
+      }, 1.50);
+
+      // 0.90 - 2.40s: Rolling price numerals across all 3 columns
+      if (p1.num !== null) {
+        tl.to(st1, {
+          val: p1.num,
+          duration: 0.65,
+          ease: "power2.out",
+          onUpdate: function () {
+            elP1.textContent = formatPrice(p1, st1.val);
+          }
+        }, 0.90);
+      }
+      if (p3.num !== null) {
+        tl.to(st3, {
+          val: p3.num,
+          duration: 1.25,
+          ease: "power3.out",
+          onUpdate: function () {
+            elP3.textContent = formatPrice(p3, st3.val);
+          }
+        }, 1.05);
+      }
+      if (p2.num !== null) {
+        tl.to(st2, {
+          val: p2.num,
+          duration: 1.05,
+          ease: "power3.out",
+          onUpdate: function () {
+            elP2.textContent = formatPrice(p2, st2.val);
+          }
+        }, 1.35);
+      }
+
+      // 2.20 - 3.10s: Feature rows slide in & SVG checkmarks tick in sequentially
+      const allItems = Array.from(document.querySelectorAll(".feature-item"));
+      allItems.forEach((item, idx) => {
+        const t = 2.20 + idx * 0.075;
+        tl.to(item, {
+          opacity: 1,
+          x: 0,
+          duration: 0.24,
+          ease: "power2.out"
+        }, t);
+
+        const path = item.querySelector(".check-path");
+        if (path) {
+          tl.to(path, {
+            attr: { "stroke-dashoffset": 0 },
+            duration: 0.22,
+            ease: "power2.out"
+          }, t + 0.06);
+        }
+      });
+
+      // Steady hold 3.30 - 5.50s (anchor exact 5.5s duration)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
