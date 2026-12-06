@@ -1,0 +1,39 @@
+{
+  "name": "launch-waitlist-ticket",
+  "type": "hyperframes:block",
+  "title": "实体登机牌风内测邀请票",
+  "description": "Physical Print Boarding Pass waitlist invitation on a deep botanical forest desk with cream card-stock ticket, semicircular side cutouts, perforated tear seam, vertical SVG barcode draw, and vermilion rubber stamp slam.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "waitlist",
+    "ticket",
+    "boarding-pass",
+    "invite",
+    "beta",
+    "print",
+    "stamp"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-waitlist-ticket.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
