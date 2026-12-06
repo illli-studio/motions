@@ -1,0 +1,39 @@
+{
+  "name": "kinetic-spotlight-mask-wipe",
+  "type": "hyperframes:block",
+  "title": "A24 黑色电影探照灯遮罩扫光",
+  "description": "A24 / Criterion film-noir title card on pure velvet black with silver-halide letterbox hairlines, ghosted outline 124px typography, a razor-sharp diagonal cinema spotlight beam sweep revealing ivory and gilded gold lettering, and a widescreen aperture reveal.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "kinetic",
+    "typography",
+    "spotlight",
+    "mask",
+    "noir",
+    "cinema",
+    "title-card",
+    "a24"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-spotlight-mask-wipe.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

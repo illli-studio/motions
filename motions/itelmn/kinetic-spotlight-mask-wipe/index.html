@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部电影片头标语","default":"A STUDIO ORIGINAL"},
+    {"id":"headline","type":"string","label":"主标题第一行","default":"用一行代码点亮"},
+    {"id":"highlight-word","type":"string","label":"鎏金高亮关键词","default":"电影级质感"},
+    {"id":"subtitle","type":"string","label":"底部副标题","default":"100% 确定性渲染 · 帧级精准可控"},
+    {"id":"color-accent","type":"color","label":"鎏金高光强调色","default":"#EAB308"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A24 黑色电影探照灯遮罩扫光 · Kinetic Spotlight Mask Wipe</title>
+  <style>
+    :root {
+      --bg-velvet: #09090B;
+      --ivory: #FAF8F5;
+      --ivory-dim: rgba(250, 248, 245, 0.56);
+      --ivory-ghost-stroke: rgba(250, 248, 245, 0.24);
+      --silver-hairline: rgba(250, 248, 245, 0.22);
+      --silver-hairline-strong: rgba(250, 248, 245, 0.48);
+      --color-accent: #EAB308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-velvet);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ivory);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-velvet);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--bg-velvet);
+      background-image:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(250, 248, 245, 0.045) 0%, rgba(9, 9, 11, 0) 70%),
+        radial-gradient(ellipse 95% 90% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%);
+    }
+
+    /* Subtle silver-halide optical texture */
+    .halide-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(250, 248, 245, 0.35) 0px,
+          rgba(250, 248, 245, 0.35) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    /* Top-down cinema ambient wash that awakens on widescreen reveal */
+    .cinema-keylight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 64% 46% at 50% 46%, rgba(234, 179, 8, 0.11) 0%, rgba(250, 248, 245, 0.035) 45%, rgba(9, 9, 11, 0) 76%);
+    }
+
+    /* Architectural silver-halide letterbox & aperture frame */
+    .letterbox-line {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      height: 1px;
+      background: var(--silver-hairline);
+      pointer-events: none;
+    }
+
+    .letterbox-top {
+      top: 108px;
+    }
+
+    .letterbox-bottom {
+      bottom: 108px;
+    }
+
+    .gate-vertical {
+      position: absolute;
+      top: 108px;
+      bottom: 108px;
+      width: 1px;
+      background: rgba(250, 248, 245, 0.14);
+      pointer-events: none;
+    }
+
+    .gate-left {
+      left: 72px;
+    }
+
+    .gate-right {
+      right: 72px;
+    }
+
+    /* Corner optical registration crosshairs */
+    .corner-tick {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .corner-tick::before,
+    .corner-tick::after {
+      content: "";
+      position: absolute;
+      background: var(--silver-hairline-strong);
+    }
+
+    .corner-tick::before {
+      width: 18px;
+      height: 1px;
+      top: 0;
+      left: 0;
+    }
+
+    .corner-tick::after {
+      width: 1px;
+      height: 18px;
+      top: 0;
+      left: 0;
+    }
+
+    .ct-tl { top: 108px; left: 72px; }
+    .ct-tr { top: 108px; right: 72px; transform: scaleX(-1); }
+    .ct-bl { bottom: 108px; left: 72px; transform: scaleY(-1); }
+    .ct-br { bottom: 108px; right: 72px; transform: scale(-1, -1); }
+
+    /* Cinema gate header & footer bars (all >= 28px) */
+    .gate-bar {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(250, 248, 245, 0.42);
+      pointer-events: none;
+    }
+
+    .gate-bar-top {
+      top: 38px;
+    }
+
+    .gate-bar-bottom {
+      bottom: 38px;
+    }
+
+    .gate-accent-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      margin-right: 16px;
+      vertical-align: middle;
+    }
+
+    /* Central typography stage — shared identically by Ghost, Beam-Lit, and Full-Lit layers */
+    .typo-layer {
+      position: absolute;
+      inset: 108px 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 72px;
+    }
+
+    .kicker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .kicker-rule {
+      width: 56px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .headline-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .headline-line {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 124px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+
+    .highlight-line {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 124px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .divider-bar {
+      width: 160px;
+      height: 2px;
+      margin-top: 46px;
+      margin-bottom: 34px;
+    }
+
+    .subtitle-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    /* Layer 1: Ghosted film-noir outline typography */
+    .layer-ghost {
+      z-index: 2;
+    }
+
+    .layer-ghost .kicker-row {
+      color: rgba(250, 248, 245, 0.22);
+    }
+
+    .layer-ghost .headline-line {
+      color: transparent;
+      -webkit-text-stroke: 1.75px var(--ivory-ghost-stroke);
+    }
+
+    .layer-ghost .highlight-line {
+      color: transparent;
+      -webkit-text-stroke: 1.75px rgba(234, 179, 8, 0.32);
+    }
+
+    .layer-ghost .divider-bar {
+      background: rgba(250, 248, 245, 0.14);
+    }
+
+    .layer-ghost .subtitle-text {
+      color: rgba(250, 248, 245, 0.16);
+    }
+
+    /* Layer 2 & 3: Full-luminance illuminated ivory + gilded gold typography */
+    .layer-lit {
+      pointer-events: none;
+    }
+
+    .layer-lit .kicker-row {
+      color: rgba(250, 248, 245, 0.86);
+    }
+
+    .layer-lit .headline-line {
+      color: var(--ivory);
+      text-shadow: 0 0 42px rgba(250, 248, 245, 0.18);
+    }
+
+    .layer-lit .highlight-line {
+      color: var(--color-accent);
+      text-shadow:
+        0 0 48px rgba(234, 179, 8, 0.36),
+        0 2px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .layer-lit .divider-bar {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--color-accent) 25%,
+        var(--ivory) 50%,
+        var(--color-accent) 75%,
+        transparent 100%
+      );
+    }
+
+    .layer-lit .subtitle-text {
+      color: rgba(250, 248, 245, 0.88);
+    }
+
+    #beam-reveal-layer {
+      z-index: 4;
+      will-change: clip-path;
+    }
+
+    #full-reveal-layer {
+      z-index: 6;
+      will-change: clip-path;
+    }
+
+    /* Razor-sharp SVG diagonal cinema spotlight cone */
+    .spotlight-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 5;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    /* Vertical silver-halide widescreen aperture blades */
+    .aperture-blade {
+      position: absolute;
+      top: 108px;
+      bottom: 108px;
+      width: 2px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(250, 248, 245, 0.85) 20%,
+        var(--color-accent) 50%,
+        rgba(250, 248, 245, 0.85) 80%,
+        transparent 100%
+      );
+      box-shadow: 0 0 22px rgba(234, 179, 8, 0.45);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    #blade-left {
+      left: 50%;
+    }
+
+    #blade-right {
+      left: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="kinetic-spotlight-mask-wipe"
+    data-start="0"
+    data-duration="5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="spotlight-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5"
+      data-track-index="0"
+    >
+      <div class="halide-grain"></div>
+      <div id="cinema-keylight" class="cinema-keylight"></div>
+
+      <!-- Silver-halide letterbox & aperture hairlines -->
+      <div id="lb-top" class="letterbox-line letterbox-top"></div>
+      <div id="lb-bottom" class="letterbox-line letterbox-bottom"></div>
+      <div id="gate-left" class="gate-vertical gate-left"></div>
+      <div id="gate-right" class="gate-vertical gate-right"></div>
+
+      <div class="corner-tick ct-tl"></div>
+      <div class="corner-tick ct-tr"></div>
+      <div class="corner-tick ct-bl"></div>
+      <div class="corner-tick ct-br"></div>
+
+      <!-- Cinema gate metadata (>= 28px mono) -->
+      <div id="gate-bar-top" class="gate-bar gate-bar-top">
+        <span><span class="gate-accent-dot"></span>35MM ANAMORPHIC · 2.39:1</span>
+        <span>NOIR TITLE CARD</span>
+      </div>
+      <div id="gate-bar-bottom" class="gate-bar gate-bar-bottom">
+        <span>REEL 01 // 30FPS</span>
+        <span>1920×1080 MASTER</span>
+      </div>
+
+      <!-- Layer 1: Dim Ghosted Outline Typography -->
+      <div id="ghost-layer" class="typo-layer layer-ghost">
+        <div class="kicker-row">
+          <span class="kicker-rule"></span>
+          <span class="kicker-text" data-var-text="kicker">A STUDIO ORIGINAL</span>
+          <span class="kicker-rule"></span>
+        </div>
+        <div class="headline-stack">
+          <div class="headline-line" data-var-text="headline">用一行代码点亮</div>
+          <div class="highlight-line" data-var-text="highlight-word">电影级质感</div>
+        </div>
+        <div class="divider-bar"></div>
+        <div class="subtitle-text" data-var-text="subtitle">100% 确定性渲染 · 帧级精准可控</div>
+      </div>
+
+      <!-- Layer 2: Spotlight-Clipped Illuminated Typography (swept 0.4s - 2.4s) -->
+      <div id="beam-reveal-layer" class="typo-layer layer-lit" aria-hidden="true">
+        <div class="kicker-row">
+          <span class="kicker-rule"></span>
+          <span class="kicker-text" data-var-text="kicker">A STUDIO ORIGINAL</span>
+          <span class="kicker-rule"></span>
+        </div>
+        <div class="headline-stack">
+          <div class="headline-line" data-var-text="headline">用一行代码点亮</div>
+          <div class="highlight-line" data-var-text="highlight-word">电影级质感</div>
+        </div>
+        <div class="divider-bar"></div>
+        <div class="subtitle-text" data-var-text="subtitle">100% 确定性渲染 · 帧级精准可控</div>
+      </div>
+
+      <!-- SVG Diagonal Cinema Spotlight Light-Cone Sweep -->
+      <svg class="spotlight-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="beam-body-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FAF8F5" stop-opacity="0" />
+            <stop offset="16%" stop-color="#EAB308" stop-opacity="0.14" />
+            <stop offset="50%" stop-color="#FAF8F5" stop-opacity="0.22" />
+            <stop offset="84%" stop-color="#EAB308" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#FAF8F5" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="beam-vert-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.42" />
+          </linearGradient>
+          <mask id="beam-vertical-mask">
+            <rect x="0" y="108" width="1920" height="864" fill="url(#beam-vert-fade)" />
+          </mask>
+        </defs>
+
+        <g mask="url(#beam-vertical-mask)">
+          <g id="beam-cone-group">
+            <!-- Soft cinema light cone body -->
+            <polygon
+              points="260,0 640,0 320,1080 -60,1080"
+              fill="url(#beam-body-grad)"
+            />
+            <!-- Razor-sharp leading optical edge -->
+            <line
+              x1="618"
+              y1="0"
+              x2="298"
+              y2="1080"
+              stroke="#FAF8F5"
+              stroke-opacity="0.58"
+              stroke-width="2"
+            />
+            <!-- Warm gilded trailing caustic edge -->
+            <line
+              x1="286"
+              y1="0"
+              x2="-34"
+              y2="1080"
+              stroke="#EAB308"
+              stroke-opacity="0.42"
+              stroke-width="1.5"
+            />
+          </g>
+        </g>
+      </svg>
+
+      <!-- Layer 3: Full Widescreen Illuminated Reveal (expands 2.4s - 3.1s) -->
+      <div id="full-reveal-layer" class="typo-layer layer-lit">
+        <div class="kicker-row">
+          <span class="kicker-rule"></span>
+          <span class="kicker-text" data-var-text="kicker">A STUDIO ORIGINAL</span>
+          <span class="kicker-rule"></span>
+        </div>
+        <div class="headline-stack">
+          <div class="headline-line" data-var-text="headline">用一行代码点亮</div>
+          <div class="highlight-line" data-var-text="highlight-word">电影级质感</div>
+        </div>
+        <div id="full-divider" class="divider-bar"></div>
+        <div class="subtitle-text" data-var-text="subtitle">100% 确定性渲染 · 帧级精准可控</div>
+      </div>
+
+      <!-- Widescreen aperture expansion blades -->
+      <div id="blade-left" class="aperture-blade"></div>
+      <div id="blade-right" class="aperture-blade"></div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "kinetic-spotlight-mask-wipe";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Hydrate all mirrored text layers deterministically
+      ["kicker", "headline", "highlight-word", "subtitle"].forEach(function (key) {
+        if (typeof vars[key] === "string" && vars[key].length > 0) {
+          document.querySelectorAll('[data-var-text="' + key + '"]').forEach(function (el) {
+            el.textContent = vars[key];
+          });
+        }
+      });
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#lb-top", "#lb-bottom"], { scaleX: 0, opacity: 0, transformOrigin: "50% 50%" });
+      gsap.set(["#gate-left", "#gate-right"], { scaleY: 0, opacity: 0, transformOrigin: "50% 50%" });
+      gsap.set(".corner-tick", { opacity: 0 });
+      gsap.set(["#gate-bar-top", "#gate-bar-bottom"], { opacity: 0, y: 8 });
+      gsap.set("#ghost-layer", { opacity: 0, scale: 0.985, transformOrigin: "50% 50%" });
+      gsap.set("#cinema-keylight", { opacity: 0 });
+
+      // Diagonal beam polygon starts off-screen left (width = 22%, skew = 16%)
+      const beamStartClip = "polygon(-32% 0%, -10% 0%, -26% 100%, -48% 100%)";
+      const beamEndClip = "polygon(112% 0%, 134% 0%, 118% 100%, 96% 100%)";
+
+      gsap.set("#beam-reveal-layer", {
+        clipPath: beamStartClip,
+        opacity: 1
+      });
+
+      gsap.set("#beam-cone-group", {
+        x: -940,
+        opacity: 0
+      });
+
+      // Full widescreen reveal layer starts closed at center aperture slit
+      gsap.set("#full-reveal-layer", {
+        clipPath: "inset(0% 50% 0% 50%)",
+        opacity: 1
+      });
+      gsap.set("#full-divider", { scaleX: 0, transformOrigin: "50% 50%" });
+      gsap.set(["#blade-left", "#blade-right"], { x: 0, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.42s: Silver-halide letterbox frame & ghosted outline typography fade in
+      tl.fromTo(
+        ["#lb-top", "#lb-bottom"],
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        ["#gate-left", "#gate-right"],
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.36, ease: "power2.out" },
+        0.06
+      );
+      tl.fromTo(
+        ".corner-tick",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, stagger: 0.03, ease: "power2.out" },
+        0.1
+      );
+      tl.fromTo(
+        "#ghost-layer",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "power2.out" },
+        0.05
+      );
+      tl.fromTo(
+        ["#gate-bar-top", "#gate-bar-bottom"],
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" },
+        0.12
+      );
+
+      // 0.40 - 2.40s: Razor-sharp diagonal spotlight beam sweeps across ghosted typography
+      tl.fromTo(
+        "#beam-cone-group",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: "power1.out" },
+        0.4
+      );
+      tl.fromTo(
+        "#beam-cone-group",
+        { x: -940 },
+        { x: 1860, duration: 2.0, ease: "power1.inOut", immediateRender: false },
+        0.4
+      );
+      tl.fromTo(
+        "#beam-reveal-layer",
+        { clipPath: beamStartClip },
+        { clipPath: beamEndClip, duration: 2.0, ease: "power1.inOut", immediateRender: false },
+        0.4
+      );
+      tl.fromTo(
+        "#beam-cone-group",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false },
+        2.22
+      );
+
+      // 2.40 - 3.10s: Full widescreen aperture reveal with silver-halide blades
+      tl.fromTo(
+        ["#blade-left", "#blade-right"],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.1, ease: "power2.out" },
+        2.38
+      );
+      tl.fromTo(
+        "#blade-left",
+        { x: 0 },
+        { x: -888, duration: 0.7, ease: "expo.inOut", immediateRender: false },
+        2.4
+      );
+      tl.fromTo(
+        "#blade-right",
+        { x: 0 },
+        { x: 888, duration: 0.7, ease: "expo.inOut", immediateRender: false },
+        2.4
+      );
+      tl.fromTo(
+        "#full-reveal-layer",
+        { clipPath: "inset(0% 50% 0% 50%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.inOut", immediateRender: false },
+        2.4
+      );
+      tl.fromTo(
+        "#cinema-keylight",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.65, ease: "power2.out" },
+        2.48
+      );
+      tl.fromTo(
+        "#full-divider",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.52, ease: "power3.out" },
+        2.62
+      );
+      tl.fromTo(
+        ["#blade-left", "#blade-right"],
+        { opacity: 1 },
+        { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false },
+        3.02
+      );
+
+      // 3.20 - 5.00s: Hold full widescreen title card steady
+      tl.to({}, { duration: 0.01 }, 4.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
