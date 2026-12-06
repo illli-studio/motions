@@ -1,0 +1,39 @@
+{
+  "name": "dataviz-funnel-sankey-flow",
+  "type": "hyperframes:block",
+  "title": "流动丝带漏斗转化图 (Sankey Flow)",
+  "description": "Obsidian financial editorial 4-stage conversion Sankey flow chart with smooth cubic-Bezier SVG ribbons, muted teal drop-off branches, deterministic streaming centerlines, and champagne-gold conversion gate badges.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "sankey",
+    "funnel",
+    "conversion",
+    "flow",
+    "finance",
+    "editorial",
+    "obsidian"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-funnel-sankey-flow.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

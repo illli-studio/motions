@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"全链路转化漏斗分析"},
+    {"id":"s1-label","type":"string","label":"阶段 1 名称","default":"曝光"},
+    {"id":"s2-label","type":"string","label":"阶段 2 名称","default":"点击"},
+    {"id":"s3-label","type":"string","label":"阶段 3 名称","default":"试用"},
+    {"id":"s4-label","type":"string","label":"阶段 4 名称","default":"转化"},
+    {"id":"color-flow","type":"color","label":"主流动丝带色","default":"#34D399"},
+    {"id":"color-gold","type":"color","label":"转化高光香槟金","default":"#E9C46A"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>流动丝带漏斗转化图 · Obsidian Sankey Flow</title>
+  <style>
+    :root {
+      --color-flow: #34D399;
+      --color-gold: #E9C46A;
+      --bg-obsidian: #0D1412;
+      --bg-panel: #121D1A;
+      --dropoff-teal: #1E352F;
+      --ink-ivory: #F3F4F0;
+      --ink-sage: #8FA39B;
+      --hairline: rgba(243, 244, 240, 0.12);
+      --grid-line: rgba(243, 244, 240, 0.045);
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      font-family: var(--font-sans);
+      color: var(--ink-ivory);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(920px 580px at 16% 18%, rgba(52, 211, 153, 0.08) 0%, rgba(13, 20, 18, 0) 70%),
+        radial-gradient(760px 520px at 88% 58%, rgba(233, 196, 106, 0.07) 0%, rgba(13, 20, 18, 0) 68%),
+        var(--bg-obsidian);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Subtle architectural vertical editorial grid */
+    .grid-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .grid-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--grid-line);
+    }
+
+    .grid-v-1 { left: 148px; }
+    .grid-v-2 { left: 684px; }
+    .grid-v-3 { left: 1220px; }
+    .grid-v-4 { left: 1756px; }
+
+    /* Top Editorial Header */
+    .editorial-header {
+      position: absolute;
+      top: 60px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-sage);
+      text-transform: uppercase;
+    }
+
+    .kicker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-flow);
+    }
+
+    .main-title {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink-ivory);
+    }
+
+    .header-kpi {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+
+    .kpi-label {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-sage);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-gold);
+      letter-spacing: -0.03em;
+    }
+
+    /* 4 Stage Column Headers aligned above node bars */
+    .stage-headers {
+      position: absolute;
+      top: 222px;
+      left: 96px;
+      width: 1728px;
+      height: 98px;
+      pointer-events: none;
+    }
+
+    .stage-head {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stage-head-1 { left: 40px; }
+    .stage-head-2 { left: 576px; }
+    .stage-head-3 { left: 1112px; }
+    .stage-head-4 { right: 56px; text-align: right; align-items: flex-end; }
+
+    .stage-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-idx {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-sage);
+    }
+
+    .stage-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink-ivory);
+    }
+
+    .stage-vol {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--color-flow);
+    }
+
+    .stage-vol-gold {
+      color: var(--color-gold);
+    }
+
+    /* Main Sankey SVG Canvas */
+    .sankey-wrap {
+      position: absolute;
+      top: 326px;
+      left: 96px;
+      width: 1728px;
+      height: 600px;
+    }
+
+    .sankey-svg {
+      display: block;
+      width: 1728px;
+      height: 600px;
+      overflow: visible;
+    }
+
+    /* Conversion Gate Badges locked over ribbon midpoints */
+    .gate-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(13, 20, 18, 0.92);
+      border: 2px solid var(--color-flow);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-ivory);
+      pointer-events: none;
+    }
+
+    .gate-badge-gold {
+      border-color: var(--color-gold);
+      color: var(--color-gold);
+      box-shadow: 0 10px 30px rgba(233, 196, 106, 0.18);
+    }
+
+    .gate-arrow {
+      font-size: 28px;
+      color: var(--color-flow);
+    }
+
+    .gate-badge-gold .gate-arrow {
+      color: var(--color-gold);
+    }
+
+    .gate-1 { left: 320px; top: 194px; }
+    .gate-2 { left: 856px; top: 198px; }
+    .gate-3 { left: 1392px; top: 205px; }
+
+    /* Drop-off callouts tucked cleanly beside drop-off branches */
+    .dropoff-tag {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: #5E7D73;
+      pointer-events: none;
+    }
+
+    .dropoff-1 { left: 388px; top: 518px; }
+    .dropoff-2 { left: 908px; top: 492px; }
+    .dropoff-3 { left: 1428px; top: 476px; }
+
+    /* Bottom Editorial Legend Bar */
+    .legend-bar {
+      position: absolute;
+      bottom: 48px;
+      left: 96px;
+      right: 96px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-sage);
+    }
+
+    .swatch {
+      width: 24px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .swatch-flow { background: var(--color-flow); }
+    .swatch-gold { background: var(--color-gold); }
+    .swatch-drop { background: var(--dropoff-teal); border: 1px solid #35584E; }
+
+    .legend-meta {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-sage);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="dataviz-funnel-sankey-flow"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="6">
+      <!-- Subtle Architectural Vertical Grid -->
+      <div id="grid-guides" class="grid-guides">
+        <div class="grid-v grid-v-1"></div>
+        <div class="grid-v grid-v-2"></div>
+        <div class="grid-v grid-v-3"></div>
+        <div class="grid-v grid-v-4"></div>
+      </div>
+
+      <!-- Top Editorial Header -->
+      <header id="editorial-header" class="editorial-header">
+        <div class="header-left">
+          <div class="kicker">
+            <span class="kicker-dot"></span>
+            <span>SANKEY CONVERSION FLOW · Q4</span>
+          </div>
+          <h1 class="main-title" data-var-text="title">全链路转化漏斗分析</h1>
+        </div>
+        <div id="header-kpi" class="header-kpi">
+          <span class="kpi-label">总转化率</span>
+          <span id="kpi-total-val" class="kpi-value">0.0%</span>
+        </div>
+      </header>
+
+      <!-- 4 Stage Column Headers -->
+      <div class="stage-headers">
+        <div id="stage-head-1" class="stage-head stage-head-1">
+          <div class="stage-name-row">
+            <span class="stage-idx">01</span>
+            <span class="stage-name" data-var-text="s1-label">曝光</span>
+          </div>
+          <div id="vol-1" class="stage-vol">0k</div>
+        </div>
+
+        <div id="stage-head-2" class="stage-head stage-head-2">
+          <div class="stage-name-row">
+            <span class="stage-idx">02</span>
+            <span class="stage-name" data-var-text="s2-label">点击</span>
+          </div>
+          <div id="vol-2" class="stage-vol">0k</div>
+        </div>
+
+        <div id="stage-head-3" class="stage-head stage-head-3">
+          <div class="stage-name-row">
+            <span class="stage-idx">03</span>
+            <span class="stage-name" data-var-text="s3-label">试用</span>
+          </div>
+          <div id="vol-3" class="stage-vol">0k</div>
+        </div>
+
+        <div id="stage-head-4" class="stage-head stage-head-4">
+          <div class="stage-name-row">
+            <span class="stage-idx">04</span>
+            <span class="stage-name" data-var-text="s4-label">转化</span>
+          </div>
+          <div id="vol-4" class="stage-vol stage-vol-gold">0.0k</div>
+        </div>
+      </div>
+
+      <!-- Main Sankey Flow SVG Canvas -->
+      <div class="sankey-wrap">
+        <svg class="sankey-svg" viewBox="0 0 1728 600" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Primary Sankey Flow Gradients -->
+            <linearGradient id="grad-seg-1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--color-flow)" stop-opacity="0.46" />
+              <stop offset="100%" stop-color="var(--color-flow)" stop-opacity="0.34" />
+            </linearGradient>
+            <linearGradient id="grad-seg-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--color-flow)" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="var(--color-flow)" stop-opacity="0.52" />
+            </linearGradient>
+            <linearGradient id="grad-seg-3" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--color-flow)" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="var(--color-gold)" stop-opacity="0.68" />
+            </linearGradient>
+
+            <!-- Muted Teal Drop-off Gradients -->
+            <linearGradient id="grad-drop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E352F" stop-opacity="0.88" />
+              <stop offset="72%" stop-color="#1E352F" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#0D1412" stop-opacity="0.02" />
+            </linearGradient>
+
+            <!-- Left-to-Right Reveal ClipPaths for each Sankey Segment -->
+            <clipPath id="clip-seg-1">
+              <rect id="clip-rect-1" x="64" y="0" width="0" height="600" />
+            </clipPath>
+            <clipPath id="clip-seg-2">
+              <rect id="clip-rect-2" x="600" y="0" width="0" height="600" />
+            </clipPath>
+            <clipPath id="clip-seg-3">
+              <rect id="clip-rect-3" x="1136" y="0" width="0" height="600" />
+            </clipPath>
+          </defs>
+
+          <!-- SEGMENT 1: Stage 1 -> Stage 2 + Drop-off 1 -->
+          <g clip-path="url(#clip-seg-1)">
+            <!-- Drop-off branch 1 -->
+            <path
+              d="M 64 286 C 210 286, 220 516, 370 516 L 370 560 C 200 560, 190 450, 64 450 Z"
+              fill="url(#grad-drop)"
+            />
+            <path
+              d="M 64 286 C 210 286, 220 516, 370 516"
+              fill="none"
+              stroke="#2C4D44"
+              stroke-width="1.5"
+            />
+            <!-- Primary Flow Ribbon 1 -->
+            <path
+              d="M 64 50 C 320 50, 320 102, 576 102 L 576 338 C 320 338, 320 286, 64 286 Z"
+              fill="url(#grad-seg-1)"
+            />
+            <!-- Crisp Luminous Top & Bottom Ribbon Edges -->
+            <path
+              d="M 64 50 C 320 50, 320 102, 576 102"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="2.5"
+              stroke-opacity="0.85"
+            />
+            <path
+              d="M 64 286 C 320 286, 320 338, 576 338"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="2"
+              stroke-opacity="0.5"
+            />
+            <!-- Deterministic Animated Dashed Flow Centerlines -->
+            <path
+              class="flow-stream"
+              d="M 64 168 C 320 168, 320 220, 576 220"
+              fill="none"
+              stroke="#D1FAE5"
+              stroke-width="2.4"
+              stroke-opacity="0.65"
+              stroke-dasharray="16 28"
+              stroke-linecap="round"
+            />
+            <path
+              class="flow-stream-alt"
+              d="M 64 112 C 320 112, 320 164, 576 164"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="1.6"
+              stroke-opacity="0.48"
+              stroke-dasharray="10 34"
+              stroke-linecap="round"
+            />
+            <path
+              class="flow-stream-alt"
+              d="M 64 224 C 320 224, 320 276, 576 276"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="1.6"
+              stroke-opacity="0.48"
+              stroke-dasharray="10 34"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- SEGMENT 2: Stage 2 -> Stage 3 + Drop-off 2 -->
+          <g clip-path="url(#clip-seg-2)">
+            <!-- Drop-off branch 2 -->
+            <path
+              d="M 600 248 C 740 248, 750 496, 890 496 L 890 528 C 730 528, 720 338, 600 338 Z"
+              fill="url(#grad-drop)"
+            />
+            <path
+              d="M 600 248 C 740 248, 750 496, 890 496"
+              fill="none"
+              stroke="#2C4D44"
+              stroke-width="1.5"
+            />
+            <!-- Primary Flow Ribbon 2 -->
+            <path
+              d="M 600 102 C 856 102, 856 148, 1112 148 L 1112 294 C 856 294, 856 248, 600 248 Z"
+              fill="url(#grad-seg-2)"
+            />
+            <path
+              d="M 600 102 C 856 102, 856 148, 1112 148"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="2.5"
+              stroke-opacity="0.9"
+            />
+            <path
+              d="M 600 248 C 856 248, 856 294, 1112 294"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="2"
+              stroke-opacity="0.55"
+            />
+            <!-- Deterministic Animated Dashed Flow Centerlines -->
+            <path
+              class="flow-stream"
+              d="M 600 175 C 856 175, 856 221, 1112 221"
+              fill="none"
+              stroke="#D1FAE5"
+              stroke-width="2.4"
+              stroke-opacity="0.72"
+              stroke-dasharray="16 28"
+              stroke-linecap="round"
+            />
+            <path
+              class="flow-stream-alt"
+              d="M 600 138 C 856 138, 856 184, 1112 184"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="1.6"
+              stroke-opacity="0.5"
+              stroke-dasharray="10 34"
+              stroke-linecap="round"
+            />
+            <path
+              class="flow-stream-alt"
+              d="M 600 212 C 856 212, 856 258, 1112 258"
+              fill="none"
+              stroke="var(--color-flow)"
+              stroke-width="1.6"
+              stroke-opacity="0.5"
+              stroke-dasharray="10 34"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- SEGMENT 3: Stage 3 -> Stage 4 (Champagne Highlight) + Drop-off 3 -->
+          <g clip-path="url(#clip-seg-3)">
+            <!-- Drop-off branch 3 -->
+            <path
+              d="M 1136 232 C 1270 232, 1280 482, 1410 482 L 1410 508 C 1260 508, 1250 294, 1136 294 Z"
+              fill="url(#grad-drop)"
+            />
+            <path
+              d="M 1136 232 C 1270 232, 1280 482, 1410 482"
+              fill="none"
+              stroke="#2C4D44"
+              stroke-width="1.5"
+            />
+            <!-- Final Conversion Flow Ribbon 3 -->
+            <path
+              d="M 1136 148 C 1392 148, 1392 179, 1648 179 L 1648 263 C 1392 263, 1392 232, 1136 232 Z"
+              fill="url(#grad-seg-3)"
+            />
+            <path
+              d="M 1136 148 C 1392 148, 1392 179, 1648 179"
+              fill="none"
+              stroke="var(--color-gold)"
+              stroke-width="2.8"
+              stroke-opacity="0.95"
+            />
+            <path
+              d="M 1136 232 C 1392 232, 1392 263, 1648 263"
+              fill="none"
+              stroke="var(--color-gold)"
+              stroke-width="2.2"
+              stroke-opacity="0.65"
+            />
+            <!-- Deterministic Animated Dashed Flow Centerline -->
+            <path
+              class="flow-stream"
+              d="M 1136 190 C 1392 190, 1392 221, 1648 221"
+              fill="none"
+              stroke="#FEF3C7"
+              stroke-width="2.6"
+              stroke-opacity="0.82"
+              stroke-dasharray="16 28"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- 4 Vertical Stage Node Bars -->
+          <rect id="node-1" x="40" y="50" width="24" height="400" rx="4" fill="var(--color-flow)" />
+          <rect id="node-2" x="576" y="102" width="24" height="236" rx="4" fill="var(--color-flow)" />
+          <rect id="node-3" x="1112" y="148" width="24" height="146" rx="4" fill="var(--color-flow)" />
+          <rect id="node-4" x="1648" y="179" width="24" height="84" rx="4" fill="var(--color-gold)" />
+        </svg>
+
+        <!-- Conversion Gate Percentage Badges -->
+        <div id="gate-1" class="gate-badge gate-1">
+          <span class="gate-arrow">→</span>
+          <span>42%</span>
+        </div>
+        <div id="gate-2" class="gate-badge gate-2">
+          <span class="gate-arrow">→</span>
+          <span>18%</span>
+        </div>
+        <div id="gate-3" class="gate-badge gate-badge-gold gate-3">
+          <span class="gate-arrow">→</span>
+          <span>6.4%</span>
+        </div>
+
+        <!-- Muted Drop-off Callouts -->
+        <div id="drop-1" class="dropoff-tag dropoff-1">流失 -58%</div>
+        <div id="drop-2" class="dropoff-tag dropoff-2">流失 -57%</div>
+        <div id="drop-3" class="dropoff-tag dropoff-3">流失 -64%</div>
+      </div>
+
+      <!-- Bottom Editorial Legend Bar -->
+      <footer id="legend-bar" class="legend-bar">
+        <div class="legend-items">
+          <div class="legend-item">
+            <span class="swatch swatch-flow"></span>
+            <span>有效留存流</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-gold"></span>
+            <span>最终付费转化</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-drop"></span>
+            <span>环节流失分支</span>
+          </div>
+        </div>
+        <div class="legend-meta">UNIT: ACTIVE USERS · 4 STAGES</div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "dataviz-funnel-sankey-flow";
+
+      const vol1El = document.getElementById("vol-1");
+      const vol2El = document.getElementById("vol-2");
+      const vol3El = document.getElementById("vol-3");
+      const vol4El = document.getElementById("vol-4");
+      const kpiEl = document.getElementById("kpi-total-val");
+
+      const c1 = { v: 0 };
+      const c2 = { v: 0 };
+      const c3 = { v: 0 };
+      const c4 = { v: 0 };
+      const cKpi = { v: 0 };
+
+      // Initial deterministic states outside timeline
+      gsap.set("#grid-guides", { opacity: 0 });
+      gsap.set("#editorial-header", { opacity: 0, y: -20 });
+      gsap.set("#header-kpi", { opacity: 0, y: 12 });
+      gsap.set("#legend-bar", { opacity: 0, y: 16 });
+
+      gsap.set(["#stage-head-1", "#stage-head-2", "#stage-head-3", "#stage-head-4"], { opacity: 0, y: 20 });
+      gsap.set("#node-1", { scaleY: 0, svgOrigin: "52 250", opacity: 0 });
+      gsap.set("#node-2", { scaleY: 0, svgOrigin: "588 220", opacity: 0 });
+      gsap.set("#node-3", { scaleY: 0, svgOrigin: "1124 221", opacity: 0 });
+      gsap.set("#node-4", { scaleY: 0, svgOrigin: "1660 221", opacity: 0 });
+
+      gsap.set("#clip-rect-1", { attr: { width: 0 } });
+      gsap.set("#clip-rect-2", { attr: { width: 0 } });
+      gsap.set("#clip-rect-3", { attr: { width: 0 } });
+
+      gsap.set(["#gate-1", "#gate-2", "#gate-3"], { opacity: 0, scale: 0.72 });
+      gsap.set(["#drop-1", "#drop-2", "#drop-3"], { opacity: 0, y: 12 });
+      gsap.set(".flow-stream", { strokeDashoffset: 0 });
+      gsap.set(".flow-stream-alt", { strokeDashoffset: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Architectural grid & top editorial header
+      tl.fromTo("#grid-guides", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.0);
+      tl.fromTo("#editorial-header", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 0.05);
+      tl.fromTo("#legend-bar", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 0.25);
+
+      // 0.35 - 0.85s: Stage 1 bar & volume readout (100k)
+      tl.fromTo("#node-1", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.48, ease: "power3.out" }, 0.35);
+      tl.fromTo("#stage-head-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.38);
+      tl.fromTo(
+        c1,
+        { v: 0 },
+        {
+          v: 100,
+          duration: 0.75,
+          ease: "power2.out",
+          onUpdate: function () {
+            vol1El.textContent = Math.round(c1.v) + "k";
+          }
+        },
+        0.38
+      );
+
+      // 0.75 - 1.65s: Segment 1 cubic-Bezier Sankey ribbon sweeps left-to-right -> Stage 2 (42k) + Gate 42%
+      tl.fromTo(
+        "#clip-rect-1",
+        { attr: { width: 0 } },
+        { attr: { width: 512 }, duration: 0.82, ease: "power2.inOut" },
+        0.75
+      );
+      tl.fromTo("#drop-1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.15);
+      tl.fromTo("#gate-1", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.7)" }, 1.18);
+      tl.fromTo("#node-2", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.44, ease: "power3.out" }, 1.38);
+      tl.fromTo("#stage-head-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.42);
+      tl.fromTo(
+        c2,
+        { v: 0 },
+        {
+          v: 42,
+          duration: 0.65,
+          ease: "power2.out",
+          immediateRender: false,
+          onUpdate: function () {
+            vol2El.textContent = Math.round(c2.v) + "k";
+          }
+        },
+        1.42
+      );
+
+      // 1.55 - 2.45s: Segment 2 Sankey ribbon sweeps left-to-right -> Stage 3 (18k) + Gate 18%
+      tl.fromTo(
+        "#clip-rect-2",
+        { attr: { width: 0 } },
+        { attr: { width: 512 }, duration: 0.82, ease: "power2.inOut" },
+        1.55
+      );
+      tl.fromTo("#drop-2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.95);
+      tl.fromTo("#gate-2", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.7)" }, 1.98);
+      tl.fromTo("#node-3", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.44, ease: "power3.out" }, 2.18);
+      tl.fromTo("#stage-head-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.22);
+      tl.fromTo(
+        c3,
+        { v: 0 },
+        {
+          v: 18,
+          duration: 0.65,
+          ease: "power2.out",
+          immediateRender: false,
+          onUpdate: function () {
+            vol3El.textContent = Math.round(c3.v) + "k";
+          }
+        },
+        2.22
+      );
+
+      // 2.35 - 3.30s: Segment 3 champagne conversion ribbon -> Stage 4 (6.4k) + Gate 6.4% + Header KPI
+      tl.fromTo(
+        "#clip-rect-3",
+        { attr: { width: 0 } },
+        { attr: { width: 512 }, duration: 0.85, ease: "power2.inOut" },
+        2.35
+      );
+      tl.fromTo("#drop-3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 2.75);
+      tl.fromTo("#gate-3", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.42, ease: "back.out(1.8)" }, 2.78);
+      tl.fromTo("#node-4", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.46, ease: "power3.out" }, 2.98);
+      tl.fromTo("#stage-head-4", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 3.02);
+      tl.fromTo(
+        c4,
+        { v: 0 },
+        {
+          v: 6.4,
+          duration: 0.68,
+          ease: "power2.out",
+          immediateRender: false,
+          onUpdate: function () {
+            vol4El.textContent = c4.v.toFixed(1) + "k";
+          }
+        },
+        3.02
+      );
+
+      tl.fromTo("#header-kpi", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.05);
+      tl.fromTo(
+        cKpi,
+        { v: 0 },
+        {
+          v: 6.4,
+          duration: 0.72,
+          ease: "power2.out",
+          immediateRender: false,
+          onUpdate: function () {
+            kpiEl.textContent = cKpi.v.toFixed(1) + "%";
+          }
+        },
+        3.08
+      );
+
+      // 0.75 - 6.00s: Continuous deterministic dashed flow-lines streaming along ribbon centerlines
+      tl.fromTo(
+        ".flow-stream",
+        { strokeDashoffset: 0 },
+        { strokeDashoffset: -352, duration: 5.25, ease: "none" },
+        0.75
+      );
+      tl.fromTo(
+        ".flow-stream-alt",
+        { strokeDashoffset: 0 },
+        { strokeDashoffset: -264, duration: 5.25, ease: "none" },
+        0.75
+      );
+
+      // Anchor timeline at exactly 6.0s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
