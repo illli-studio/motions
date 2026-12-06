@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-split-flap-board",
+  "type": "hyperframes:block",
+  "title": "机场机械翻牌数据大屏",
+  "description": "Solari di Udine airport departure board style 4-row mechanical split-flap KPI display with matte charcoal casing, recessed aluminum flap tiles, center hinge split, deterministic digit flipping, and signal-yellow status lamps.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "dataviz",
+    "split-flap",
+    "kpi",
+    "dashboard",
+    "solari",
+    "mechanical",
+    "airport-board"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-split-flap-board.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

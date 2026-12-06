@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"board-title","type":"string","label":"看板标题","default":"Q4 核心业务实时看板"},
+    {"id":"row-1-label","type":"string","label":"第 1 行指标名","default":"季度营收"},
+    {"id":"row-1-val","type":"string","label":"第 1 行数值","default":"¥482.6K"},
+    {"id":"row-2-label","type":"string","label":"第 2 行指标名","default":"活跃用户"},
+    {"id":"row-2-val","type":"string","label":"第 2 行数值","default":"36,940"},
+    {"id":"row-3-label","type":"string","label":"第 3 行指标名","default":"次月留存"},
+    {"id":"row-3-val","type":"string","label":"第 3 行数值","default":"84.2%"},
+    {"id":"row-4-label","type":"string","label":"第 4 行指标名","default":"综合评分"},
+    {"id":"row-4-val","type":"string","label":"第 4 行数值","default":"9.8/10"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>机场机械翻牌数据大屏 · Split-Flap KPI Board</title>
+  <style>
+    :root {
+      --casing: #141518;
+      --casing-bezel: #1C1E24;
+      --recess: #0B0C0E;
+      --tile-top: #25282F;
+      --tile-bot: #1D1F25;
+      --tile-empty: #17191D;
+      --hinge: #0A0B0D;
+      --numeral: #F5F3EC;
+      --signal-yellow: #FACC15;
+      --ink-muted: #8E939E;
+      --divider: #262930;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--casing);
+      color: var(--numeral);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #181A1F 0%, #141518 22%, #111215 100%);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 36px 48px 40px 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Outer Solari Architectural Chassis */
+    .solari-chassis {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--casing);
+      border: 2px solid #2A2D35;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.05),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.65),
+        0 24px 60px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+
+    /* Subtle anodized screw rivets on the 4 corners */
+    .rivet {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3A3E48 0%, #1C1E23 68%, #0C0D0F 100%);
+      border: 1px solid #090A0C;
+      z-index: 20;
+    }
+    .rv-tl { top: 16px; left: 16px; }
+    .rv-tr { top: 16px; right: 16px; }
+    .rv-bl { bottom: 16px; left: 16px; }
+    .rv-br { bottom: 16px; right: 16px; }
+
+    /* Top Header Band */
+    .board-header {
+      height: 132px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #1B1D23 0%, #141518 100%);
+      border-bottom: 3px solid var(--recess);
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .signal-bar {
+      width: 10px;
+      height: 54px;
+      border-radius: 2px;
+      background: var(--signal-yellow);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+
+    .board-title {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--numeral);
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .solari-badge {
+      padding: 10px 22px;
+      background: var(--recess);
+      border: 1px solid #2D3039;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--signal-yellow);
+      white-space: nowrap;
+    }
+
+    /* Column Caption Strip */
+    .col-header-strip {
+      height: 58px;
+      padding: 0 56px;
+      display: grid;
+      grid-template-columns: 96px 430px 1fr 164px;
+      align-items: center;
+      background: #101114;
+      border-bottom: 2px solid var(--recess);
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .col-align-right {
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .col-align-center {
+      text-align: center;
+    }
+
+    /* 4 Departure Board Rows */
+    .board-rows {
+      flex: 1;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      background: var(--recess);
+      gap: 3px;
+    }
+
+    .board-row {
+      padding: 0 56px;
+      display: grid;
+      grid-template-columns: 96px 430px 1fr 164px;
+      align-items: center;
+      background: linear-gradient(180deg, #16181C 0%, #131519 100%);
+      position: relative;
+    }
+
+    .row-index {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--signal-yellow);
+      letter-spacing: 0.06em;
+    }
+
+    .row-label {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--numeral);
+      white-space: nowrap;
+      padding-right: 24px;
+    }
+
+    /* Split-Flap Tile Bank */
+    .flap-bank {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--recess);
+      border-radius: 8px;
+      border: 1px solid #23262E;
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    .flap-tile {
+      position: relative;
+      width: 102px;
+      height: 126px;
+      border-radius: 6px;
+      background: var(--tile-bot);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .flap-tile.is-empty {
+      background: var(--tile-empty);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Static Top & Bottom Halves */
+    .flap-half {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50%;
+      overflow: hidden;
+    }
+
+    .flap-top {
+      top: 0;
+      background: linear-gradient(180deg, #282B33 0%, #22252C 100%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+    }
+
+    .flap-bottom {
+      bottom: 0;
+      background: linear-gradient(180deg, #1B1D23 0%, #1F2229 100%);
+    }
+
+    .flap-tile.is-empty .flap-top {
+      background: #1A1C21;
+    }
+    .flap-tile.is-empty .flap-bottom {
+      background: #15171B;
+    }
+
+    .flap-char {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--numeral);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .flap-top .flap-char {
+      top: 0;
+    }
+
+    .flap-bottom .flap-char {
+      bottom: 0;
+    }
+
+    /* Animated Mechanical Top Flip Leaf */
+    .flap-leaf-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #2A2D36 0%, #22252C 100%);
+      transform-origin: center bottom;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .flap-leaf-top .flap-char {
+      top: 0;
+    }
+
+    /* Animated Mechanical Bottom Flip Leaf */
+    .flap-leaf-bot {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1D1F26 0%, #22252D 100%);
+      transform-origin: center top;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .flap-leaf-bot .flap-char {
+      bottom: 0;
+    }
+
+    /* Authentic 2px Horizontal Center Hinge Line + Metallic Pins */
+    .flap-hinge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      margin-top: -1px;
+      background: var(--hinge);
+      z-index: 8;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .hinge-pin {
+      position: absolute;
+      top: 50%;
+      width: 5px;
+      height: 14px;
+      margin-top: -7px;
+      background: #0A0B0D;
+      border: 1px solid #30343F;
+      border-radius: 1px;
+      z-index: 9;
+    }
+
+    .pin-left { left: 2px; }
+    .pin-right { right: 2px; }
+
+    /* Right-side Mechanical Status Lamp */
+    .row-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .status-lamp {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #23262D;
+      border: 2px solid #0A0B0D;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .status-lamp.is-on {
+      background: var(--signal-yellow);
+      border-color: #FEF08A;
+      box-shadow:
+        0 0 18px rgba(250, 204, 21, 0.85),
+        inset 0 1px 3px rgba(255, 255, 255, 0.6);
+    }
+
+    .status-code {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #535865;
+      min-width: 68px;
+    }
+
+    .status-code.is-on {
+      color: var(--signal-yellow);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="dataviz-split-flap-board"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="board-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="solari-chassis" class="solari-chassis">
+        <span class="rivet rv-tl"></span>
+        <span class="rivet rv-tr"></span>
+        <span class="rivet rv-bl"></span>
+        <span class="rivet rv-br"></span>
+
+        <!-- Top Header -->
+        <header id="board-header" class="board-header">
+          <div class="header-title-group">
+            <div class="signal-bar"></div>
+            <h1 class="board-title" data-var-text="board-title">Q4 核心业务实时看板</h1>
+          </div>
+          <div class="header-meta">
+            <div class="solari-badge">SOLARI · LIVE KPI</div>
+          </div>
+        </header>
+
+        <!-- Column Headers -->
+        <div id="col-header-strip" class="col-header-strip">
+          <div>NO.</div>
+          <div>METRIC</div>
+          <div class="col-align-right">VALUE</div>
+          <div class="col-align-center">LOCK</div>
+        </div>
+
+        <!-- 4 Split-Flap Mechanical Rows -->
+        <div class="board-rows">
+          <div id="row-0" class="board-row">
+            <div class="row-index">01</div>
+            <div class="row-label" data-var-text="row-1-label">季度营收</div>
+            <div id="bank-0" class="flap-bank"></div>
+            <div class="row-status">
+              <span id="lamp-0" class="status-lamp"></span>
+              <span id="code-0" class="status-code">SYNC</span>
+            </div>
+          </div>
+
+          <div id="row-1" class="board-row">
+            <div class="row-index">02</div>
+            <div class="row-label" data-var-text="row-2-label">活跃用户</div>
+            <div id="bank-1" class="flap-bank"></div>
+            <div class="row-status">
+              <span id="lamp-1" class="status-lamp"></span>
+              <span id="code-1" class="status-code">SYNC</span>
+            </div>
+          </div>
+
+          <div id="row-2" class="board-row">
+            <div class="row-index">03</div>
+            <div class="row-label" data-var-text="row-3-label">次月留存</div>
+            <div id="bank-2" class="flap-bank"></div>
+            <div class="row-status">
+              <span id="lamp-2" class="status-lamp"></span>
+              <span id="code-2" class="status-code">SYNC</span>
+            </div>
+          </div>
+
+          <div id="row-3" class="board-row">
+            <div class="row-index">04</div>
+            <div class="row-label" data-var-text="row-4-label">综合评分</div>
+            <div id="bank-3" class="flap-bank"></div>
+            <div class="row-status">
+              <span id="lamp-3" class="status-lamp"></span>
+              <span id="code-3" class="status-code">SYNC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "dataviz-split-flap-board";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      const rowValues = [
+        String(vars["row-1-val"] ?? "¥482.6K"),
+        String(vars["row-2-val"] ?? "36,940"),
+        String(vars["row-3-val"] ?? "84.2%"),
+        String(vars["row-4-val"] ?? "9.8/10")
+      ];
+
+      // Mechanical drum alphabet for deterministic intermediate flip frames
+      const DRUM_DIGITS = "0123456789";
+      const DRUM_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const TILE_SLOTS = 8;
+
+      function createTileElement() {
+        const tile = document.createElement("div");
+        tile.className = "flap-tile";
+
+        const topHalf = document.createElement("div");
+        topHalf.className = "flap-half flap-top";
+        const topChar = document.createElement("span");
+        topChar.className = "flap-char";
+        topHalf.appendChild(topChar);
+
+        const botHalf = document.createElement("div");
+        botHalf.className = "flap-half flap-bottom";
+        const botChar = document.createElement("span");
+        botChar.className = "flap-char";
+        botHalf.appendChild(botChar);
+
+        const leafTop = document.createElement("div");
+        leafTop.className = "flap-leaf-top";
+        const leafTopChar = document.createElement("span");
+        leafTopChar.className = "flap-char";
+        leafTop.appendChild(leafTopChar);
+
+        const leafBot = document.createElement("div");
+        leafBot.className = "flap-leaf-bot";
+        const leafBotChar = document.createElement("span");
+        leafBotChar.className = "flap-char";
+        leafBot.appendChild(leafBotChar);
+
+        const hinge = document.createElement("div");
+        hinge.className = "flap-hinge";
+
+        const pinL = document.createElement("span");
+        pinL.className = "hinge-pin pin-left";
+        const pinR = document.createElement("span");
+        pinR.className = "hinge-pin pin-right";
+
+        tile.appendChild(topHalf);
+        tile.appendChild(botHalf);
+        tile.appendChild(leafTop);
+        tile.appendChild(leafBot);
+        tile.appendChild(hinge);
+        tile.appendChild(pinL);
+        tile.appendChild(pinR);
+
+        return {
+          el: tile,
+          topChar,
+          botChar,
+          leafTop,
+          leafTopChar,
+          leafBot,
+          leafBotChar
+        };
+      }
+
+      // Build deterministic character flip sequence ending on targetChar
+      function buildDrumSequence(targetChar, steps, seed) {
+        if (!targetChar || targetChar === " ") {
+          return [" "];
+        }
+        const seq = [];
+        const isDigit = DRUM_DIGITS.indexOf(targetChar) !== -1;
+        const isAlpha = DRUM_ALPHA.indexOf(targetChar.toUpperCase()) !== -1;
+
+        for (let i = 0; i < steps; i++) {
+          if (i === steps - 1) {
+            seq.push(targetChar);
+          } else if (isDigit) {
+            const targetIdx = DRUM_DIGITS.indexOf(targetChar);
+            const idx = (targetIdx - (steps - 1 - i) + seed + 100) % 10;
+            seq.push(DRUM_DIGITS[idx]);
+          } else if (isAlpha) {
+            const upper = targetChar.toUpperCase();
+            const targetIdx = DRUM_ALPHA.indexOf(upper);
+            const idx = (targetIdx - (steps - 1 - i) + seed + 260) % 26;
+            seq.push(DRUM_ALPHA[idx]);
+          } else {
+            // Punctuation / currency symbols flip through a crisp mechanical cycle
+            const symbols = ["0", "8", "-", "/", ".", "%", "¥", "$"];
+            seq.push(symbols[(i + seed) % symbols.length]);
+          }
+        }
+        return seq;
+      }
+
+      // Render tile state purely from progress p in [0, 1] (100% seek-safe)
+      function renderTileProgress(tileMeta, p) {
+        if (tileMeta.isEmpty) return;
+        const seq = tileMeta.seq;
+        const totalSteps = seq.length - 1;
+
+        if (p <= 0) {
+          const ch = seq[0];
+          tileMeta.topChar.textContent = ch;
+          tileMeta.botChar.textContent = ch;
+          tileMeta.leafTop.style.opacity = "0";
+          tileMeta.leafBot.style.opacity = "0";
+          return;
+        }
+
+        if (p >= 1 || totalSteps <= 0) {
+          const finalCh = seq[seq.length - 1];
+          tileMeta.topChar.textContent = finalCh;
+          tileMeta.botChar.textContent = finalCh;
+          tileMeta.leafTop.style.opacity = "0";
+          tileMeta.leafBot.style.opacity = "0";
+          return;
+        }
+
+        const stepFloat = p * totalSteps;
+        const stepIdx = Math.min(totalSteps - 1, Math.floor(stepFloat));
+        const localFrac = stepFloat - stepIdx;
+        const prevCh = seq[stepIdx];
+        const nextCh = seq[stepIdx + 1];
+
+        // Static background shows nextCh on top (being revealed) and prevCh on bottom
+        tileMeta.topChar.textContent = nextCh;
+        tileMeta.botChar.textContent = prevCh;
+
+        if (localFrac < 0.5) {
+          // Upper flap folding down toward center hinge
+          const fold = 1 - localFrac * 2; // 1 -> 0
+          tileMeta.leafTopChar.textContent = prevCh;
+          tileMeta.leafTop.style.opacity = "1";
+          tileMeta.leafTop.style.transform = `scaleY(${Math.max(0.02, fold).toFixed(3)})`;
+          tileMeta.leafBot.style.opacity = "0";
+        } else {
+          // Lower flap snapping down into place
+          const unfold = (localFrac - 0.5) * 2; // 0 -> 1
+          tileMeta.leafTop.style.opacity = "0";
+          tileMeta.leafBotChar.textContent = nextCh;
+          tileMeta.leafBot.style.opacity = "1";
+          tileMeta.leafBot.style.transform = `scaleY(${Math.max(0.02, unfold).toFixed(3)})`;
+        }
+      }
+
+      // Build all 4 rows of 8 split-flap tiles
+      const allTiles = [];
+      const rowSchedule = [
+        { start: 0.30, end: 1.85 },
+        { start: 0.72, end: 2.38 },
+        { start: 1.18, end: 2.90 },
+        { start: 1.62, end: 3.40 }
+      ];
+
+      rowValues.forEach((rawStr, rIdx) => {
+        const bank = document.getElementById(`bank-${rIdx}`);
+        const trimmed = rawStr.slice(0, TILE_SLOTS);
+        const padLeft = Math.max(0, TILE_SLOTS - trimmed.length);
+        const padded = " ".repeat(padLeft) + trimmed;
+        const sched = rowSchedule[rIdx];
+
+        for (let cIdx = 0; cIdx < TILE_SLOTS; cIdx++) {
+          const ch = padded[cIdx];
+          const tile = createTileElement();
+          const isEmpty = ch === " ";
+          if (isEmpty) {
+            tile.el.classList.add("is-empty");
+          }
+          bank.appendChild(tile.el);
+
+          const activeColIdx = Math.max(0, cIdx - padLeft);
+          const activeCount = Math.max(1, trimmed.length);
+          const colFrac = activeCount > 1 ? activeColIdx / (activeCount - 1) : 0;
+
+          const tileStart = sched.start + colFrac * 0.36;
+          const tileEnd = sched.end - (1 - colFrac) * 0.28;
+          const steps = 6 + ((rIdx * 3 + cIdx * 2) % 5);
+          const seq = buildDrumSequence(ch, steps, rIdx * 7 + cIdx * 3);
+
+          const meta = {
+            ...tile,
+            rowIdx: rIdx,
+            colIdx: cIdx,
+            isEmpty,
+            seq,
+            start: tileStart,
+            end: Math.max(tileStart + 0.35, tileEnd)
+          };
+          renderTileProgress(meta, 0);
+          allTiles.push(meta);
+        }
+      });
+
+      const lamps = [0, 1, 2, 3].map((i) => ({
+        lamp: document.getElementById(`lamp-${i}`),
+        code: document.getElementById(`code-${i}`),
+        lockTime: rowSchedule[i].end + 0.04
+      }));
+
+      function updateBoardAtTime(t) {
+        for (let i = 0; i < allTiles.length; i++) {
+          const tile = allTiles[i];
+          if (tile.isEmpty) continue;
+          const rawP = (t - tile.start) / (tile.end - tile.start);
+          const clampedP = Math.max(0, Math.min(1, rawP));
+          // Slight mechanical ease-out deceleration as drum settles
+          const easedP = 1 - Math.pow(1 - clampedP, 1.45);
+          renderTileProgress(tile, easedP);
+        }
+
+        for (let r = 0; r < lamps.length; r++) {
+          const isLocked = t >= lamps[r].lockTime;
+          if (isLocked) {
+            lamps[r].lamp.classList.add("is-on");
+            lamps[r].code.classList.add("is-on");
+            lamps[r].code.textContent = "OK";
+          } else {
+            lamps[r].lamp.classList.remove("is-on");
+            lamps[r].code.classList.remove("is-on");
+            lamps[r].code.textContent = "SYNC";
+          }
+        }
+      }
+
+      // Deterministic initial state outside timeline
+      const clockState = { t: 0 };
+      updateBoardAtTime(0);
+
+      gsap.set("#solari-chassis", { opacity: 0, scale: 0.985 });
+      gsap.set("#board-header", { opacity: 0, y: -18 });
+      gsap.set("#col-header-strip", { opacity: 0 });
+      gsap.set("#row-0", { opacity: 0, y: 18 });
+      gsap.set("#row-1", { opacity: 0, y: 18 });
+      gsap.set("#row-2", { opacity: 0, y: 18 });
+      gsap.set("#row-3", { opacity: 0, y: 18 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.34s: Matte charcoal Solari chassis & rows power in
+      tl.fromTo(
+        "#solari-chassis",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.32, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#board-header",
+        { opacity: 0, y: -18 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" },
+        0.04
+      );
+      tl.fromTo(
+        "#col-header-strip",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.24, ease: "power1.out" },
+        0.10
+      );
+
+      ["#row-0", "#row-1", "#row-2", "#row-3"].forEach((sel, idx) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+          0.12 + idx * 0.06
+        );
+      });
+
+      // 0.00 - 3.60s: Master deterministic split-flap mechanical clock (flips 0.30s -> 3.40s + lamps click ON)
+      tl.fromTo(
+        clockState,
+        { t: 0 },
+        {
+          t: 3.6,
+          duration: 3.6,
+          ease: "none",
+          onUpdate: function () {
+            updateBoardAtTime(clockState.t);
+          }
+        },
+        0.0
+      );
+
+      // Subtle tactile lamp pop on each row settle
+      lamps.forEach((item, idx) => {
+        tl.fromTo(
+          `#lamp-${idx}`,
+          { scale: 0.82 },
+          { scale: 1, duration: 0.2, ease: "back.out(2.2)", immediateRender: false },
+          item.lockTime
+        );
+      });
+
+      // Hold steady 3.80s -> 5.50s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
