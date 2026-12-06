@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"顶部实验室主标题","default":"渲染管线时序波形剖析"},
+    {"id":"callout-title","type":"string","label":"右侧解剖标注标题","default":"关键细节 · 帧级零误差"},
+    {"id":"callout-desc","type":"string","label":"右侧解剖详细说明","default":"在 16.67ms 帧边界处通过光学级插值锁相，彻底消除亚像素撕裂与抖动。"},
+    {"id":"color-accent","type":"color","label":"徕卡琥珀强调色","default":"#F59E0B"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光学放大镜局部细节剖析 · Leica Optical Lab</title>
+  <style>
+    :root {
+      --color-accent: #F59E0B;
+      --bg-charcoal: #121418;
+      --panel-dark: #181B22;
+      --panel-elevated: #1F242E;
+      --line-grid: #232833;
+      --line-bezel: #353C4C;
+      --ink-primary: #F2F5FA;
+      --ink-secondary: #A6B0C2;
+      --ink-muted: #6E788C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-charcoal);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 690px 510px, rgba(245, 158, 11, 0.08) 0%, rgba(18, 20, 24, 0) 46%),
+        linear-gradient(145deg, #15181F 0%, #121418 55%, #0E1014 100%);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Outer machined optical lab chassis frame */
+    .lab-frame {
+      position: absolute;
+      inset: 32px;
+      border: 1.5px solid var(--line-bezel);
+      pointer-events: none;
+    }
+
+    /* Top Leica Instrument Header Bar */
+    .lab-header {
+      position: absolute;
+      top: 32px;
+      left: 32px;
+      right: 32px;
+      height: 92px;
+      border-bottom: 1.5px solid var(--line-bezel);
+      background: rgba(24, 27, 34, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      z-index: 4;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .optic-led {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    }
+
+    .optic-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-accent);
+    }
+
+    .header-sep {
+      width: 2px;
+      height: 30px;
+      background: var(--line-bezel);
+    }
+
+    .header-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .coord-readout {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    /* Full-stage SVG for schematic waveform, optical magnifier & leader line */
+    .stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 2;
+    }
+
+    /* Right-side Leica Breakdown Callout Card */
+    .callout-panel {
+      position: absolute;
+      top: 238px;
+      left: 1220px;
+      width: 634px;
+      background: rgba(24, 27, 34, 0.94);
+      border: 1.5px solid var(--line-bezel);
+      border-left: 5px solid var(--color-accent);
+      padding: 40px 42px 38px 42px;
+      z-index: 3;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .callout-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-accent);
+      margin-bottom: 18px;
+    }
+
+    .callout-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 22px;
+    }
+
+    .callout-desc {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.56;
+      color: var(--ink-secondary);
+      margin-bottom: 34px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding-top: 26px;
+      border-top: 1.5px solid var(--line-grid);
+    }
+
+    .metric-box {
+      background: var(--panel-elevated);
+      border: 1px solid var(--line-bezel);
+      padding: 18px 22px;
+    }
+
+    .metric-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    /* Bottom lab status strip */
+    .lab-footer {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      bottom: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .footer-accent {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-loupe-magnifier"
+    data-start="0"
+    data-duration="6.0"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="scene-clip clip" data-start="0" data-duration="6.0">
+      <div id="lab-frame" class="lab-frame"></div>
+
+      <!-- Top Leica Instrument Header -->
+      <header id="lab-header" class="lab-header">
+        <div class="header-left">
+          <span class="optic-led"></span>
+          <span class="optic-kicker">OPTICAL LAB // 4.0×</span>
+          <span class="header-sep"></span>
+          <h1 class="header-title" data-var-text="title">渲染管线时序波形剖析</h1>
+        </div>
+        <div id="coord-readout" class="coord-readout">X:0310 Y:0620 · SCAN</div>
+      </header>
+
+      <!-- Full-Stage Technical Schematic + 340px Precision Optical Magnifier -->
+      <svg id="stage-svg" class="stage-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Reusable Technical Schematic Diagram (rendered at 1x on stage AND 2.2x inside optical loupe) -->
+          <g id="schematic-world">
+            <!-- Sub-grid & major calibrated grid lines -->
+            <g id="schematic-grid-lines"></g>
+
+            <!-- Tolerance envelope shaded band -->
+            <path
+              d="M 90 675 C 210 660, 290 555, 390 560 C 485 565, 560 615, 630 560 L 668 505 L 690 442 L 712 505 L 760 545 C 860 570, 960 480, 1140 500 L 1140 580 C 960 560, 860 640, 760 620 L 712 575 L 690 538 L 668 575 L 630 635 C 560 685, 485 640, 390 635 C 290 630, 210 735, 90 745 Z"
+              fill="rgba(245, 158, 11, 0.06)"
+            />
+
+            <!-- Reference baseline dashed curve -->
+            <path
+              d="M 90 710 C 210 695, 290 595, 390 598 C 485 602, 560 650, 630 598 C 675 565, 720 565, 760 582 C 860 605, 960 520, 1140 540"
+              fill="none"
+              stroke="#475569"
+              stroke-width="2.5"
+              stroke-dasharray="10 8"
+            />
+
+            <!-- Horizontal target datum line through anomaly y=490 -->
+            <line x1="90" y1="490" x2="1140" y2="490" stroke="rgba(245, 158, 11, 0.25)" stroke-width="1.5" stroke-dasharray="6 6" />
+            <!-- Vertical frame boundary line at x=690 (16.67ms) -->
+            <line x1="690" y1="210" x2="690" y2="870" stroke="rgba(245, 158, 11, 0.34)" stroke-width="2" stroke-dasharray="8 6" />
+
+            <!-- Primary high-precision signal waveform with frame-exact sync pulse at (690, 490) -->
+            <path
+              d="M 90 704 C 190 698, 250 620, 325 602 C 395 585, 455 612, 515 628 C 575 644, 618 612, 650 562 L 672 522 L 690 490 L 708 522 L 738 566 C 790 600, 860 596, 935 552 C 1005 512, 1068 518, 1140 532"
+              fill="none"
+              stroke="#DCE4F0"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Micro-detail calibration ticks & harmonic nodes around anomaly (690, 490) -->
+            <circle cx="325" cy="602" r="5" fill="#121418" stroke="#94A3B8" stroke-width="2.5" />
+            <circle cx="515" cy="628" r="5" fill="#121418" stroke="#94A3B8" stroke-width="2.5" />
+            <circle cx="935" cy="552" r="5" fill="#121418" stroke="#94A3B8" stroke-width="2.5" />
+
+            <!-- Key Anomaly Precision Lock Node at (690, 490) -->
+            <circle cx="690" cy="490" r="22" fill="rgba(245, 158, 11, 0.14)" stroke="var(--color-accent)" stroke-width="1.8" stroke-dasharray="4 3" />
+            <circle cx="690" cy="490" r="7.5" fill="var(--color-accent)" />
+            <line x1="654" y1="490" x2="676" y2="490" stroke="var(--color-accent)" stroke-width="2" />
+            <line x1="704" y1="490" x2="726" y2="490" stroke="var(--color-accent)" stroke-width="2" />
+            <line x1="690" y1="454" x2="690" y2="476" stroke="var(--color-accent)" stroke-width="2" />
+            <line x1="690" y1="504" x2="690" y2="526" stroke="var(--color-accent)" stroke-width="2" />
+
+            <!-- Micro-scale ruler marks along the 16.67ms frame boundary -->
+            <g stroke="#F59E0B" stroke-width="1.5" opacity="0.7">
+              <line x1="682" y1="470" x2="698" y2="470" />
+              <line x1="682" y1="510" x2="698" y2="510" />
+              <line x1="670" y1="484" x2="670" y2="496" />
+              <line x1="710" y1="484" x2="710" y2="496" />
+            </g>
+          </g>
+
+          <!-- Circular Optical Lens Clip (r=146 inside 340px bezel) -->
+          <clipPath id="loupe-lens-clip">
+            <circle cx="0" cy="0" r="146" />
+          </clipPath>
+
+          <!-- Machined Leica Anodized Bezel Gradients -->
+          <linearGradient id="bezelMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4A5264" />
+            <stop offset="48%" stop-color="#222731" />
+            <stop offset="100%" stop-color="#13161C" />
+          </linearGradient>
+
+          <radialGradient id="glassVignette" cx="50%" cy="50%" r="50%">
+            <stop offset="68%" stop-color="rgba(18, 20, 24, 0)" />
+            <stop offset="100%" stop-color="rgba(6, 8, 12, 0.58)" />
+          </radialGradient>
+
+          <linearGradient id="glassGlare" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.16)" />
+            <stop offset="45%" stop-color="rgba(255, 255, 255, 0.02)" />
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
+          </linearGradient>
+        </defs>
+
+        <!-- BASE STAGE SCHEMATIC DIAGRAM (1x) -->
+        <g id="schematic-stage">
+          <!-- Schematic viewport frame -->
+          <rect x="90" y="210" width="1050" height="660" fill="rgba(18, 21, 27, 0.72)" stroke="#2A303D" stroke-width="1.5" />
+
+          <!-- 1x Schematic Content -->
+          <use href="#schematic-world" />
+
+          <!-- Axis Calibration Labels (all >= 28px) -->
+          <g font-family="'JetBrains Mono', monospace" font-size="28" fill="#6E788C" font-weight="500">
+            <text x="94" y="914">00.0ms</text>
+            <text x="372" y="914">08.3ms</text>
+            <text x="630" y="914" fill="var(--color-accent)" font-weight="700">16.67ms</text>
+            <text x="998" y="914">33.3ms</text>
+          </g>
+        </g>
+
+        <!-- PRECISION LEADER LINE (Loupe right edge 860,490 -> Elbow 965,395 -> Panel 1220,395) -->
+        <g id="leader-group">
+          <path
+            id="leader-line-path"
+            d="M 860 490 L 965 395 L 1220 395"
+            fill="none"
+            stroke="var(--color-accent)"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle id="leader-node-start" cx="860" cy="490" r="8" fill="var(--color-accent)" />
+          <circle id="leader-node-end" cx="1220" cy="395" r="9" fill="#121418" stroke="var(--color-accent)" stroke-width="3.5" />
+        </g>
+
+        <!-- 340px CIRCULAR OPTICAL MAGNIFIER LOUPE RIG (r=170) -->
+        <g id="loupe-rig" transform="translate(310, 620)">
+          <!-- Expanding amber lock-in pulse ring -->
+          <circle id="loupe-lock-pulse" cx="0" cy="0" r="176" fill="none" stroke="var(--color-accent)" stroke-width="4" />
+
+          <!-- Outer drop shadow halo -->
+          <circle cx="0" cy="14" r="172" fill="rgba(0, 0, 0, 0.5)" />
+
+          <!-- Magnified Optical Lens Interior (2.2x live zoom) -->
+          <circle cx="0" cy="0" r="146" fill="#0E1015" />
+          <g clip-path="url(#loupe-lens-clip)">
+            <g id="loupe-zoom-world" transform="scale(2.2) translate(-310, -620)">
+              <use href="#schematic-world" />
+            </g>
+            <!-- Subtle glass optics vignette & specular highlight -->
+            <circle cx="0" cy="0" r="146" fill="url(#glassVignette)" />
+            <path d="M -112 -74 A 136 136 0 0 1 78 -110 A 164 164 0 0 0 -112 -74 Z" fill="url(#glassGlare)" />
+          </g>
+
+          <!-- Amber Optical Crosshairs & Concentric Reticle -->
+          <g id="loupe-reticle">
+            <line x1="-142" y1="0" x2="-30" y2="0" stroke="var(--color-accent)" stroke-width="2" opacity="0.88" />
+            <line x1="30" y1="0" x2="142" y2="0" stroke="var(--color-accent)" stroke-width="2" opacity="0.88" />
+            <line x1="0" y1="-142" x2="0" y2="-30" stroke="var(--color-accent)" stroke-width="2" opacity="0.88" />
+            <line x1="0" y1="30" x2="0" y2="142" stroke="var(--color-accent)" stroke-width="2" opacity="0.88" />
+            <circle cx="0" cy="0" r="46" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-dasharray="6 5" opacity="0.85" />
+            <circle cx="0" cy="0" r="5" fill="none" stroke="var(--color-accent)" stroke-width="2" />
+          </g>
+
+          <!-- Tightening 4-Corner Optical Lock Brackets -->
+          <g id="loupe-lock-brackets" stroke="var(--color-accent)" stroke-width="3.5" fill="none" stroke-linecap="square">
+            <path d="M -42 -26 L -42 -42 L -26 -42" />
+            <path d="M 26 -42 L 42 -42 L 42 -26" />
+            <path d="M -42 26 L -42 42 L -26 42" />
+            <path d="M 26 42 L 42 42 L 42 26" />
+          </g>
+
+          <!-- Machined 340px Leica Optical Bezel Ring (r=170) -->
+          <circle cx="0" cy="0" r="170" fill="none" stroke="url(#bezelMetalGrad)" stroke-width="26" />
+          <circle cx="0" cy="0" r="170" fill="none" stroke="#535D72" stroke-width="2" />
+          <circle id="bezel-inner-rim" cx="0" cy="0" r="146" fill="none" stroke="#647087" stroke-width="2.5" />
+
+          <!-- 72 Precision Degree Ticks on Bezel (generated synchronously via JS) -->
+          <g id="loupe-degree-ticks"></g>
+
+          <!-- Top 12-o'clock Amber Index Pointer -->
+          <polygon points="0,-148 -7,-164 7,-164" fill="var(--color-accent)" />
+
+          <!-- Mounted Status Pill below Loupe -->
+          <g transform="translate(0, 212)">
+            <rect x="-152" y="-26" width="304" height="50" rx="4" fill="#181B22" stroke="#353C4C" stroke-width="1.5" />
+            <text
+              id="loupe-status-text"
+              x="0"
+              y="9"
+              text-anchor="middle"
+              font-family="'JetBrains Mono', monospace"
+              font-size="28"
+              font-weight="700"
+              fill="#A6B0C2"
+              letter-spacing="1"
+            >SCANNING...</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- RIGHT-SIDE BREAKDOWN CALLOUT PANEL -->
+      <aside id="callout-panel" class="callout-panel">
+        <div class="callout-kicker">
+          <span>ANOMALY LOCK // 01</span>
+        </div>
+        <h2 class="callout-title" data-var-text="callout-title">关键细节 · 帧级零误差</h2>
+        <p class="callout-desc" data-var-text="callout-desc">在 16.67ms 帧边界处通过光学级插值锁相，彻底消除亚像素撕裂与抖动。</p>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">JITTER</div>
+            <div class="metric-val">0.00ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">MAGNIFY</div>
+            <div class="metric-val">4.0×</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Lab Telemetry Footer -->
+      <footer id="lab-footer" class="lab-footer">
+        <div><span class="footer-accent">LEICA OPTICAL LAB</span> · SUB-PIXEL WAVEFORM INSPECTOR</div>
+        <div>FPS: 30 · LOCK TARGET: 16.67ms</div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-loupe-magnifier";
+      const svgNS = "http://www.w3.org/2000/svg";
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#F59E0B";
+
+      // 1. Build calibrated technical schematic grid synchronously
+      const gridGroup = document.getElementById("schematic-grid-lines");
+      for (let x = 150; x <= 1110; x += 60) {
+        const isMajor = (x - 90) % 180 === 0;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", String(x));
+        line.setAttribute("y1", "210");
+        line.setAttribute("x2", String(x));
+        line.setAttribute("y2", "870");
+        line.setAttribute("stroke", isMajor ? "#2A3140" : "#1D222D");
+        line.setAttribute("stroke-width", isMajor ? "1.5" : "1");
+        gridGroup.appendChild(line);
+      }
+      for (let y = 270; y <= 810; y += 60) {
+        const isMajor = (y - 210) % 180 === 0;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", "90");
+        line.setAttribute("y1", String(y));
+        line.setAttribute("x2", "1140");
+        line.setAttribute("y2", String(y));
+        line.setAttribute("stroke", isMajor ? "#2A3140" : "#1D222D");
+        line.setAttribute("stroke-width", isMajor ? "1.5" : "1");
+        gridGroup.appendChild(line);
+      }
+
+      // 2. Build 72 precision degree ticks on the 340px Leica optical bezel
+      const tickGroup = document.getElementById("loupe-degree-ticks");
+      for (let i = 0; i < 72; i++) {
+        const deg = i * 5;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isMajor = i % 6 === 0;
+        const r1 = isMajor ? 150 : 155;
+        const r2 = isMajor ? 166 : 164;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", (Math.cos(rad) * r1).toFixed(2));
+        line.setAttribute("y1", (Math.sin(rad) * r1).toFixed(2));
+        line.setAttribute("x2", (Math.cos(rad) * r2).toFixed(2));
+        line.setAttribute("y2", (Math.sin(rad) * r2).toFixed(2));
+        line.setAttribute("stroke", isMajor ? accentColor : "#6B768C");
+        line.setAttribute("stroke-width", isMajor ? "2.4" : "1.3");
+        tickGroup.appendChild(line);
+      }
+
+      // 3. Measure leader line SVG path for deterministic stroke draw
+      const leaderPath = document.getElementById("leader-line-path");
+      const leaderLen = leaderPath.getTotalLength();
+      leaderPath.style.strokeDasharray = String(leaderLen);
+
+      const loupeRig = document.getElementById("loupe-rig");
+      const loupeZoomWorld = document.getElementById("loupe-zoom-world");
+      const coordReadout = document.getElementById("coord-readout");
+      const loupeStatusText = document.getElementById("loupe-status-text");
+
+      const ZOOM = 2.2;
+      const loupeState = { x: 310, y: 620, locked: 0 };
+
+      function syncLoupeOptics() {
+        const cx = loupeState.x;
+        const cy = loupeState.y;
+        loupeRig.setAttribute("transform", "translate(" + cx.toFixed(2) + ", " + cy.toFixed(2) + ")");
+        loupeZoomWorld.setAttribute(
+          "transform",
+          "scale(" + ZOOM + ") translate(" + (-cx).toFixed(2) + ", " + (-cy).toFixed(2) + ")"
+        );
+        const rx = String(Math.round(cx)).padStart(4, "0");
+        const ry = String(Math.round(cy)).padStart(4, "0");
+        if (loupeState.locked >= 0.5) {
+          coordReadout.textContent = "X:" + rx + " Y:" + ry + " · LOCK";
+          coordReadout.style.color = accentColor;
+          loupeStatusText.textContent = "LOCKED · Δ 0.00ms";
+          loupeStatusText.setAttribute("fill", accentColor);
+        } else {
+          coordReadout.textContent = "X:" + rx + " Y:" + ry + " · SCAN";
+          coordReadout.style.color = "#A6B0C2";
+          loupeStatusText.textContent = "SCANNING...";
+          loupeStatusText.setAttribute("fill", "#A6B0C2");
+        }
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#lab-frame", "#lab-header", "#lab-footer"], { opacity: 0 });
+      gsap.set("#schematic-stage", { opacity: 0 });
+      gsap.set("#loupe-rig", { opacity: 0 });
+      gsap.set("#loupe-lock-brackets", { scale: 1.45, opacity: 0.45, transformOrigin: "0px 0px" });
+      gsap.set("#loupe-lock-pulse", { opacity: 0, scale: 0.94, transformOrigin: "0px 0px" });
+      gsap.set(leaderPath, { strokeDashoffset: leaderLen });
+      gsap.set(["#leader-node-start", "#leader-node-end"], { opacity: 0, scale: 0, transformOrigin: "center center" });
+      gsap.set("#callout-panel", { opacity: 0, x: 34 });
+
+      syncLoupeOptics();
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.42s: Leica Optical Lab chassis, header & technical waveform schematic reveal
+      tl.fromTo(["#lab-frame", "#lab-header", "#lab-footer"], { opacity: 0 }, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.0);
+      tl.fromTo("#schematic-stage", { opacity: 0 }, { opacity: 1, duration: 0.38, ease: "power2.out" }, 0.08);
+      tl.fromTo("#loupe-rig", { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.out" }, 0.24);
+
+      // 0.40 - 2.40s: Smooth optical loupe pan across waveform onto key anomaly point (690, 490)
+      tl.fromTo(
+        loupeState,
+        { x: 310, y: 620 },
+        {
+          x: 520,
+          y: 595,
+          duration: 0.85,
+          ease: "power2.inOut",
+          onUpdate: syncLoupeOptics
+        },
+        0.4
+      );
+      tl.fromTo(
+        loupeState,
+        { x: 520, y: 595 },
+        {
+          x: 690,
+          y: 490,
+          duration: 1.15,
+          ease: "power3.inOut",
+          immediateRender: false,
+          onUpdate: syncLoupeOptics
+        },
+        1.25
+      );
+
+      // 2.38 - 2.75s: Precision optical lock-in snap at (690, 490)
+      tl.fromTo(
+        loupeState,
+        { locked: 0 },
+        { locked: 1, duration: 0.01, immediateRender: false, onUpdate: syncLoupeOptics },
+        2.4
+      );
+      tl.fromTo(
+        "#loupe-lock-brackets",
+        { scale: 1.45, opacity: 0.45 },
+        { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2.1)" },
+        2.38
+      );
+      tl.fromTo(
+        "#bezel-inner-rim",
+        { stroke: "#647087" },
+        { stroke: accentColor, duration: 0.24, immediateRender: false },
+        2.4
+      );
+      tl.fromTo(
+        "#loupe-lock-pulse",
+        { opacity: 0.88, scale: 0.94 },
+        { opacity: 0, scale: 1.16, duration: 0.52, ease: "power2.out" },
+        2.4
+      );
+
+      // 2.52 - 3.05s: Crisp technical elbow leader line draws to right-side breakdown panel
+      tl.fromTo("#leader-node-start", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.5);
+      tl.fromTo(
+        leaderPath,
+        { strokeDashoffset: leaderLen },
+        { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" },
+        2.55
+      );
+      tl.fromTo("#leader-node-end", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)" }, 2.98);
+
+      // 2.95 - 3.55s: Right-side Leica breakdown callout card reveals
+      tl.fromTo(
+        "#callout-panel",
+        { opacity: 0, x: 34 },
+        { opacity: 1, x: 0, duration: 0.52, ease: "power3.out" },
+        2.95
+      );
+
+      // 3.60 - 6.00s: Clean, rock-steady optical hold
+      tl.to({}, { duration: 2.4 }, 3.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

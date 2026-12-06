@@ -1,0 +1,39 @@
+{
+  "name": "explain-loupe-magnifier",
+  "type": "hyperframes:block",
+  "title": "光学放大镜局部细节剖析",
+  "description": "Leica Optical Lab matte charcoal #121418 technical schematic explainer with a 340px circular optical magnifier bezel (amber #F59E0B crosshairs, 72 degree ticks, live 2.2x SVG lens zoom) smoothly panning onto a key waveform anomaly point and locking in with a leader line and right-side breakdown callout.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "explainer",
+    "loupe",
+    "magnifier",
+    "optical",
+    "leica",
+    "schematic",
+    "waveform",
+    "callout"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-loupe-magnifier.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
