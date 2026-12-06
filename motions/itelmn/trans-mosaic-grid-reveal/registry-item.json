@@ -1,0 +1,38 @@
+{
+  "name": "trans-mosaic-grid-reveal",
+  "type": "hyperframes:block",
+  "title": "包豪斯马赛克网格转场",
+  "description": "Bauhaus modular 6x4 geometric grid transition with 24 studio-toned tiles (#18181B, #27272A, #EAE6DF, #D97706) snapping into place in a crisp diagonal wave, holding a bold central architectural monogram, and dissolving in reverse diagonal order.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.6,
+  "tags": [
+    "transition",
+    "mosaic",
+    "grid",
+    "bauhaus",
+    "geometric",
+    "reveal",
+    "modular"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-mosaic-grid-reveal.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

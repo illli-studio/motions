@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"center-code","type":"string","label":"中央转场印记","default":"02 // NEXT"},
+    {"id":"color-accent","type":"color","label":"琥珀强调色","default":"#D97706"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>包豪斯马赛克网格转场 · Mosaic Grid Reveal</title>
+  <style>
+    :root {
+      --color-accent: #D97706;
+      --tone-obsidian: #18181B;
+      --tone-graphite: #27272A;
+      --tone-paper: #EAE6DF;
+      --seam-hairline: rgba(234, 230, 223, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--tone-paper);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Bauhaus 6x4 Modular Grid (6 x 320px = 1920px, 4 x 270px = 1080px) */
+    .mosaic-grid {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: grid;
+      grid-template-columns: repeat(6, 320px);
+      grid-template-rows: repeat(4, 270px);
+    }
+
+    .tile-cell {
+      position: relative;
+      width: 320px;
+      height: 270px;
+      overflow: hidden;
+    }
+
+    .tile-plate {
+      position: absolute;
+      inset: -1px;
+      width: 322px;
+      height: 272px;
+      box-shadow: inset 0 0 0 1px var(--seam-hairline);
+      will-change: transform, opacity, clip-path;
+    }
+
+    .tone-obsidian {
+      background: var(--tone-obsidian);
+    }
+
+    .tone-graphite {
+      background: var(--tone-graphite);
+    }
+
+    .tone-paper {
+      background: var(--tone-paper);
+      box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.14);
+    }
+
+    .tone-accent {
+      background: var(--color-accent);
+      box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.18);
+    }
+
+    /* Subtle Bauhaus geometric motifs inside curated tiles */
+    .bauhaus-arc-tl::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 120px;
+      height: 120px;
+      border-right: 2px solid rgba(24, 24, 27, 0.18);
+      border-bottom: 2px solid rgba(24, 24, 27, 0.18);
+      border-bottom-right-radius: 120px;
+      pointer-events: none;
+    }
+
+    .bauhaus-arc-br::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 120px;
+      height: 120px;
+      border-left: 2px solid rgba(24, 24, 27, 0.18);
+      border-top: 2px solid rgba(24, 24, 27, 0.18);
+      border-top-left-radius: 120px;
+      pointer-events: none;
+    }
+
+    .bauhaus-tick::after {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      width: 18px;
+      height: 18px;
+      border-top: 2px solid rgba(234, 230, 223, 0.24);
+      border-left: 2px solid rgba(234, 230, 223, 0.24);
+      pointer-events: none;
+    }
+
+    .bauhaus-bar::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      height: 3px;
+      background: rgba(24, 24, 27, 0.28);
+      pointer-events: none;
+    }
+
+    /* Central Architectural Crosshair & Monogram Plaque (1.05s - 1.55s) */
+    .monogram-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .crosshair-h {
+      position: absolute;
+      top: 540px;
+      left: 160px;
+      right: 160px;
+      height: 2px;
+      background: rgba(234, 230, 223, 0.22);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .crosshair-v {
+      position: absolute;
+      left: 960px;
+      top: 135px;
+      bottom: 135px;
+      width: 2px;
+      background: rgba(234, 230, 223, 0.22);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .monogram-plaque {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 34px 56px;
+      background: var(--tone-obsidian);
+      border: 2px solid rgba(234, 230, 223, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      will-change: transform, opacity;
+    }
+
+    .monogram-bracket {
+      width: 10px;
+      height: 68px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .monogram-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--tone-paper);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="trans-mosaic-grid-reveal"
+    data-start="0"
+    data-duration="2.6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="mosaic-grid-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="2.6"
+      data-track-index="0"
+    >
+      <!-- Bauhaus 6x4 Modular Grid (24 Tiles) -->
+      <div id="mosaic-grid" class="mosaic-grid">
+        <!-- Row 0 -->
+        <div class="tile-cell"><div class="tile-plate tone-obsidian bauhaus-tick" data-col="0" data-row="0"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="1" data-row="0"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-paper bauhaus-arc-br" data-col="2" data-row="0"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="3" data-row="0"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-accent bauhaus-bar" data-col="4" data-row="0"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite bauhaus-tick" data-col="5" data-row="0"></div></div>
+
+        <!-- Row 1 -->
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="0" data-row="1"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-accent bauhaus-bar" data-col="1" data-row="1"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="2" data-row="1"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="3" data-row="1"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="4" data-row="1"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-paper bauhaus-arc-tl" data-col="5" data-row="1"></div></div>
+
+        <!-- Row 2 -->
+        <div class="tile-cell"><div class="tile-plate tone-paper bauhaus-arc-br" data-col="0" data-row="2"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="1" data-row="2"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="2" data-row="2"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="3" data-row="2"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-accent bauhaus-bar" data-col="4" data-row="2"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="5" data-row="2"></div></div>
+
+        <!-- Row 3 -->
+        <div class="tile-cell"><div class="tile-plate tone-obsidian bauhaus-tick" data-col="0" data-row="3"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="1" data-row="3"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian" data-col="2" data-row="3"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="3" data-row="3"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-graphite" data-col="4" data-row="3"></div></div>
+        <div class="tile-cell"><div class="tile-plate tone-obsidian bauhaus-tick" data-col="5" data-row="3"></div></div>
+      </div>
+
+      <!-- Central Architectural Monogram -->
+      <div class="monogram-layer">
+        <div id="crosshair-h" class="crosshair-h"></div>
+        <div id="crosshair-v" class="crosshair-v"></div>
+        <div id="monogram-plaque" class="monogram-plaque">
+          <div class="monogram-bracket"></div>
+          <div id="center-code" class="monogram-code" data-var-text="center-code">02 // NEXT</div>
+          <div class="monogram-bracket"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "trans-mosaic-grid-reveal";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      const accentColor = vars["color-accent"] || "#D97706";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      if (vars["center-code"]) {
+        const codeEl = document.getElementById("center-code");
+        if (codeEl) codeEl.textContent = vars["center-code"];
+      }
+
+      const tiles = gsap.utils.toArray(".tile-plate");
+
+      // Deterministic initial states outside timeline
+      gsap.set(tiles, {
+        clipPath: "inset(0% 100% 0% 0%)",
+        scale: 1.08,
+        opacity: 0
+      });
+      gsap.set("#crosshair-h", { scaleX: 0, opacity: 0 });
+      gsap.set("#crosshair-v", { scaleY: 0, opacity: 0 });
+      gsap.set("#monogram-plaque", { scale: 0.9, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Phase 1 (0.08s - 1.05s): 24 geometric tiles snap in along diagonal wave (col + row = 0..8)
+      // Max end: 0.08 + 8 * 0.072 + 0.38 = 1.036s
+      tiles.forEach(function (tile) {
+        const col = Number(tile.getAttribute("data-col"));
+        const row = Number(tile.getAttribute("data-row"));
+        const diag = col + row;
+        const startIn = 0.08 + diag * 0.072;
+
+        tl.fromTo(
+          tile,
+          {
+            clipPath: "inset(0% 100% 0% 0%)",
+            scale: 1.08,
+            opacity: 0
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            opacity: 1,
+            duration: 0.38,
+            ease: "expo.out",
+            immediateRender: false
+          },
+          startIn
+        );
+      });
+
+      // Phase 2 (1.05s - 1.55s): Clean hold with central architectural monogram & crosshair
+      tl.fromTo(
+        "#crosshair-h",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.2, ease: "expo.out", immediateRender: false },
+        0.96
+      );
+      tl.fromTo(
+        "#crosshair-v",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.2, ease: "expo.out", immediateRender: false },
+        0.98
+      );
+      tl.fromTo(
+        "#monogram-plaque",
+        { scale: 0.9, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.18, ease: "expo.out", immediateRender: false },
+        0.96
+      );
+
+      // Exit monogram cleanly at 1.55s before reverse diagonal dissolve
+      tl.fromTo(
+        "#monogram-plaque",
+        { scale: 1, opacity: 1 },
+        { scale: 1.05, opacity: 0, duration: 0.15, ease: "power3.in", immediateRender: false },
+        1.40
+      );
+      tl.fromTo(
+        "#crosshair-h",
+        { scaleX: 1, opacity: 1 },
+        { scaleX: 0, opacity: 0, duration: 0.14, ease: "power3.in", immediateRender: false },
+        1.41
+      );
+      tl.fromTo(
+        "#crosshair-v",
+        { scaleY: 1, opacity: 1 },
+        { scaleY: 0, opacity: 0, duration: 0.14, ease: "power3.in", immediateRender: false },
+        1.41
+      );
+
+      // Phase 3 (1.55s - 2.55s): Reverse diagonal dissolve (8 - (col + row) = 0..8)
+      // Max end: 1.55 + 8 * 0.075 + 0.38 = 2.53s
+      tiles.forEach(function (tile) {
+        const col = Number(tile.getAttribute("data-col"));
+        const row = Number(tile.getAttribute("data-row"));
+        const revDiag = 8 - (col + row);
+        const startOut = 1.55 + revDiag * 0.075;
+
+        tl.fromTo(
+          tile,
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            opacity: 1
+          },
+          {
+            clipPath: "inset(0% 0% 0% 100%)",
+            scale: 0.94,
+            opacity: 0,
+            duration: 0.38,
+            ease: "expo.in",
+            immediateRender: false
+          },
+          startOut
+        );
+      });
+
+      // Anchor exact 2.60s duration
+      tl.to({}, { duration: 0.01 }, 2.59);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
