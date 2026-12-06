@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"因果连锁反应：从起点到终局"},
+    {"id":"c1","type":"string","label":"阶段 01 文案","default":"01 起因"},
+    {"id":"c2","type":"string","label":"阶段 02 文案","default":"02 催化"},
+    {"id":"c3","type":"string","label":"阶段 03 文案","default":"03 拐点"},
+    {"id":"c4","type":"string","label":"阶段 04 结果文案","default":"04 结果"},
+    {"id":"color-accent","type":"color","label":"陶土红强调色","default":"#B84A27"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>因果连锁反应箭链图 · Cause &amp; Effect Chain</title>
+  <style>
+    :root {
+      --color-accent: #B84A27;
+      --paper-sand: #F3EFE6;
+      --paper-card: #FAF7F0;
+      --ink-deep: #181715;
+      --ink-muted: #57524A;
+      --rule-stone: #CFC7B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-sand);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink-deep);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-sand);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--paper-sand);
+      background-image:
+        radial-gradient(ellipse 90% 85% at 50% 44%, rgba(255, 253, 248, 0.55) 0%, rgba(214, 204, 188, 0.35) 100%);
+    }
+
+    /* Editorial print border hairlines */
+    .editorial-rule-top {
+      position: absolute;
+      top: 56px;
+      left: 100px;
+      right: 100px;
+      height: 3px;
+      background: var(--ink-deep);
+      transform-origin: left center;
+    }
+
+    .editorial-rule-mid {
+      position: absolute;
+      top: 214px;
+      left: 100px;
+      right: 100px;
+      height: 1.5px;
+      background: var(--rule-stone);
+      transform-origin: left center;
+    }
+
+    .editorial-rule-bottom {
+      position: absolute;
+      bottom: 122px;
+      left: 100px;
+      right: 100px;
+      height: 2px;
+      background: var(--ink-deep);
+      transform-origin: right center;
+    }
+
+    /* Masthead */
+    .masthead {
+      position: absolute;
+      top: 74px;
+      left: 100px;
+      right: 100px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: stretch;
+      gap: 24px;
+    }
+
+    .accent-pillar {
+      width: 10px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .main-title {
+      font-size: 58px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink-deep);
+    }
+
+    .masthead-folio {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 10px 22px;
+      border: 2px solid var(--ink-deep);
+      background: var(--paper-card);
+      white-space: nowrap;
+    }
+
+    /* Bold Curved SVG Arrows Layer */
+    .arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* 4 Horizontal Editorial Blocks */
+    .blocks-stage {
+      position: absolute;
+      top: 356px;
+      left: 100px;
+      width: 1720px;
+      height: 396px;
+      display: grid;
+      grid-template-columns: repeat(4, 364px);
+      column-gap: 88px;
+      z-index: 2;
+    }
+
+    .chain-block {
+      position: relative;
+      width: 364px;
+      height: 396px;
+      background: var(--paper-card);
+      border: 3px solid var(--ink-deep);
+      box-shadow: 10px 10px 0 var(--ink-deep);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 30px 32px;
+      overflow: hidden;
+    }
+
+    /* Terracotta flood layer inside Block 4 */
+    .b4-terracotta-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform-origin: bottom center;
+      z-index: 0;
+    }
+
+    .block-top-row,
+    .block-emblem,
+    .block-footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .block-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 2px solid rgba(24, 23, 21, 0.18);
+    }
+
+    .block-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-deep);
+    }
+
+    .block-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .block-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 146px;
+    }
+
+    .block-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-label {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink-deep);
+      white-space: nowrap;
+    }
+
+    .block-underline {
+      width: 68px;
+      height: 5px;
+      background: var(--ink-deep);
+    }
+
+    .block-underline-accent {
+      background: var(--color-accent);
+    }
+
+    /* Bottom editorial colophon & causal progress rail */
+    .colophon {
+      position: absolute;
+      left: 100px;
+      right: 100px;
+      bottom: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+      z-index: 4;
+    }
+
+    .colophon-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-deep);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      background: rgba(24, 23, 21, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill-ink {
+      position: absolute;
+      inset: 0;
+      background: var(--ink-deep);
+      transform-origin: left center;
+    }
+
+    .progress-fill-accent {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .colophon-outcome {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-cause-effect-chain"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="chain-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- Editorial Print Rules -->
+      <div id="rule-top" class="editorial-rule-top"></div>
+      <div id="rule-mid" class="editorial-rule-mid"></div>
+      <div id="rule-bottom" class="editorial-rule-bottom"></div>
+
+      <!-- Masthead -->
+      <div class="masthead">
+        <div id="masthead-left" class="masthead-left">
+          <div id="accent-pillar" class="accent-pillar"></div>
+          <div>
+            <div class="kicker">CAUSAL CHAIN · 04 STAGES</div>
+            <h1 id="main-title" class="main-title" data-var-text="title">因果连锁反应：从起点到终局</h1>
+          </div>
+        </div>
+        <div id="masthead-folio" class="masthead-folio">FIG. 06 · PRINT</div>
+      </div>
+
+      <!-- 4 Bold Horizontal Editorial Blocks -->
+      <div class="blocks-stage">
+        <!-- Block 1: 起因 -->
+        <div id="block-1" class="chain-block">
+          <div class="block-top-row">
+            <span class="block-index">01</span>
+            <span class="block-role">ORIGIN</span>
+          </div>
+          <div class="block-emblem">
+            <svg width="108" height="108" viewBox="0 0 108 108" fill="none">
+              <circle cx="54" cy="54" r="42" stroke="#181715" stroke-width="4" />
+              <circle cx="54" cy="54" r="14" fill="#181715" />
+              <line x1="54" y1="2" x2="54" y2="20" stroke="#181715" stroke-width="4" />
+              <line x1="54" y1="88" x2="54" y2="106" stroke="#181715" stroke-width="4" />
+              <line x1="2" y1="54" x2="20" y2="54" stroke="#181715" stroke-width="4" />
+              <line x1="88" y1="54" x2="106" y2="54" stroke="#181715" stroke-width="4" />
+            </svg>
+          </div>
+          <div class="block-footer">
+            <div class="block-label" data-var-text="c1">01 起因</div>
+            <div class="block-underline"></div>
+          </div>
+        </div>
+
+        <!-- Block 2: 催化 -->
+        <div id="block-2" class="chain-block">
+          <div class="block-top-row">
+            <span class="block-index">02</span>
+            <span class="block-role">CATALYST</span>
+          </div>
+          <div class="block-emblem">
+            <svg width="108" height="108" viewBox="0 0 108 108" fill="none">
+              <polygon points="54,8 98,54 54,100 10,54" stroke="#181715" stroke-width="4" />
+              <polygon points="54,28 78,54 54,80 30,54" fill="#181715" />
+            </svg>
+          </div>
+          <div class="block-footer">
+            <div class="block-label" data-var-text="c2">02 催化</div>
+            <div class="block-underline"></div>
+          </div>
+        </div>
+
+        <!-- Block 3: 拐点 -->
+        <div id="block-3" class="chain-block">
+          <div class="block-top-row">
+            <span class="block-index">03</span>
+            <span class="block-role">PIVOT</span>
+          </div>
+          <div class="block-emblem">
+            <svg width="108" height="108" viewBox="0 0 108 108" fill="none">
+              <polyline points="12,84 44,84 64,26 96,26" stroke="#181715" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" />
+              <circle cx="54" cy="55" r="11" fill="var(--color-accent)" stroke="#181715" stroke-width="3.5" />
+              <polyline points="82,12 96,26 82,40" stroke="#181715" stroke-width="5" fill="none" />
+            </svg>
+          </div>
+          <div class="block-footer">
+            <div class="block-label" data-var-text="c3">03 拐点</div>
+            <div class="block-underline block-underline-accent"></div>
+          </div>
+        </div>
+
+        <!-- Block 4: 结果 (Inverts to Terracotta at 3.4s) -->
+        <div id="block-4" class="chain-block">
+          <div id="b4-fill" class="b4-terracotta-fill"></div>
+          <div id="b4-top-row" class="block-top-row">
+            <span id="b4-index" class="block-index">04</span>
+            <span id="b4-role" class="block-role">OUTCOME</span>
+          </div>
+          <div class="block-emblem">
+            <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+              <rect id="b4-icon-outer" x="14" y="14" width="84" height="84" stroke="#181715" stroke-width="4.5" />
+              <polygon id="b4-icon-star" points="56,24 65,47 88,56 65,65 56,88 47,65 24,56 47,47" fill="#181715" />
+            </svg>
+          </div>
+          <div class="block-footer">
+            <div id="b4-label" class="block-label" data-var-text="c4">04 结果</div>
+            <div id="b4-underline" class="block-underline block-underline-accent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bold Curved Editorial SVG Arrows + Block 4 Impact Burst -->
+      <svg class="arrows-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Arrow 1 -> 2 (Upper sweep) -->
+        <g id="arrow-12">
+          <circle id="a12-dot" cx="356" cy="340" r="8" fill="#181715" />
+          <path
+            id="a12-path"
+            d="M 356 340 Q 508 214 660 338"
+            stroke="#181715"
+            stroke-width="5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <polygon id="a12-head" points="668,345 636,336 655,314" fill="#181715" />
+          <text id="a12-tag" x="508" y="256" text-anchor="middle" fill="#181715" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700">STEP 01→02</text>
+        </g>
+
+        <!-- Arrow 2 -> 3 (Lower sweep) -->
+        <g id="arrow-23">
+          <circle id="a23-dot" cx="808" cy="770" r="8" fill="#181715" />
+          <path
+            id="a23-path"
+            d="M 808 770 Q 960 896 1112 772"
+            stroke="#181715"
+            stroke-width="5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <polygon id="a23-head" points="1120,765 1088,774 1107,796" fill="#181715" />
+          <text id="a23-tag" x="960" y="886" text-anchor="middle" fill="#181715" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="700">STEP 02→03</text>
+        </g>
+
+        <!-- Arrow 3 -> 4 (Upper terracotta sweep into finale) -->
+        <g id="arrow-34">
+          <circle id="a34-dot" cx="1260" cy="340" r="9" fill="var(--color-accent)" />
+          <path
+            id="a34-path"
+            d="M 1260 340 Q 1412 214 1564 338"
+            stroke="var(--color-accent)"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <polygon id="a34-head" points="1572,345 1540,336 1559,314" fill="var(--color-accent)" />
+          <text id="a34-tag" x="1412" y="256" text-anchor="middle" fill="var(--color-accent)" font-family="'JetBrains Mono', monospace" font-size="28" font-weight="800">IMPACT →</text>
+        </g>
+
+        <!-- Crisp Editorial Impact Ticks around Block 4 (burst at 3.4s) -->
+        <g id="b4-burst">
+          <line x1="1836" y1="336" x2="1866" y2="306" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="square" />
+          <line x1="1844" y1="376" x2="1878" y2="376" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="square" />
+          <line x1="1798" y1="336" x2="1798" y2="302" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="square" />
+          <line x1="1434" y1="772" x2="1406" y2="800" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="square" />
+          <line x1="1474" y1="780" x2="1474" y2="812" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="square" />
+        </g>
+      </svg>
+
+      <!-- Bottom Editorial Colophon & Causal Rail -->
+      <div id="colophon" class="colophon">
+        <span class="colophon-tag">CAUSE</span>
+        <div class="progress-track">
+          <div id="progress-ink" class="progress-fill-ink"></div>
+          <div id="progress-accent" class="progress-fill-accent"></div>
+        </div>
+        <span id="colophon-outcome" class="colophon-outcome">EFFECT LOCKED</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-cause-effect-chain";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      const a12 = document.getElementById("a12-path");
+      const a23 = document.getElementById("a23-path");
+      const a34 = document.getElementById("a34-path");
+      const a12Len = a12 ? a12.getTotalLength() : 365;
+      const a23Len = a23 ? a23.getTotalLength() : 365;
+      const a34Len = a34 ? a34.getTotalLength() : 365;
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#rule-top", "#rule-mid", "#rule-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set("#masthead-left", { opacity: 0, y: 24 });
+      gsap.set("#masthead-folio", { opacity: 0, x: 24 });
+
+      gsap.set(["#block-1", "#block-2", "#block-3", "#block-4"], {
+        opacity: 0,
+        y: 38,
+        scale: 0.96,
+        transformOrigin: "50% 50%"
+      });
+
+      // Block 4 terracotta inversion starts hidden
+      gsap.set("#b4-fill", { scaleY: 0, opacity: 0 });
+      gsap.set("#b4-burst", { opacity: 0, scale: 0.78, transformOrigin: "50% 50%" });
+
+      // Curved SVG arrows prepared for sequential draw
+      gsap.set("#a12-path", { strokeDasharray: a12Len, strokeDashoffset: a12Len, opacity: 0 });
+      gsap.set("#a23-path", { strokeDasharray: a23Len, strokeDashoffset: a23Len, opacity: 0 });
+      gsap.set("#a34-path", { strokeDasharray: a34Len, strokeDashoffset: a34Len, opacity: 0 });
+      gsap.set(["#a12-dot", "#a23-dot", "#a34-dot"], { opacity: 0, scale: 0, transformOrigin: "50% 50%" });
+      gsap.set(["#a12-head", "#a23-head", "#a34-head"], { opacity: 0, scale: 0.25, transformOrigin: "50% 50%" });
+      gsap.set(["#a12-tag", "#a23-tag", "#a34-tag"], { opacity: 0, y: 10 });
+
+      // Bottom colophon & progress rail
+      gsap.set("#colophon", { opacity: 0, y: 16 });
+      gsap.set("#progress-ink", { scaleX: 0 });
+      gsap.set("#progress-accent", { scaleX: 0, opacity: 0 });
+      gsap.set("#colophon-outcome", { opacity: 0.35 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.42s: Editorial print rules & masthead
+      tl.fromTo(
+        "#rule-top",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#rule-mid",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" },
+        0.06
+      );
+      tl.fromTo(
+        "#rule-bottom",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.42, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#masthead-left",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        0.06
+      );
+      tl.fromTo(
+        "#masthead-folio",
+        { opacity: 0, x: 24 },
+        { opacity: 1, x: 0, duration: 0.38, ease: "power3.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#colophon",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        0.2
+      );
+
+      // 0.30 - 0.80s: Block 1 (起因) stamps in
+      tl.fromTo(
+        "#block-1",
+        { opacity: 0, y: 38, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        0.3
+      );
+      tl.fromTo(
+        "#progress-ink",
+        { scaleX: 0 },
+        { scaleX: 0.25, duration: 0.42, ease: "power2.out" },
+        0.36
+      );
+
+      // 0.82 - 1.32s: Curved Arrow 1 -> 2 draws sequentially
+      tl.fromTo(
+        "#a12-dot",
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" },
+        0.82
+      );
+      tl.fromTo(
+        "#a12-path",
+        { opacity: 0, strokeDashoffset: a12Len },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.48, ease: "power2.inOut" },
+        0.84
+      );
+      tl.fromTo(
+        "#a12-tag",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" },
+        1.0
+      );
+      tl.fromTo(
+        "#a12-head",
+        { opacity: 0, scale: 0.25 },
+        { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" },
+        1.22
+      );
+
+      // 1.18 - 1.66s: Block 2 (催化) stamps in
+      tl.fromTo(
+        "#block-2",
+        { opacity: 0, y: 38, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        1.18
+      );
+      tl.fromTo(
+        "#progress-ink",
+        { scaleX: 0.25 },
+        { scaleX: 0.5, duration: 0.42, ease: "power2.out", immediateRender: false },
+        1.24
+      );
+
+      // 1.70 - 2.20s: Curved Arrow 2 -> 3 draws sequentially (lower arc)
+      tl.fromTo(
+        "#a23-dot",
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" },
+        1.7
+      );
+      tl.fromTo(
+        "#a23-path",
+        { opacity: 0, strokeDashoffset: a23Len },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.48, ease: "power2.inOut" },
+        1.72
+      );
+      tl.fromTo(
+        "#a23-tag",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" },
+        1.88
+      );
+      tl.fromTo(
+        "#a23-head",
+        { opacity: 0, scale: 0.25 },
+        { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" },
+        2.1
+      );
+
+      // 2.06 - 2.54s: Block 3 (拐点) stamps in
+      tl.fromTo(
+        "#block-3",
+        { opacity: 0, y: 38, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        2.06
+      );
+      tl.fromTo(
+        "#progress-ink",
+        { scaleX: 0.5 },
+        { scaleX: 0.75, duration: 0.42, ease: "power2.out", immediateRender: false },
+        2.12
+      );
+
+      // 2.58 - 3.12s: Curved Terracotta Arrow 3 -> 4 draws sequentially
+      tl.fromTo(
+        "#a34-dot",
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" },
+        2.58
+      );
+      tl.fromTo(
+        "#a34-path",
+        { opacity: 0, strokeDashoffset: a34Len },
+        { opacity: 1, strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" },
+        2.6
+      );
+      tl.fromTo(
+        "#a34-tag",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" },
+        2.78
+      );
+      tl.fromTo(
+        "#a34-head",
+        { opacity: 0, scale: 0.25 },
+        { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.4)" },
+        3.0
+      );
+
+      // 2.86 - 3.30s: Block 4 (结果) lands in initial paper-and-ink state
+      tl.fromTo(
+        "#block-4",
+        { opacity: 0, y: 38, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" },
+        2.86
+      );
+
+      // 3.40 - 3.92s: Finale Block 4 inverts to Terracotta with crisp impact pop
+      tl.fromTo(
+        "#b4-fill",
+        { scaleY: 0, opacity: 1 },
+        { scaleY: 1, opacity: 1, duration: 0.34, ease: "power3.out" },
+        3.4
+      );
+      tl.fromTo(
+        "#block-4",
+        { scale: 1 },
+        { scale: 1.055, duration: 0.18, ease: "power2.out", immediateRender: false },
+        3.4
+      );
+      tl.fromTo(
+        "#block-4",
+        { scale: 1.055 },
+        { scale: 1, duration: 0.32, ease: "back.out(2.4)", immediateRender: false },
+        3.58
+      );
+      tl.fromTo(
+        ["#b4-index", "#b4-role", "#b4-label"],
+        { color: "#181715" },
+        { color: "#FAF7F0", duration: 0.22, ease: "power2.out" },
+        3.44
+      );
+      tl.fromTo(
+        "#b4-top-row",
+        { borderBottomColor: "rgba(24, 23, 21, 0.18)" },
+        { borderBottomColor: "rgba(250, 247, 240, 0.38)", duration: 0.22, ease: "power2.out" },
+        3.44
+      );
+      tl.fromTo(
+        "#b4-underline",
+        { backgroundColor: "#B84A27" },
+        { backgroundColor: "#FAF7F0", duration: 0.22, ease: "power2.out" },
+        3.44
+      );
+      tl.fromTo(
+        "#b4-icon-outer",
+        { stroke: "#181715" },
+        { stroke: "#FAF7F0", duration: 0.22, ease: "power2.out" },
+        3.44
+      );
+      tl.fromTo(
+        "#b4-icon-star",
+        { fill: "#181715" },
+        { fill: "#FAF7F0", duration: 0.22, ease: "power2.out" },
+        3.44
+      );
+      tl.fromTo(
+        "#b4-burst",
+        { opacity: 0, scale: 0.78 },
+        { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(2.2)" },
+        3.48
+      );
+      tl.fromTo(
+        "#progress-accent",
+        { scaleX: 0, opacity: 1 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        3.42
+      );
+      tl.fromTo(
+        "#colophon-outcome",
+        { opacity: 0.35 },
+        { opacity: 1, duration: 0.28, ease: "power2.out" },
+        3.5
+      );
+
+      // Hold steady 4.00 - 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

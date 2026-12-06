@@ -1,0 +1,38 @@
+{
+  "name": "explain-cause-effect-chain",
+  "type": "hyperframes:block",
+  "title": "因果连锁反应箭链图",
+  "description": "Editorial print sand 4-stage cause-and-effect chain diagram on warm stone paper with deep ink blocks, sequential bold curved SVG arrows, and a terracotta inversion impact pop on the final outcome block.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "explainer",
+    "cause-effect",
+    "chain",
+    "editorial",
+    "diagram",
+    "arrows",
+    "terracotta"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-cause-effect-chain.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
