@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"NEURAL FORWARD PASS"},
+    {"id":"layer-in","type":"string","label":"输入层标签","default":"INPUT LAYER"},
+    {"id":"layer-out","type":"string","label":"输出层标签","default":"OUTPUT LOGITS"},
+    {"id":"confidence","type":"string","label":"输出置信度","default":"98.4%"},
+    {"id":"color-pulse","type":"color","label":"脉冲主色","default":"#EAB308"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>包豪斯几何神经网络前向传播 · Bauhaus Neural Layer Pulse</title>
+  <style>
+    :root {
+      --bg-charcoal: #101114;
+      --bg-surface: #15171C;
+      --bg-column: rgba(255, 255, 255, 0.018);
+      --grid-hairline: rgba(148, 163, 184, 0.08);
+      --edge-steel: #2A2E39;
+      --border-steel: #2E3340;
+      --ink-primary: #F4F4F0;
+      --ink-muted: #8E95A5;
+      --color-pulse: #EAB308;
+      --color-cyan: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-charcoal);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-charcoal);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--bg-charcoal);
+      background-image:
+        linear-gradient(to right, var(--grid-hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-hairline) 1px, transparent 1px);
+      background-size: 60px 60px;
+      background-position: 44px 44px;
+    }
+
+    /* Outer Bauhaus Architectural Frame */
+    .bauhaus-frame {
+      position: absolute;
+      left: 44px;
+      top: 44px;
+      width: 1832px;
+      height: 992px;
+      border: 1.5px solid var(--border-steel);
+      pointer-events: none;
+    }
+
+    .frame-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+    .frame-corner.tl { left: 43px; top: 43px; border-top: 4px solid var(--color-pulse); border-left: 4px solid var(--color-pulse); }
+    .frame-corner.tr { right: 43px; top: 43px; border-top: 4px solid var(--color-cyan); border-right: 4px solid var(--color-cyan); }
+    .frame-corner.bl { left: 43px; bottom: 43px; border-bottom: 4px solid var(--color-cyan); border-left: 4px solid var(--color-cyan); }
+    .frame-corner.br { right: 43px; bottom: 43px; border-bottom: 4px solid var(--color-pulse); border-right: 4px solid var(--color-pulse); }
+
+    /* Top Architectural Header Bar */
+    .header-bar {
+      position: absolute;
+      left: 44px;
+      top: 44px;
+      width: 1832px;
+      height: 112px;
+      border-bottom: 1.5px solid var(--border-steel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(16, 17, 20, 0.92);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .bauhaus-emblem {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .emblem-sq {
+      width: 24px;
+      height: 24px;
+      background: var(--color-pulse);
+    }
+
+    .emblem-ci {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-cyan);
+    }
+
+    .emblem-tri {
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-bottom: 24px solid var(--ink-primary);
+    }
+
+    .title-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .spec-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding: 8px 18px;
+      border: 1.5px solid var(--border-steel);
+      background: var(--bg-surface);
+      line-height: 1;
+    }
+
+    .spec-pill strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    /* Main Stage Split: Left Lattice (1292px) + Right Readout Monolith (540px) */
+    .stage-divider {
+      position: absolute;
+      left: 1336px;
+      top: 156px;
+      width: 1.5px;
+      height: 780px;
+      background: var(--border-steel);
+    }
+
+    /* Layer Architectural Column Bands */
+    .layer-col {
+      position: absolute;
+      top: 184px;
+      width: 230px;
+      height: 724px;
+      background: var(--bg-column);
+      border-left: 1px dashed rgba(148, 163, 184, 0.14);
+      border-right: 1px dashed rgba(148, 163, 184, 0.14);
+      pointer-events: none;
+    }
+
+    .layer-header-tag {
+      position: absolute;
+      top: 188px;
+      width: 230px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .layer-footer-tag {
+      position: absolute;
+      top: 866px;
+      width: 260px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    /* Full-bleed Neural Lattice SVG */
+    #neural-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+    }
+
+    /* Right Output Confidence Monolith */
+    .readout-panel {
+      position: absolute;
+      left: 1338px;
+      top: 156px;
+      width: 538px;
+      height: 780px;
+      padding: 44px 40px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(21, 23, 28, 0.65);
+    }
+
+    .readout-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--color-pulse);
+      display: inline-block;
+    }
+
+    .confidence-hero {
+      margin-top: 22px;
+      padding-bottom: 28px;
+      border-bottom: 1.5px solid var(--border-steel);
+    }
+
+    .confidence-value {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 112px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .confidence-badge-row {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .confidence-stamp {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 22px;
+      background: var(--color-pulse);
+      color: #101114;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .confidence-lock-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-cyan);
+      letter-spacing: 0.06em;
+    }
+
+    /* Class Probability Bars */
+    .prob-block {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 10px 0;
+    }
+
+    .prob-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prob-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .prob-label {
+      color: var(--ink-primary);
+    }
+
+    .prob-pct {
+      color: var(--color-pulse);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prob-pct.cyan {
+      color: var(--color-cyan);
+    }
+
+    .prob-track {
+      width: 100%;
+      height: 18px;
+      background: #1B1E26;
+      border: 1px solid var(--border-steel);
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      transform-origin: left center;
+    }
+
+    .prob-fill.gold {
+      width: 98.4%;
+      background: var(--color-pulse);
+    }
+
+    .prob-fill.cyan {
+      width: 14%;
+      background: var(--color-cyan);
+    }
+
+    /* Telemetry 2x2 Matrix */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1.5px solid var(--border-steel);
+      border-left: 1.5px solid var(--border-steel);
+    }
+
+    .tel-cell {
+      padding: 18px 20px;
+      border-right: 1.5px solid var(--border-steel);
+      border-bottom: 1.5px solid var(--border-steel);
+      background: var(--bg-charcoal);
+    }
+
+    .tel-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+
+    .tel-val {
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .tel-val.active {
+      color: var(--color-pulse);
+    }
+
+    /* Bottom Architectural Timeline Strip */
+    .footer-bar {
+      position: absolute;
+      left: 44px;
+      top: 936px;
+      width: 1832px;
+      height: 100px;
+      border-top: 1.5px solid var(--border-steel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(16, 17, 20, 0.96);
+    }
+
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .phase-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phase-box {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--edge-steel);
+      background: transparent;
+    }
+
+    .footer-progress-track {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 5px;
+      background: #1B1E26;
+    }
+
+    .footer-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-pulse);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-neural-layer-pulse"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="6">
+      <!-- Outer Bauhaus Frame & Corners -->
+      <div class="bauhaus-frame"></div>
+      <div class="frame-corner tl"></div>
+      <div class="frame-corner tr"></div>
+      <div class="frame-corner bl"></div>
+      <div class="frame-corner br"></div>
+
+      <!-- Top Header -->
+      <header id="header-bar" class="header-bar">
+        <div class="header-left">
+          <div class="bauhaus-emblem" aria-hidden="true">
+            <span class="emblem-sq"></span>
+            <span class="emblem-ci"></span>
+            <span class="emblem-tri"></span>
+          </div>
+          <h1 class="title-text" data-var-text="title">NEURAL FORWARD PASS</h1>
+        </div>
+        <div class="header-right">
+          <div class="spec-pill">TOPOLOGY <strong>3→5→5→2</strong></div>
+          <div class="spec-pill">FP16 <strong>4.2MS</strong></div>
+        </div>
+      </header>
+
+      <!-- Architectural Layer Column Guides -->
+      <div class="layer-col" style="left: 105px;"></div>
+      <div class="layer-col" style="left: 425px;"></div>
+      <div class="layer-col" style="left: 745px;"></div>
+      <div class="layer-col" style="left: 1065px;"></div>
+
+      <div id="col-hdr-0" class="layer-header-tag" style="left: 105px;">L0 · 03</div>
+      <div id="col-hdr-1" class="layer-header-tag" style="left: 425px;">L1 · 05</div>
+      <div id="col-hdr-2" class="layer-header-tag" style="left: 745px;">L2 · 05</div>
+      <div id="col-hdr-3" class="layer-header-tag" style="left: 1065px;">L3 · 02</div>
+
+      <div class="layer-footer-tag" style="left: 90px;" data-var-text="layer-in">INPUT LAYER</div>
+      <div class="layer-footer-tag" style="left: 410px;">HIDDEN 01</div>
+      <div class="layer-footer-tag" style="left: 730px;">HIDDEN 02</div>
+      <div class="layer-footer-tag" style="left: 1050px;" data-var-text="layer-out">OUTPUT LOGITS</div>
+
+      <!-- Vertical Stage Divider -->
+      <div class="stage-divider"></div>
+
+      <!-- Full-bleed SVG Neural Lattice -->
+      <svg id="neural-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Base muted steel edges populated deterministically by script -->
+        <g id="edges-base"></g>
+        <!-- Active gold/cyan forward-propagation edges -->
+        <g id="edges-active"></g>
+        <!-- Output bridge connector into Right Readout Monolith -->
+        <path
+          id="readout-bridge-base"
+          d="M 1212 456 L 1338 456"
+          stroke="#2A2E39"
+          stroke-width="2"
+          stroke-dasharray="6 6"
+        />
+        <path
+          id="readout-bridge-active"
+          d="M 1212 456 L 1338 456"
+          stroke="var(--color-pulse)"
+          stroke-width="3.5"
+        />
+        <!-- Crisp geometric pulse markers -->
+        <g id="pulse-markers"></g>
+        <!-- 4-Layer Geometric Nodes (3 -> 5 -> 5 -> 2) -->
+        <g id="nodes-layer"></g>
+      </svg>
+
+      <!-- Right Output Confidence Readout Monolith -->
+      <aside id="readout-panel" class="readout-panel">
+        <div>
+          <div class="readout-eyebrow">
+            <span id="eyebrow-dot" class="eyebrow-dot"></span>
+            <span>INFERENCE OUTPUT</span>
+          </div>
+          <div class="confidence-hero">
+            <div id="confidence-num" class="confidence-value" data-var-text="confidence">98.4%</div>
+            <div class="confidence-badge-row">
+              <div id="confidence-stamp" class="confidence-stamp">CONFIDENCE</div>
+              <div id="confidence-lock" class="confidence-lock-tag">LOCKED</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prob-block">
+          <div class="prob-row">
+            <div class="prob-meta">
+              <span class="prob-label">CLASS 01 · TARGET</span>
+              <span id="prob-a-val" class="prob-pct">98.4%</span>
+            </div>
+            <div class="prob-track">
+              <div id="prob-bar-a" class="prob-fill gold"></div>
+            </div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-meta">
+              <span class="prob-label">CLASS 02 · NULL</span>
+              <span id="prob-b-val" class="prob-pct cyan">1.6%</span>
+            </div>
+            <div class="prob-track">
+              <div id="prob-bar-b" class="prob-fill cyan"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tel-cell">
+            <div class="tel-key">LAYERS</div>
+            <div class="tel-val">04</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-key">SYNAPSES</div>
+            <div class="tel-val">50</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-key">PASS</div>
+            <div class="tel-val">FORWARD</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-key">STATE</div>
+            <div id="tel-state" class="tel-val active">READY</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Phase Bar -->
+      <footer class="footer-bar">
+        <div class="phase-strip">
+          <div id="phase-0" class="phase-item"><span id="pbox-0" class="phase-box"></span>01 LATTICE</div>
+          <div id="phase-1" class="phase-item"><span id="pbox-1" class="phase-box"></span>02 L0→L1</div>
+          <div id="phase-2" class="phase-item"><span id="pbox-2" class="phase-box"></span>03 L1→L2</div>
+          <div id="phase-3" class="phase-item"><span id="pbox-3" class="phase-box"></span>04 L2→L3</div>
+          <div id="phase-4" class="phase-item"><span id="pbox-4" class="phase-box"></span>05 LOCK</div>
+        </div>
+        <div class="phase-item" style="color: var(--ink-primary);">BAUHAUS // MATRIX</div>
+        <div class="footer-progress-track">
+          <div id="footer-progress-fill" class="footer-progress-fill"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const rootEl = document.getElementById("root");
+      const compId = rootEl.getAttribute("data-composition-id") || "ai-neural-layer-pulse";
+
+      // 1. Resolve composition variables deterministically
+      const defaults = {
+        "title": "NEURAL FORWARD PASS",
+        "layer-in": "INPUT LAYER",
+        "layer-out": "OUTPUT LOGITS",
+        "confidence": "98.4%",
+        "color-pulse": "#EAB308"
+      };
+      const params = new URLSearchParams(window.location.search);
+      const injected = window.__compositionVariables || window.__variables || {};
+      const vars = {};
+      Object.keys(defaults).forEach((k) => {
+        vars[k] = injected[k] || params.get(k) || defaults[k];
+      });
+
+      document.documentElement.style.setProperty("--color-pulse", vars["color-pulse"]);
+      document.querySelectorAll("[data-var-text]").forEach((el) => {
+        const key = el.getAttribute("data-var-text");
+        if (vars[key] !== undefined) el.textContent = vars[key];
+      });
+
+      const pulseColor = vars["color-pulse"];
+      const cyanColor = "#38BDF8";
+      const steelColor = "#2A2E39";
+
+      // Parse confidence numeric value for deterministic counter animation
+      const rawConfStr = String(vars["confidence"] || "98.4%");
+      const confMatch = rawConfStr.match(/([0-9]+(?:\.[0-9]+)?)/);
+      const targetConfNum = confMatch ? parseFloat(confMatch[1]) : 98.4;
+      const confSuffix = rawConfStr.replace(/[0-9]+(?:\.[0-9]+)?/, "") || "%";
+      const targetAltNum = Math.max(0, +(100 - targetConfNum).toFixed(1));
+
+      // 2. Build 4-layer Bauhaus Neural Lattice (3 -> 5 -> 5 -> 2)
+      const svgNS = "http://www.w3.org/2000/svg";
+      const edgesBaseG = document.getElementById("edges-base");
+      const edgesActiveG = document.getElementById("edges-active");
+      const pulseMarkersG = document.getElementById("pulse-markers");
+      const nodesLayerG = document.getElementById("nodes-layer");
+
+      const layers = [
+        { x: 220, ys: [360, 540, 720] },
+        { x: 540, ys: [280, 410, 540, 670, 800] },
+        { x: 860, ys: [280, 410, 540, 670, 800] },
+        { x: 1180, ys: [456, 624] }
+      ];
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(svgNS, tag);
+        Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+        return el;
+      }
+
+      const baseEdgeGroups = [[], [], []];
+      const activeEdgeGroups = [[], [], []];
+      const pulsePackets = [[], [], []];
+
+      // Construct all 50 architectural edges (15 + 25 + 10)
+      for (let l = 0; l < layers.length - 1; l++) {
+        const src = layers[l];
+        const dst = layers[l + 1];
+        src.ys.forEach((y1, i) => {
+          dst.ys.forEach((y2, j) => {
+            const x1 = src.x;
+            const x2 = dst.x;
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            // Deterministic architectural weight signature
+            const weightHash = (l * 17 + i * 7 + j * 13) % 10;
+            const isPrimaryGold =
+              (l === 0 && (j === i + 1 || (i === 1 && j === 2) || (i === 0 && j === 0) || (i === 2 && j === 4))) ||
+              (l === 1 && (i === j || Math.abs(i - j) === 1 && (i + j) % 2 === 1)) ||
+              (l === 2 && j === 0 && (i === 0 || i === 1 || i === 2 || i === 3));
+            const isSecondaryCyan =
+              !isPrimaryGold && (weightHash === 2 || weightHash === 5 || (l === 2 && j === 1 && (i === 3 || i === 4)));
+
+            const baseLine = createSvgEl("line", {
+              x1: x1,
+              y1: y1,
+              x2: x2,
+              y2: y2,
+              stroke: steelColor,
+              "stroke-width": isPrimaryGold ? "2.2" : "1.4",
+              "stroke-dasharray": len.toFixed(1),
+              "stroke-dashoffset": len.toFixed(1)
+            });
+            edgesBaseG.appendChild(baseLine);
+            baseEdgeGroups[l].push({ el: baseLine, len });
+
+            if (isPrimaryGold || isSecondaryCyan) {
+              const activeLine = createSvgEl("line", {
+                x1: x1,
+                y1: y1,
+                x2: x2,
+                y2: y2,
+                stroke: isPrimaryGold ? pulseColor : cyanColor,
+                "stroke-width": isPrimaryGold ? "3.2" : "2.0",
+                "stroke-dasharray": len.toFixed(1),
+                "stroke-dashoffset": len.toFixed(1),
+                opacity: isPrimaryGold ? "0.95" : "0.78"
+              });
+              edgesActiveG.appendChild(activeLine);
+              activeEdgeGroups[l].push({ el: activeLine, len, isGold: isPrimaryGold, x1, y1, x2, y2 });
+
+              // Add crisp geometric diamond pulse marker for primary gold & key cyan paths
+              if (isPrimaryGold || (l === 2 && j === 1 && i === 4)) {
+                const pkt = createSvgEl("polygon", {
+                  points: "0,-7 7,0 0,7 -7,0",
+                  fill: isPrimaryGold ? pulseColor : cyanColor,
+                  stroke: "#101114",
+                  "stroke-width": "1.5"
+                });
+                pulseMarkersG.appendChild(pkt);
+                pulsePackets[l].push({ el: pkt, x1, y1, x2, y2 });
+              }
+            }
+          });
+        });
+      }
+
+      // Construct 15 Crisp Bauhaus Geometric Nodes
+      const nodeGroups = [[], [], [], []];
+      layers.forEach((layer, lIdx) => {
+        layer.ys.forEach((cy, nIdx) => {
+          const cx = layer.x;
+          const isTopOutput = lIdx === 3 && nIdx === 0;
+          const isCyanAccent = (lIdx === 3 && nIdx === 1) || (lIdx === 1 && nIdx === 4) || (lIdx === 2 && nIdx === 4);
+          const accent = isCyanAccent ? cyanColor : pulseColor;
+
+          const g = createSvgEl("g", {
+            id: `node-${lIdx}-${nIdx}`,
+            transform: `translate(${cx}, ${cy})`
+          });
+
+          // Outer architectural pop ring
+          const popRing = createSvgEl("circle", {
+            cx: 0,
+            cy: 0,
+            r: isTopOutput ? 44 : 34,
+            fill: "none",
+            stroke: accent,
+            "stroke-width": isTopOutput ? "3" : "2"
+          });
+
+          // Precision dashed collar (Bauhaus instrument dial)
+          const collar = createSvgEl("circle", {
+            cx: 0,
+            cy: 0,
+            r: isTopOutput ? 36 : 29,
+            fill: "none",
+            stroke: "#363C4A",
+            "stroke-width": "1.5",
+            "stroke-dasharray": "4 4"
+          });
+
+          // Main charcoal node body
+          const body = createSvgEl("circle", {
+            cx: 0,
+            cy: 0,
+            r: isTopOutput ? 28 : 22,
+            fill: "#101114",
+            stroke: "#525B6E",
+            "stroke-width": "2.2"
+          });
+
+          // Active lit ring
+          const litRing = createSvgEl("circle", {
+            cx: 0,
+            cy: 0,
+            r: isTopOutput ? 28 : 22,
+            fill: "none",
+            stroke: accent,
+            "stroke-width": isTopOutput ? "3.5" : "2.8"
+          });
+
+          // Inner geometric core
+          const core = createSvgEl("circle", {
+            cx: 0,
+            cy: 0,
+            r: isTopOutput ? 12 : 8,
+            fill: accent
+          });
+
+          // Architectural crosshair ticks
+          const tickH = createSvgEl("line", { x1: -14, y1: 0, x2: 14, y2: 0, stroke: "#2E3340", "stroke-width": "1.2" });
+          const tickV = createSvgEl("line", { x1: 0, y1: -14, x2: 0, y2: 14, stroke: "#2E3340", "stroke-width": "1.2" });
+
+          g.appendChild(popRing);
+          g.appendChild(collar);
+          g.appendChild(body);
+          g.appendChild(tickH);
+          g.appendChild(tickV);
+          g.appendChild(litRing);
+          g.appendChild(core);
+          nodesLayerG.appendChild(g);
+
+          nodeGroups[lIdx].push({ g, popRing, litRing, core, accent });
+        });
+      });
+
+      // Output bridge setup
+      const bridgeActive = document.getElementById("readout-bridge-active");
+      const bridgeLen = 126;
+      bridgeActive.setAttribute("stroke-dasharray", bridgeLen);
+      bridgeActive.setAttribute("stroke-dashoffset", bridgeLen);
+
+      // 3. Initial Deterministic States via gsap.set(...)
+      const confNumEl = document.getElementById("confidence-num");
+      const probAValEl = document.getElementById("prob-a-val");
+      const probBValEl = document.getElementById("prob-b-val");
+      const telStateEl = document.getElementById("tel-state");
+
+      confNumEl.textContent = `0.0${confSuffix}`;
+      probAValEl.textContent = `0.0${confSuffix}`;
+      probBValEl.textContent = `0.0${confSuffix}`;
+      telStateEl.textContent = "IDLE";
+
+      gsap.set("#header-bar", { opacity: 0, y: -14 });
+      gsap.set("#readout-panel", { opacity: 0.45 });
+      gsap.set("#confidence-stamp", { opacity: 0, scale: 0.85, transformOrigin: "left center" });
+      gsap.set("#confidence-lock", { opacity: 0, x: -12 });
+      gsap.set("#prob-bar-a", { scaleX: 0 });
+      gsap.set("#prob-bar-b", { scaleX: 0 });
+      gsap.set("#footer-progress-fill", { scaleX: 0 });
+
+      nodeGroups.forEach((layerNodes) => {
+        layerNodes.forEach(({ popRing, litRing, core }) => {
+          gsap.set(popRing, { opacity: 0, scale: 0.65, transformOrigin: "0px 0px" });
+          gsap.set(litRing, { opacity: 0 });
+          gsap.set(core, { opacity: 0.18, scale: 0.55, transformOrigin: "0px 0px" });
+        });
+      });
+
+      pulsePackets.forEach((layerPkts) => {
+        layerPkts.forEach(({ el, x1, y1 }) => {
+          gsap.set(el, { x: x1, y: y1, opacity: 0, scale: 0.7 });
+        });
+      });
+
+      // 4. Master Paused Timeline (6.0s deterministic choreography)
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s -> 0.25s: Architectural header & frame settle
+      tl.fromTo("#header-bar", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.0);
+      tl.fromTo("#footer-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 3.8, ease: "none" }, 0.0);
+
+      // Phase 01: Lattice Draw-In (0.10s -> 0.80s)
+      tl.to("#phase-0", { color: "#F4F4F0", duration: 0.12 }, 0.10);
+      tl.to("#pbox-0", { backgroundColor: pulseColor, borderColor: pulseColor, duration: 0.12 }, 0.10);
+
+      baseEdgeGroups[0].forEach(({ el, len }, idx) => {
+        tl.fromTo(el, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.34, ease: "power2.out" }, 0.10 + (idx % 5) * 0.025);
+      });
+      baseEdgeGroups[1].forEach(({ el, len }, idx) => {
+        tl.fromTo(el, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.36, ease: "power2.out" }, 0.26 + (idx % 5) * 0.025);
+      });
+      baseEdgeGroups[2].forEach(({ el, len }, idx) => {
+        tl.fromTo(el, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, 0.44 + (idx % 5) * 0.025);
+      });
+
+      // Helper to ignite a layer's nodes with crisp Bauhaus ring pop
+      function igniteLayer(layerIdx, startTime) {
+        const hdr = `#col-hdr-${layerIdx}`;
+        tl.to(hdr, { color: pulseColor, duration: 0.15 }, startTime);
+        nodeGroups[layerIdx].forEach(({ popRing, litRing, core }, idx) => {
+          const t = startTime + idx * 0.045;
+          tl.fromTo(litRing, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, t);
+          tl.fromTo(core, { opacity: 0.18, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.2)" }, t);
+          tl.fromTo(popRing, { opacity: 0.95, scale: 0.72 }, { opacity: 0.85, scale: 1.12, duration: 0.22, ease: "power2.out" }, t);
+          tl.fromTo(popRing, { scale: 1.12, opacity: 0.85 }, { scale: 1.0, opacity: 0.4, duration: 0.26, ease: "power2.inOut", immediateRender: false }, t + 0.22);
+        });
+      }
+
+      // Helper to sweep active edges and geometric pulse packets between layers
+      function sweepEdges(hopIdx, startTime, dur) {
+        activeEdgeGroups[hopIdx].forEach(({ el, len }, idx) => {
+          const staggerOffset = (idx % 4) * 0.025;
+          tl.fromTo(
+            el,
+            { strokeDashoffset: len },
+            { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" },
+            startTime + staggerOffset
+          );
+        });
+        pulsePackets[hopIdx].forEach(({ el, x1, y1, x2, y2 }, idx) => {
+          const staggerOffset = (idx % 4) * 0.025;
+          const t0 = startTime + staggerOffset;
+          tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.08, ease: "none" }, t0);
+          tl.fromTo(el, { x: x1, y: y1 }, { x: x2, y: y2, duration: dur, ease: "power2.inOut", immediateRender: false }, t0);
+          tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: 0.10, ease: "none", immediateRender: false }, t0 + dur - 0.08);
+        });
+      }
+
+      // 1.00s -> 3.20s: Forward-Propagation Wave 1 (Layer by Layer)
+      // Step L0 -> L1 (1.00s -> 1.65s)
+      tl.to("#phase-1", { color: "#F4F4F0", duration: 0.12 }, 1.00);
+      tl.to("#pbox-1", { backgroundColor: pulseColor, borderColor: pulseColor, duration: 0.12 }, 1.00);
+      tl.call(() => { telStateEl.textContent = "L0 → L1"; }, null, 1.00);
+      igniteLayer(0, 1.00);
+      sweepEdges(0, 1.14, 0.52);
+
+      // Step L1 -> L2 (1.68s -> 2.36s)
+      tl.to("#phase-2", { color: "#F4F4F0", duration: 0.12 }, 1.68);
+      tl.to("#pbox-2", { backgroundColor: cyanColor, borderColor: cyanColor, duration: 0.12 }, 1.68);
+      tl.call(() => { telStateEl.textContent = "L1 → L2"; }, null, 1.68);
+      igniteLayer(1, 1.68);
+      sweepEdges(1, 1.84, 0.54);
+
+      // Step L2 -> L3 (2.40s -> 3.12s)
+      tl.to("#phase-3", { color: "#F4F4F0", duration: 0.12 }, 2.40);
+      tl.to("#pbox-3", { backgroundColor: pulseColor, borderColor: pulseColor, duration: 0.12 }, 2.40);
+      tl.call(() => { telStateEl.textContent = "L2 → L3"; }, null, 2.40);
+      igniteLayer(2, 2.40);
+      sweepEdges(2, 2.56, 0.50);
+
+      // Output Layer L3 Lock + Bridge into Right Readout Monolith (3.08s -> 3.55s)
+      igniteLayer(3, 3.08);
+      tl.fromTo(bridgeActive, { strokeDashoffset: bridgeLen }, { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, 3.20);
+      tl.fromTo("#readout-panel", { opacity: 0.45 }, { opacity: 1, duration: 0.30, ease: "power2.out" }, 3.22);
+
+      // 3.25s -> 3.80s: Confidence Counter & Probability Bars Lock In (Target lock at 3.50s)
+      const counterProxy = { p: 0 };
+      tl.to(
+        counterProxy,
+        {
+          p: 1,
+          duration: 0.48,
+          ease: "power3.out",
+          onUpdate: function () {
+            const cVal = (targetConfNum * counterProxy.p).toFixed(1);
+            const aVal = (targetAltNum * counterProxy.p).toFixed(1);
+            confNumEl.textContent = `${cVal}${confSuffix}`;
+            probAValEl.textContent = `${cVal}${confSuffix}`;
+            probBValEl.textContent = `${aVal}${confSuffix}`;
+            telStateEl.textContent = counterProxy.p >= 0.99 ? "LOCKED" : "INFER";
+          }
+        },
+        3.22
+      );
+
+      tl.fromTo("#prob-bar-a", { scaleX: 0 }, { scaleX: 1, duration: 0.46, ease: "power3.out" }, 3.24);
+      tl.fromTo("#prob-bar-b", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, 3.30);
+
+      // Confidence Stamp Locks In at 3.50s
+      tl.fromTo("#confidence-stamp", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2.0)" }, 3.50);
+      tl.fromTo("#confidence-lock", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.24, ease: "power2.out" }, 3.56);
+      tl.to("#phase-4", { color: "#F4F4F0", duration: 0.14 }, 3.50);
+      tl.to("#pbox-4", { backgroundColor: pulseColor, borderColor: pulseColor, duration: 0.14 }, 3.50);
+
+      // Top output node double-ring lock confirmation
+      const outTopRing = nodeGroups[3][0].popRing;
+      tl.fromTo(outTopRing, { scale: 1.0, opacity: 0.4 }, { scale: 1.24, opacity: 0.95, duration: 0.22, ease: "power2.out", immediateRender: false }, 3.50);
+      tl.fromTo(outTopRing, { scale: 1.24, opacity: 0.95 }, { scale: 1.04, opacity: 0.75, duration: 0.28, ease: "power2.inOut", immediateRender: false }, 3.72);
+
+      // Museum hold 3.80s -> 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

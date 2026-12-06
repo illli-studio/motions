@@ -1,0 +1,39 @@
+{
+  "name": "ai-neural-layer-pulse",
+  "type": "hyperframes:block",
+  "title": "包豪斯几何神经网络前向传播",
+  "description": "Bauhaus geometric neural network forward-propagation composition on deep matte charcoal (#101114) featuring a crisp 4-layer SVG lattice (3->5->5->2), architectural steel edge weights, brushed gold (#EAB308) and electric cyan (#38BDF8) layer-by-layer forward pulses, and a locked right-side output confidence readout.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "ai",
+    "neural-network",
+    "bauhaus",
+    "forward-pass",
+    "machine-learning",
+    "svg",
+    "tech",
+    "inference"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-neural-layer-pulse.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
