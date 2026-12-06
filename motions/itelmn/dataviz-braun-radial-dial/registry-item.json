@@ -1,0 +1,39 @@
+{
+  "name": "dataviz-braun-radial-dial",
+  "type": "hyperframes:block",
+  "title": "博朗工业风环形精密仪表盘",
+  "description": "Dieter Rams / Braun SK-4 inspired industrial radial instrument dial with anodized aluminum chassis, 60 precision SVG radial ticks, 3 concentric sweeping arc rings, mechanical indicator needle, and live tabular metric readouts.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "radial",
+    "dial",
+    "gauge",
+    "braun",
+    "industrial",
+    "dashboard",
+    "metrics"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-braun-radial-dial.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
