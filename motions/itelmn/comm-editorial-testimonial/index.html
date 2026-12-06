@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"quote-text","type":"string","label":"用户评价正文","default":"以前剪一条片子要熬通宵，现在套模板十分钟直接成片。"},
+    {"id":"author-name","type":"string","label":"创作者姓名","default":"林致远 · 独立科技博主"},
+    {"id":"author-role","type":"string","label":"认证身份说明","default":"VERIFIED CREATOR // 50W+ 粉丝"},
+    {"id":"rating-label","type":"string","label":"评分标签","default":"5.0 / 5.0 推荐指数"},
+    {"id":"color-accent","type":"color","label":"印刷主墨色","default":"#143D2B"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杂志级用户口碑评价板 · Editorial Testimonial</title>
+  <style>
+    :root {
+      --color-accent: #143D2B;
+      --bg-linen: #F5F0E6;
+      --bg-linen-deep: #EDE5D6;
+      --amber-star: #D97706;
+      --ink-soft: rgba(20, 61, 43, 0.72);
+      --rule-faint: rgba(20, 61, 43, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-linen);
+      color: var(--color-accent);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-linen);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 48px 56px;
+      background: var(--bg-linen);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Archival Double-Rule Editorial Plate */
+    .plate-outer {
+      position: relative;
+      flex: 1;
+      border: 2px solid var(--color-accent);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plate-inner {
+      position: relative;
+      flex: 1;
+      border: 1px solid var(--rule-faint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Top Folio Header */
+    .folio-bar {
+      position: relative;
+      height: 98px;
+      padding: 0 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .folio-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .folio-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--amber-star);
+      flex-shrink: 0;
+    }
+
+    .folio-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+    }
+
+    .folio-rating {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folio-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--rule-faint);
+      transform-origin: left center;
+      flex-shrink: 0;
+    }
+
+    /* Main Review Stage */
+    .review-stage {
+      position: relative;
+      flex: 1;
+      padding: 52px 96px 44px 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Sculptural Top-Left Opening Quotation Mark */
+    .quote-mark-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 34px;
+    }
+
+    .sculptural-quote-svg {
+      width: 132px;
+      height: 98px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Subtle Closing Watermark Quote */
+    .watermark-close-svg {
+      position: absolute;
+      right: 84px;
+      bottom: 34px;
+      width: 184px;
+      height: 136px;
+      pointer-events: none;
+      opacity: 0.08;
+    }
+
+    /* 5 Vector Amber Stars Row */
+    .stars-block {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .star-svg {
+      width: 44px;
+      height: 44px;
+      overflow: visible;
+      display: block;
+    }
+
+    .star-outline {
+      fill: none;
+      stroke: var(--rule-faint);
+      stroke-width: 2;
+      stroke-linejoin: miter;
+    }
+
+    .star-fill {
+      fill: var(--amber-star);
+      stroke: var(--amber-star);
+      stroke-width: 1;
+      stroke-linejoin: miter;
+    }
+
+    .amber-rule {
+      width: 148px;
+      height: 3px;
+      background: var(--amber-star);
+      transform-origin: left center;
+    }
+
+    /* Editorial Quote Mask & Typography */
+    .quote-mask {
+      overflow: hidden;
+      padding: 8px 0;
+    }
+
+    .quote-text {
+      font-size: 74px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      color: var(--color-accent);
+      max-width: 1440px;
+    }
+
+    /* Bottom Verified Creator Signature Strip */
+    .sig-rule {
+      width: 100%;
+      height: 2px;
+      background: var(--color-accent);
+      transform-origin: left center;
+      flex-shrink: 0;
+    }
+
+    .signature-strip {
+      position: relative;
+      height: 152px;
+      padding: 0 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(20, 61, 43, 0.035);
+      flex-shrink: 0;
+    }
+
+    .author-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .seal-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seal-icon {
+      width: 36px;
+      height: 36px;
+      fill: none;
+      stroke: var(--bg-linen);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .author-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .author-name {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--color-accent);
+    }
+
+    .author-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+    }
+
+    .verified-stamp {
+      padding: 14px 28px;
+      border: 2px solid var(--color-accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      background: var(--bg-linen);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-editorial-testimonial"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="editorial-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="plate-outer" class="plate-outer">
+        <div class="plate-inner">
+          <!-- Top Editorial Folio Strip -->
+          <header class="folio-bar">
+            <div id="folio-left" class="folio-left">
+              <span class="folio-dot"></span>
+              <span class="folio-kicker">EDITORIAL REVIEW // 创作者真实口碑</span>
+            </div>
+            <div id="folio-rating" class="folio-rating" data-var-text="rating-label">5.0 / 5.0 推荐指数</div>
+          </header>
+
+          <div id="folio-rule" class="folio-rule"></div>
+
+          <!-- Centerpiece Review Stage -->
+          <main class="review-stage">
+            <div class="quote-mark-wrap">
+              <!-- Oversized Sculptural Editorial Opening Quotation Mark -->
+              <svg id="open-quote" class="sculptural-quote-svg" viewBox="0 0 132 98" aria-hidden="true">
+                <path
+                  fill="var(--color-accent)"
+                  d="M0 54.5C0 24.4 18.2 5.4 51.8 0L56.6 15.2C36.8 20.1 27.6 31.2 26.2 46.8H54V98H0V54.5ZM74 54.5C74 24.4 92.2 5.4 125.8 0L130.6 15.2C110.8 20.1 101.6 31.2 100.2 46.8H128V98H74V54.5Z"
+                />
+              </svg>
+            </div>
+
+            <!-- 5 Crisp Vector Amber Stars -->
+            <div class="stars-block">
+              <div class="stars-row" aria-label="5 out of 5 stars">
+                <svg class="star-svg" viewBox="0 0 44 44" aria-hidden="true">
+                  <polygon class="star-outline" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                  <polygon id="star-1" class="star-fill" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                </svg>
+                <svg class="star-svg" viewBox="0 0 44 44" aria-hidden="true">
+                  <polygon class="star-outline" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                  <polygon id="star-2" class="star-fill" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                </svg>
+                <svg class="star-svg" viewBox="0 0 44 44" aria-hidden="true">
+                  <polygon class="star-outline" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                  <polygon id="star-3" class="star-fill" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                </svg>
+                <svg class="star-svg" viewBox="0 0 44 44" aria-hidden="true">
+                  <polygon class="star-outline" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                  <polygon id="star-4" class="star-fill" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                </svg>
+                <svg class="star-svg" viewBox="0 0 44 44" aria-hidden="true">
+                  <polygon class="star-outline" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                  <polygon id="star-5" class="star-fill" points="22,3 27.8,14.8 40.8,16.7 31.4,25.8 33.6,38.8 22,32.7 10.4,38.8 12.6,25.8 3.2,16.7 16.2,14.8" />
+                </svg>
+              </div>
+              <div id="amber-rule" class="amber-rule"></div>
+            </div>
+
+            <!-- Bold Authentic User Quote -->
+            <div class="quote-mask">
+              <blockquote id="quote-text" class="quote-text" data-var-text="quote-text">以前剪一条片子要熬通宵，现在套模板十分钟直接成片。</blockquote>
+            </div>
+
+            <!-- Subtle Closing Watermark Quotation Mark -->
+            <svg id="close-quote" class="watermark-close-svg" viewBox="0 0 132 98" aria-hidden="true">
+              <path
+                fill="var(--color-accent)"
+                d="M132 43.5C132 73.6 113.8 92.6 80.2 98L75.4 82.8C95.2 77.9 104.4 66.8 105.8 51.2H78V0H132V43.5ZM58 43.5C58 73.6 39.8 92.6 6.2 98L1.4 82.8C21.2 77.9 30.4 66.8 31.8 51.2H4V0H58V43.5Z"
+              />
+            </svg>
+          </main>
+
+          <div id="sig-rule" class="sig-rule"></div>
+
+          <!-- Bottom Verified Creator Signature Strip -->
+          <footer class="signature-strip">
+            <div class="author-left">
+              <div id="seal-badge" class="seal-badge">
+                <svg class="seal-icon" viewBox="0 0 36 36" aria-hidden="true">
+                  <polyline points="7,19 15,27 29,11" />
+                </svg>
+              </div>
+              <div class="author-meta">
+                <div id="author-name" class="author-name" data-var-text="author-name">林致远 · 独立科技博主</div>
+                <div id="author-role" class="author-role" data-var-text="author-role">VERIFIED CREATOR // 50W+ 粉丝</div>
+              </div>
+            </div>
+            <div id="verified-stamp" class="verified-stamp">VERIFIED REVIEW</div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-editorial-testimonial";
+
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#plate-outer", { opacity: 0, scale: 0.985, transformOrigin: "center center" });
+      gsap.set("#folio-left", { opacity: 0, y: 16 });
+      gsap.set("#folio-rating", { opacity: 0, y: 16 });
+      gsap.set("#folio-rule", { scaleX: 0 });
+      gsap.set("#open-quote", { opacity: 0, y: 34 });
+      gsap.set(["#star-1", "#star-2", "#star-3", "#star-4", "#star-5"], {
+        opacity: 0,
+        scale: 0.35,
+        transformOrigin: "center center"
+      });
+      gsap.set("#amber-rule", { scaleX: 0 });
+      gsap.set("#quote-text", { opacity: 0, y: 54 });
+      gsap.set("#close-quote", { opacity: 0, y: 18 });
+      gsap.set("#sig-rule", { scaleX: 0 });
+      gsap.set("#seal-badge", { opacity: 0, scale: 0.5, transformOrigin: "center center" });
+      gsap.set("#author-name", { opacity: 0, y: 20 });
+      gsap.set("#author-role", { opacity: 0, y: 18 });
+      gsap.set("#verified-stamp", { opacity: 0, x: 24 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Editorial archival plate & folio header reveal
+      tl.fromTo(
+        "#plate-outer",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "power3.out", immediateRender: false },
+        0.0
+      );
+      tl.fromTo(
+        "#folio-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, ease: "power3.inOut", immediateRender: false },
+        0.08
+      );
+      tl.fromTo(
+        "#folio-left",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out", immediateRender: false },
+        0.12
+      );
+      tl.fromTo(
+        "#folio-rating",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out", immediateRender: false },
+        0.18
+      );
+
+      // 0.22 - 0.68s: Oversized sculptural quotation mark settles
+      tl.fromTo(
+        "#open-quote",
+        { opacity: 0, y: 34 },
+        { opacity: 1, y: 0, duration: 0.46, ease: "power3.out", immediateRender: false },
+        0.22
+      );
+
+      // 0.40 - 1.20s: 5 crisp vector amber stars light up in succession
+      const starTimes = [0.4, 0.54, 0.68, 0.82, 0.96];
+      starTimes.forEach(function (t, idx) {
+        tl.fromTo(
+          "#star-" + (idx + 1),
+          { opacity: 0, scale: 0.35 },
+          { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.0)", immediateRender: false },
+          t
+        );
+      });
+
+      // 1.05 - 1.45s: Amber accent rule sweeps out
+      tl.fromTo(
+        "#amber-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.4, ease: "power3.out", immediateRender: false },
+        1.05
+      );
+
+      // 1.18 - 2.15s: Bold authentic user quote rises from mask
+      tl.fromTo(
+        "#quote-text",
+        { opacity: 0, y: 54 },
+        { opacity: 1, y: 0, duration: 0.86, ease: "power3.out", immediateRender: false },
+        1.18
+      );
+
+      tl.fromTo(
+        "#close-quote",
+        { opacity: 0, y: 18 },
+        { opacity: 0.08, y: 0, duration: 0.55, ease: "power2.out", immediateRender: false },
+        1.75
+      );
+
+      // 2.10 - 3.18s: Verified creator signature strip locks in
+      tl.fromTo(
+        "#sig-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.45, ease: "power3.inOut", immediateRender: false },
+        2.1
+      );
+      tl.fromTo(
+        "#seal-badge",
+        { opacity: 0, scale: 0.5 },
+        { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.8)", immediateRender: false },
+        2.32
+      );
+      tl.fromTo(
+        "#author-name",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false },
+        2.44
+      );
+      tl.fromTo(
+        "#author-role",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out", immediateRender: false },
+        2.56
+      );
+      tl.fromTo(
+        "#verified-stamp",
+        { opacity: 0, x: 24 },
+        { opacity: 1, x: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+        2.74
+      );
+
+      // Hold archival plate dead still 3.20s - 5.50s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

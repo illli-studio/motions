@@ -1,0 +1,39 @@
+{
+  "name": "comm-editorial-testimonial",
+  "type": "hyperframes:block",
+  "title": "杂志级用户口碑评价板",
+  "description": "Monocle and New Yorker inspired editorial review plate on warm archival linen with deep forest ink, oversized sculptural quotation mark, 5 crisp sequential amber vector stars, bold creator testimonial, and verified signature strip.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "commerce",
+    "brand",
+    "testimonial",
+    "review",
+    "editorial",
+    "monocle",
+    "stars",
+    "social-proof"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-editorial-testimonial.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
