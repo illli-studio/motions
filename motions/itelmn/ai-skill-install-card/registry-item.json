@@ -1,0 +1,39 @@
+{
+  "name": "ai-skill-install-card",
+  "type": "hyperframes:block",
+  "title": "AI Skill 一行命令多端接入卡",
+  "description": "Swiss industrial spec composition on crisp alabaster (#F5F5F2) with a stark matte-black (#141413) command monolith typing '$ npx skills add my-tool' deterministically, followed by an orthogonal SVG distribution bus snapping a 3x2 grid of 6 AI coding environments (Claude Code, Cursor, Antigravity, Copilot, Windsurf, Codex) sequentially into emerald (#059669) CONNECTED badges.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "ai",
+    "skills",
+    "cli",
+    "swiss",
+    "developer",
+    "agents",
+    "mcp",
+    "install"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-skill-install-card.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
