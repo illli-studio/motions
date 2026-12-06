@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-brutalist-giant-numeral",
+  "type": "hyperframes:block",
+  "title": "粗野主义巨型章节数字 (Brutalist Giant Numeral)",
+  "description": "International Brutalist magazine spread with high-contrast acid-lime ground, pitch-ink 2px architectural grid, monumental 560px cropped bleed numeral, razor-sharp rule snap, and bold editorial Chinese typography.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.5,
+  "tags": [
+    "kinetic",
+    "brutalist",
+    "typography",
+    "numeral",
+    "editorial",
+    "chapter",
+    "swiss-grid"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-brutalist-giant-numeral.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
