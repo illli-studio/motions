@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"board-title","type":"string","label":"榜单标题","default":"全网实时热搜榜"},
+    {"id":"hot-topic","type":"string","label":"冲顶爆款话题（#4 → #1）","default":"开源代码动画火了"},
+    {"id":"topic-2","type":"string","label":"话题 2（原 #1 → #2）","default":"AI 编程助手进入全自动时代"},
+    {"id":"topic-3","type":"string","label":"话题 3（原 #2 → #3）","default":"国产大飞机再签百架新订单"},
+    {"id":"topic-4","type":"string","label":"话题 4（原 #3 → #4）","default":"新一代固态电池量产突破"},
+    {"id":"topic-5","type":"string","label":"话题 5（#5）","default":"全球开发者大会新品前瞻"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>热搜榜单实时冲榜滚动 · Social Trending Rank Ticker</title>
+  <style>
+    :root {
+      --bg-canvas: #131419;
+      --bg-surface: #191B23;
+      --bg-hero: #201A1F;
+      --hairline: rgba(255, 255, 255, 0.085);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --ink-muted: #7B8499;
+      --stamp-boom: #DC2626;
+      --stamp-hot: #EA580C;
+      --stamp-new: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .scene-clip {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(1200px 540px at 84% 12%, rgba(220, 38, 38, 0.09), transparent 70%),
+        radial-gradient(900px 460px at 14% 88%, rgba(234, 88, 12, 0.05), transparent 65%),
+        var(--bg-canvas);
+    }
+
+    /* Architectural Bloomberg Newsroom Hairline Grid */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .v-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--hairline);
+      transform-origin: top center;
+    }
+
+    .v-guide-1 { left: 84px; }
+    .v-guide-2 { left: 220px; }
+    .v-guide-3 { left: 326px; }
+    .v-guide-4 { left: 1180px; }
+    .v-guide-5 { left: 1590px; }
+    .v-guide-6 { right: 84px; }
+
+    .h-rule {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      height: 1px;
+      background: var(--hairline-strong);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    .h-rule-top { top: 52px; }
+    .h-rule-masthead { top: 184px; height: 2px; background: rgba(255, 255, 255, 0.14); }
+    .h-rule-columns { top: 244px; }
+    .h-rule-footer { top: 992px; }
+
+    .h-rule-accent {
+      position: absolute;
+      top: 184px;
+      left: 84px;
+      width: 440px;
+      height: 2px;
+      background: var(--stamp-boom);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    /* Top Masthead */
+    .masthead {
+      position: absolute;
+      top: 68px;
+      left: 84px;
+      right: 84px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 18px;
+      border: 1.5px solid rgba(220, 38, 38, 0.55);
+      background: rgba(220, 38, 38, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #FCA5A5;
+    }
+
+    .live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--stamp-boom);
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.9);
+    }
+
+    .board-title {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .telemetry-tag {
+      color: var(--ink-secondary);
+    }
+
+    .telemetry-divider {
+      width: 2px;
+      height: 26px;
+      background: var(--hairline-strong);
+    }
+
+    /* Column Header Strip */
+    .col-headers {
+      position: absolute;
+      top: 192px;
+      left: 84px;
+      right: 84px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .col-rank { width: 136px; padding-left: 20px; }
+    .col-tag { width: 106px; text-align: center; }
+    .col-topic { width: 854px; padding-left: 24px; }
+    .col-bar { width: 410px; padding-left: 24px; }
+    .col-index { flex: 1; text-align: right; padding-right: 24px; }
+
+    /* Ticker Stage (5 Full-Width Rows) */
+    .ticker-stage {
+      position: absolute;
+      top: 262px;
+      left: 84px;
+      right: 84px;
+      height: 716px;
+    }
+
+    .rank-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+
+    .rank-row.hero-row {
+      z-index: 12;
+      background: #1B1D26;
+    }
+
+    /* Crimson highlight layers inside Hero Row */
+    .hero-bg-wash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22) 0%, rgba(220, 38, 38, 0.08) 45%, rgba(234, 88, 12, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .hero-left-blade {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--stamp-boom);
+      transform-origin: center top;
+      pointer-events: none;
+    }
+
+    .hero-top-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #DC2626 0%, #F97316 70%, transparent 100%);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    .hero-border-frame {
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(220, 38, 38, 0.72);
+      pointer-events: none;
+    }
+
+    /* Row Columns */
+    .cell-rank {
+      position: relative;
+      z-index: 2;
+      width: 136px;
+      padding-left: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .hero-row .cell-rank {
+      color: var(--ink-primary);
+    }
+
+    .rank-num-top {
+      color: #F97316;
+    }
+
+    .cell-tag {
+      position: relative;
+      z-index: 2;
+      width: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stamp-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+    }
+
+    .status-stamp {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      color: #FFFFFF;
+      border-radius: 4px;
+    }
+
+    .stamp-boom {
+      background: var(--stamp-boom);
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.65);
+    }
+
+    .stamp-hot {
+      background: var(--stamp-hot);
+    }
+
+    .stamp-new {
+      background: var(--stamp-new);
+    }
+
+    .cell-topic {
+      position: relative;
+      z-index: 2;
+      width: 854px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .topic-text {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .surge-delta-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: 4px;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1.5px solid rgba(220, 38, 38, 0.7);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      color: #FCA5A5;
+      letter-spacing: 0.02em;
+    }
+
+    .cell-bar {
+      position: relative;
+      z-index: 2;
+      width: 410px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .heat-bar-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .heat-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      transform-origin: left center;
+      border-radius: 2px;
+    }
+
+    .bar-hot {
+      background: linear-gradient(90deg, #9A3412 0%, #EA580C 100%);
+    }
+
+    .bar-new {
+      background: linear-gradient(90deg, #92400E 0%, #D97706 100%);
+    }
+
+    .bar-hero {
+      background: linear-gradient(90deg, #DC2626 0%, #F97316 85%, #FDE047 100%);
+    }
+
+    .cell-index {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      padding-right: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .hero-row .cell-index {
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .index-arrow {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Footer Telemetry Bar */
+    .footer-bar {
+      position: absolute;
+      top: 1004px;
+      left: 84px;
+      right: 84px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .footer-velocity {
+      color: #F87171;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-trending-rank-ticker"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-ticker" class="clip scene-clip" data-start="0" data-duration="6">
+      <!-- Architectural Hairline Grid -->
+      <div class="grid-overlay">
+        <div class="v-guide v-guide-1"></div>
+        <div class="v-guide v-guide-2"></div>
+        <div class="v-guide v-guide-3"></div>
+        <div class="v-guide v-guide-4"></div>
+        <div class="v-guide v-guide-5"></div>
+        <div class="v-guide v-guide-6"></div>
+        <div id="rule-top" class="h-rule h-rule-top"></div>
+        <div id="rule-masthead" class="h-rule h-rule-masthead"></div>
+        <div id="rule-accent" class="h-rule-accent"></div>
+        <div id="rule-columns" class="h-rule h-rule-columns"></div>
+        <div id="rule-footer" class="h-rule h-rule-footer"></div>
+      </div>
+
+      <!-- Newsroom Masthead -->
+      <header id="masthead" class="masthead">
+        <div class="masthead-left">
+          <div class="live-pill">
+            <span id="live-dot" class="live-dot"></span>
+            <span>LIVE</span>
+          </div>
+          <h1 class="board-title" data-var-text="board-title">全网实时热搜榜</h1>
+        </div>
+        <div class="masthead-right">
+          <span class="telemetry-tag">TOP 05 · REAL-TIME</span>
+          <span class="telemetry-divider"></span>
+          <span id="telemetry-clock">20:42:18</span>
+        </div>
+      </header>
+
+      <!-- Column Labels -->
+      <div id="col-headers" class="col-headers">
+        <div class="col-rank">RANK</div>
+        <div class="col-tag">TAG</div>
+        <div class="col-topic">TRENDING TOPIC</div>
+        <div class="col-bar">HEAT MOMENTUM</div>
+        <div class="col-index">HEAT INDEX</div>
+      </div>
+
+      <!-- 5 Full-Width Ticker Rows -->
+      <div class="ticker-stage">
+        <!-- Row A: starts #01 -> shifts to #02 (topic-2) -->
+        <div id="row-a" class="rank-row">
+          <div id="rank-a" class="cell-rank rank-num-top">01</div>
+          <div class="cell-tag">
+            <div class="stamp-wrap">
+              <div class="status-stamp stamp-hot">热</div>
+            </div>
+          </div>
+          <div class="cell-topic">
+            <div class="topic-text" data-var-text="topic-2">AI 编程助手进入全自动时代</div>
+          </div>
+          <div class="cell-bar">
+            <div class="heat-bar-track">
+              <div id="bar-a" class="heat-bar-fill bar-hot"></div>
+            </div>
+          </div>
+          <div class="cell-index">
+            <span id="heat-a">518万</span>
+          </div>
+        </div>
+
+        <!-- Row B: starts #02 -> shifts to #03 (topic-3) -->
+        <div id="row-b" class="rank-row">
+          <div id="rank-b" class="cell-rank">02</div>
+          <div class="cell-tag">
+            <div class="stamp-wrap">
+              <div class="status-stamp stamp-hot">热</div>
+            </div>
+          </div>
+          <div class="cell-topic">
+            <div class="topic-text" data-var-text="topic-3">国产大飞机再签百架新订单</div>
+          </div>
+          <div class="cell-bar">
+            <div class="heat-bar-track">
+              <div id="bar-b" class="heat-bar-fill bar-hot"></div>
+            </div>
+          </div>
+          <div class="cell-index">
+            <span id="heat-b">462万</span>
+          </div>
+        </div>
+
+        <!-- Row C: starts #03 -> shifts to #04 (topic-4) -->
+        <div id="row-c" class="rank-row">
+          <div id="rank-c" class="cell-rank">03</div>
+          <div class="cell-tag">
+            <div class="stamp-wrap">
+              <div class="status-stamp stamp-new">新</div>
+            </div>
+          </div>
+          <div class="cell-topic">
+            <div class="topic-text" data-var-text="topic-4">新一代固态电池量产突破</div>
+          </div>
+          <div class="cell-bar">
+            <div class="heat-bar-track">
+              <div id="bar-c" class="heat-bar-fill bar-new"></div>
+            </div>
+          </div>
+          <div class="cell-index">
+            <span id="heat-c">394万</span>
+          </div>
+        </div>
+
+        <!-- Row Hero: starts #04 -> SURGES to #01 (hot-topic) -->
+        <div id="row-hero" class="rank-row hero-row">
+          <div id="hero-bg-wash" class="hero-bg-wash"></div>
+          <div id="hero-left-blade" class="hero-left-blade"></div>
+          <div id="hero-top-sweep" class="hero-top-sweep"></div>
+          <div id="hero-border-frame" class="hero-border-frame"></div>
+
+          <div id="rank-hero" class="cell-rank">04</div>
+          <div class="cell-tag">
+            <div class="stamp-wrap">
+              <div id="hero-stamp-new" class="status-stamp stamp-new">新</div>
+              <div id="hero-stamp-boom" class="status-stamp stamp-boom">爆</div>
+            </div>
+          </div>
+          <div class="cell-topic">
+            <div class="topic-text" data-var-text="hot-topic">开源代码动画火了</div>
+            <div id="surge-delta" class="surge-delta-pill">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 3L17 13H12.5V17H7.5V13H3L10 3Z" fill="#FCA5A5" />
+              </svg>
+              <span>+3</span>
+            </div>
+          </div>
+          <div class="cell-bar">
+            <div class="heat-bar-track">
+              <div id="bar-hero" class="heat-bar-fill bar-hero"></div>
+            </div>
+          </div>
+          <div class="cell-index">
+            <svg id="hero-arrow" class="index-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4L20 14H14.5V20H9.5V14H4L12 4Z" fill="#EF4444" />
+            </svg>
+            <span id="heat-hero">318万</span>
+          </div>
+        </div>
+
+        <!-- Row E: stays #05 (topic-5) -->
+        <div id="row-e" class="rank-row">
+          <div id="rank-e" class="cell-rank">05</div>
+          <div class="cell-tag">
+            <div class="stamp-wrap">
+              <div class="status-stamp stamp-new">新</div>
+            </div>
+          </div>
+          <div class="cell-topic">
+            <div class="topic-text" data-var-text="topic-5">全球开发者大会新品前瞻</div>
+          </div>
+          <div class="cell-bar">
+            <div class="heat-bar-track">
+              <div id="bar-e" class="heat-bar-fill bar-new"></div>
+            </div>
+          </div>
+          <div class="cell-index">
+            <span id="heat-e">246万</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Telemetry -->
+      <footer id="footer-bar" class="footer-bar">
+        <span>SIGNAL · LIVE TRENDING INDEX</span>
+        <span id="footer-velocity" class="footer-velocity">PEAK SURGE · +164.8%</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "social-trending-rank-ticker";
+
+      // Slot vertical positions (128px row height + 16px gap = 144px pitch)
+      const SLOT_Y = [0, 144, 288, 432, 576];
+
+      const rankAEl = document.getElementById("rank-a");
+      const rankBEl = document.getElementById("rank-b");
+      const rankCEl = document.getElementById("rank-c");
+      const rankHeroEl = document.getElementById("rank-hero");
+      const heatHeroEl = document.getElementById("heat-hero");
+      const clockEl = document.getElementById("telemetry-clock");
+
+      const heroState = {
+        heat: 318,
+        rankProgress: 0,
+        seconds: 18
+      };
+
+      function updateHeroTelemetry() {
+        heatHeroEl.textContent = Math.round(heroState.heat) + "万";
+      }
+
+      function updateRankDisplay() {
+        const p = heroState.rankProgress;
+        if (p < 0.28) {
+          rankHeroEl.textContent = "04";
+          rankHeroEl.style.color = "#F8FAFC";
+          rankAEl.textContent = "01";
+          rankBEl.textContent = "02";
+          rankCEl.textContent = "03";
+        } else if (p < 0.56) {
+          rankHeroEl.textContent = "03";
+          rankHeroEl.style.color = "#FDBA74";
+          rankAEl.textContent = "01";
+          rankBEl.textContent = "02";
+          rankCEl.textContent = "04";
+        } else if (p < 0.84) {
+          rankHeroEl.textContent = "02";
+          rankHeroEl.style.color = "#FB923C";
+          rankAEl.textContent = "01";
+          rankBEl.textContent = "03";
+          rankCEl.textContent = "04";
+        } else {
+          rankHeroEl.textContent = "01";
+          rankHeroEl.style.color = "#EF4444";
+          rankAEl.textContent = "02";
+          rankBEl.textContent = "03";
+          rankCEl.textContent = "04";
+        }
+      }
+
+      function updateClock() {
+        const sec = Math.floor(heroState.seconds);
+        clockEl.textContent = "20:42:" + String(sec).padStart(2, "0");
+      }
+
+      updateHeroTelemetry();
+      updateRankDisplay();
+      updateClock();
+
+      // Deterministic initial states via gsap.set
+      gsap.set([".v-guide"], { scaleY: 0, opacity: 0 });
+      gsap.set(["#rule-top", "#rule-masthead", "#rule-accent", "#rule-columns", "#rule-footer"], { scaleX: 0, opacity: 0 });
+      gsap.set("#masthead", { opacity: 0, y: -18 });
+      gsap.set("#col-headers", { opacity: 0, y: -10 });
+      gsap.set("#footer-bar", { opacity: 0, y: 12 });
+      gsap.set("#footer-velocity", { opacity: 0, x: 18 });
+
+      gsap.set("#row-a", { y: SLOT_Y[0] + 28, opacity: 0 });
+      gsap.set("#row-b", { y: SLOT_Y[1] + 28, opacity: 0 });
+      gsap.set("#row-c", { y: SLOT_Y[2] + 28, opacity: 0 });
+      gsap.set("#row-hero", { y: SLOT_Y[3] + 28, opacity: 0, scale: 1 });
+      gsap.set("#row-e", { y: SLOT_Y[4] + 28, opacity: 0 });
+
+      gsap.set("#bar-a", { scaleX: 0 });
+      gsap.set("#bar-b", { scaleX: 0 });
+      gsap.set("#bar-c", { scaleX: 0 });
+      gsap.set("#bar-hero", { scaleX: 0 });
+      gsap.set("#bar-e", { scaleX: 0 });
+
+      gsap.set("#hero-bg-wash", { opacity: 0 });
+      gsap.set("#hero-left-blade", { scaleY: 0, opacity: 0 });
+      gsap.set("#hero-top-sweep", { scaleX: 0, opacity: 0 });
+      gsap.set("#hero-border-frame", { opacity: 0 });
+      gsap.set("#hero-stamp-new", { opacity: 0, scale: 0.85 });
+      gsap.set("#hero-stamp-boom", { opacity: 0, scale: 1.45 });
+      gsap.set("#surge-delta", { opacity: 0, scale: 0.72, x: -12 });
+      gsap.set("#hero-arrow", { opacity: 0, y: 8 });
+      gsap.set("#live-dot", { scale: 1, opacity: 1 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Live broadcast clock ticking smoothly 0.0 -> 6.0s
+      tl.fromTo(
+        heroState,
+        { seconds: 18 },
+        {
+          seconds: 24,
+          duration: 6.0,
+          ease: "none",
+          onUpdate: updateClock
+        },
+        0.0
+      );
+
+      // Subtle deterministic live dot pulse
+      tl.fromTo("#live-dot", { opacity: 1, scale: 1 }, { opacity: 0.45, scale: 0.85, duration: 0.6, ease: "sine.inOut", repeat: 9, yoyo: true }, 0.0);
+
+      // 0.00 - 0.55s: Newsroom architectural grid & masthead
+      tl.fromTo(".v-guide", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.5, stagger: 0.04, ease: "power3.out" }, 0.0);
+      tl.fromTo(["#rule-top", "#rule-masthead", "#rule-columns", "#rule-footer"], { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.55, stagger: 0.05, ease: "power3.out" }, 0.04);
+      tl.fromTo("#rule-accent", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.14);
+      tl.fromTo("#masthead", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.08);
+      tl.fromTo("#col-headers", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.22);
+      tl.fromTo("#footer-bar", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.26);
+
+      // 0.25 - 1.15s: 5 full-width rows stagger into their initial ranks (#01..#05)
+      tl.fromTo("#row-a", { y: SLOT_Y[0] + 28, opacity: 0 }, { y: SLOT_Y[0], opacity: 1, duration: 0.48, ease: "power3.out" }, 0.26);
+      tl.fromTo("#row-b", { y: SLOT_Y[1] + 28, opacity: 0 }, { y: SLOT_Y[1], opacity: 1, duration: 0.48, ease: "power3.out" }, 0.34);
+      tl.fromTo("#row-c", { y: SLOT_Y[2] + 28, opacity: 0 }, { y: SLOT_Y[2], opacity: 1, duration: 0.48, ease: "power3.out" }, 0.42);
+      tl.fromTo("#row-hero", { y: SLOT_Y[3] + 28, opacity: 0 }, { y: SLOT_Y[3], opacity: 1, duration: 0.48, ease: "power3.out" }, 0.50);
+      tl.fromTo("#hero-stamp-new", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 0.54);
+      tl.fromTo("#row-e", { y: SLOT_Y[4] + 28, opacity: 0 }, { y: SLOT_Y[4], opacity: 1, duration: 0.48, ease: "power3.out" }, 0.58);
+
+      // Initial heat bars expand
+      tl.fromTo("#bar-a", { scaleX: 0 }, { scaleX: 0.62, duration: 0.55, ease: "power2.out" }, 0.48);
+      tl.fromTo("#bar-b", { scaleX: 0 }, { scaleX: 0.54, duration: 0.55, ease: "power2.out" }, 0.56);
+      tl.fromTo("#bar-c", { scaleX: 0 }, { scaleX: 0.46, duration: 0.55, ease: "power2.out" }, 0.64);
+      tl.fromTo("#bar-hero", { scaleX: 0 }, { scaleX: 0.38, duration: 0.55, ease: "power2.out" }, 0.72);
+      tl.fromTo("#bar-e", { scaleX: 0 }, { scaleX: 0.30, duration: 0.55, ease: "power2.out" }, 0.80);
+
+      // 1.30 - 1.65s: Surge ignition on Row #4 ("开源代码动画火了")
+      tl.fromTo("#hero-bg-wash", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 1.30);
+      tl.fromTo("#hero-left-blade", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 1.30);
+      tl.fromTo("#hero-border-frame", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.34);
+      tl.fromTo("#hero-arrow", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 1.38);
+
+      // 1.60 - 3.80s: HERO SURGE — Row #4 physically swaps upward to #1 (power3.inOut)
+      // Slight elevation scale during travel, then locks cleanly at scale 1
+      tl.fromTo(
+        "#row-hero",
+        { y: SLOT_Y[3], scale: 1 },
+        { y: SLOT_Y[0], scale: 1.015, duration: 2.2, ease: "power3.inOut", immediateRender: false },
+        1.60
+      );
+      tl.fromTo(
+        "#row-hero",
+        { scale: 1.015 },
+        { scale: 1, duration: 0.32, ease: "power2.out", immediateRender: false },
+        3.80
+      );
+
+      // Hero heat bar surges from 38% -> 100%
+      tl.fromTo(
+        "#bar-hero",
+        { scaleX: 0.38 },
+        { scaleX: 1.0, duration: 2.35, ease: "power3.inOut", immediateRender: false },
+        1.50
+      );
+
+      // Live heat index climbs 318万 -> 842万
+      tl.fromTo(
+        heroState,
+        { heat: 318 },
+        {
+          heat: 842,
+          duration: 2.45,
+          ease: "power2.inOut",
+          immediateRender: false,
+          onUpdate: updateHeroTelemetry
+        },
+        1.45
+      );
+
+      // Deterministic seek-safe rank numeral progression 04 -> 03 -> 02 -> 01
+      tl.fromTo(
+        heroState,
+        { rankProgress: 0 },
+        {
+          rankProgress: 1,
+          duration: 2.2,
+          ease: "power3.inOut",
+          immediateRender: false,
+          onUpdate: updateRankDisplay
+        },
+        1.60
+      );
+
+      // Synchronized cascade of displaced rows shifting down one slot (+144px)
+      tl.fromTo(
+        "#row-c",
+        { y: SLOT_Y[2] },
+        { y: SLOT_Y[3], duration: 0.9, ease: "power3.inOut", immediateRender: false },
+        1.82
+      );
+      tl.fromTo(
+        "#row-b",
+        { y: SLOT_Y[1] },
+        { y: SLOT_Y[2], duration: 0.9, ease: "power3.inOut", immediateRender: false },
+        2.26
+      );
+      tl.fromTo(
+        "#row-a",
+        { y: SLOT_Y[0] },
+        { y: SLOT_Y[1], duration: 0.95, ease: "power3.inOut", immediateRender: false },
+        2.72
+      );
+
+      // Status stamp morphs from amber "新" to crimson "爆" mid-climb
+      tl.fromTo(
+        "#hero-stamp-new",
+        { opacity: 1, scale: 1 },
+        { opacity: 0, scale: 0.6, duration: 0.25, ease: "power2.in", immediateRender: false },
+        2.35
+      );
+      tl.fromTo(
+        "#hero-stamp-boom",
+        { opacity: 0, scale: 1.45 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "back.out(2.1)", immediateRender: false },
+        2.48
+      );
+
+      // 3.75 - 4.20s: #1 Arrival lock-in & broadcast emphasis
+      tl.fromTo("#hero-top-sweep", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.75);
+      tl.fromTo("#surge-delta", { opacity: 0, scale: 0.72, x: -12 }, { opacity: 1, scale: 1, x: 0, duration: 0.38, ease: "back.out(1.8)" }, 3.82);
+      tl.fromTo("#footer-velocity", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 3.85);
+
+      // Subtle contrast dimming on displaced rows so #1 owns the frame during 4.2 - 6.0s hold
+      tl.fromTo(
+        ["#row-a", "#row-b", "#row-c", "#row-e"],
+        { opacity: 1 },
+        { opacity: 0.72, duration: 0.4, ease: "power2.out", immediateRender: false },
+        3.80
+      );
+
+      // Hold 4.20 - 6.00s cleanly
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

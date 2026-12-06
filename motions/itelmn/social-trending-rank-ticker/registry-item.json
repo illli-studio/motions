@@ -1,0 +1,39 @@
+{
+  "name": "social-trending-rank-ticker",
+  "type": "hyperframes:block",
+  "title": "热搜榜单实时冲榜滚动",
+  "description": "Bloomberg Newsroom Ticker inspired deep slate charcoal live trending leaderboard where Row #4 surges in heat bar width, morphs its status stamp into crimson 爆, climbs to 842万 heat, and physically swaps upward to #1.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "social",
+    "trending",
+    "leaderboard",
+    "ticker",
+    "ranking",
+    "newsroom",
+    "bloomberg",
+    "dark"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-trending-rank-ticker.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
