@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"show-name","type":"string","label":"Podcast Show Name","default":"ANALOGUE FUTURES"},
+    {"id":"episode-title","type":"string","label":"Episode Title","default":"Designing Interfaces That Feel Like Instruments"},
+    {"id":"quote","type":"string","label":"Speaker Quote","default":"“The best digital tools carry the warmth, weight, and tactile honesty of a well-crafted studio console.”"},
+    {"id":"color-accent","type":"color","label":"Brushed Amber Accent","default":"#D97706"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑胶播客音频波形播放卡 · Vinyl Hi-Fi Studio</title>
+  <style>
+    :root {
+      --color-accent: #D97706;
+      --color-accent-bright: #F59E0B;
+      --color-terracotta: #B45309;
+      --espresso-base: #181412;
+      --espresso-panel: #201A17;
+      --espresso-well: #120E0C;
+      --espresso-border: rgba(245, 240, 230, 0.12);
+      --cream-ink: #F5F0E6;
+      --linen-ink: #C9BEB0;
+      --bronze-muted: #5C4B3E;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--espresso-base);
+      font-family: var(--font-sans);
+      color: var(--cream-ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(960px 760px at 26% 48%, rgba(217, 119, 6, 0.13) 0%, rgba(24, 20, 18, 0) 68%),
+        radial-gradient(880px 620px at 84% 16%, rgba(180, 83, 9, 0.08) 0%, rgba(24, 20, 18, 0) 64%),
+        linear-gradient(155deg, #1E1815 0%, #181412 50%, #120F0D 100%);
+    }
+
+    /* Subtle acoustic studio baffle dot grid */
+    .studio-grille {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(245, 240, 230, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 44px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Main Hi-Fi console plinth */
+    .console-plinth {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(35, 29, 25, 0.94) 0%, rgba(23, 19, 17, 0.96) 100%);
+      border: 1.5px solid var(--espresso-border);
+      border-radius: 18px;
+      box-shadow:
+        0 36px 80px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(245, 240, 230, 0.09);
+      overflow: hidden;
+    }
+
+    /* Top studio telemetry rail */
+    .telemetry-bar {
+      height: 82px;
+      padding: 0 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--espresso-border);
+      background: rgba(16, 13, 11, 0.55);
+    }
+
+    .telemetry-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .on-air-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      box-shadow: 0 0 16px var(--color-accent);
+    }
+
+    .telemetry-label {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--cream-ink);
+      text-transform: uppercase;
+    }
+
+    .telemetry-meta {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--linen-ink);
+      text-transform: uppercase;
+    }
+
+    /* Split deck layout */
+    .deck-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 740px 1fr;
+      min-height: 0;
+    }
+
+    /* Left turntable bay */
+    .turntable-bay {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--espresso-border);
+      background:
+        radial-gradient(520px 520px at 50% 50%, rgba(217, 119, 6, 0.07) 0%, rgba(18, 14, 12, 0.45) 75%);
+      overflow: hidden;
+    }
+
+    .vinyl-stage {
+      position: relative;
+      width: 660px;
+      height: 660px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-svg {
+      width: 660px;
+      height: 660px;
+      overflow: visible;
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.72));
+    }
+
+    .tonearm-svg {
+      position: absolute;
+      right: -14px;
+      top: 12px;
+      width: 240px;
+      height: 460px;
+      pointer-events: none;
+      overflow: visible;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    .turntable-caption {
+      position: absolute;
+      left: 40px;
+      bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--linen-ink);
+    }
+
+    .rpm-pill {
+      padding: 4px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      background: rgba(217, 119, 6, 0.14);
+      color: var(--color-accent-bright);
+      font-weight: 700;
+    }
+
+    /* Right editorial + equalizer column */
+    .editorial-bay {
+      padding: 46px 56px 40px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .show-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .show-bar {
+      width: 8px;
+      height: 34px;
+      border-radius: 2px;
+      background: var(--color-accent);
+      box-shadow: 0 0 14px rgba(217, 119, 6, 0.55);
+    }
+
+    .show-name {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .episode-title {
+      font-family: var(--font-sans);
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      color: var(--cream-ink);
+      margin-bottom: 26px;
+    }
+
+    /* Speaker quote card */
+    .quote-block {
+      position: relative;
+      padding: 18px 28px 18px 34px;
+      background: rgba(18, 14, 12, 0.58);
+      border: 1px solid rgba(245, 240, 230, 0.08);
+      border-radius: 10px;
+      margin-bottom: 28px;
+    }
+
+    .quote-rule {
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 5px;
+      border-radius: 3px;
+      background: var(--color-accent);
+      transform-origin: top center;
+    }
+
+    .quote-text {
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.42;
+      color: #EAE2D3;
+      letter-spacing: -0.008em;
+    }
+
+    /* Equalizer VU bay */
+    .eq-module {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .eq-bay {
+      position: relative;
+      padding: 20px 24px 18px 24px;
+      background: var(--espresso-well);
+      border: 1px solid rgba(245, 240, 230, 0.1);
+      border-radius: 12px;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .eq-svg {
+      display: block;
+      width: 100%;
+      height: 176px;
+    }
+
+    /* Live scrubber rail & timecode */
+    .scrubber-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scrubber-rail {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(245, 240, 230, 0.12);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #B45309 0%, var(--color-accent) 70%, #F59E0B 100%);
+    }
+
+    .scrubber-head {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cream-ink);
+      border: 4px solid var(--color-accent);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 18px rgba(217, 119, 6, 0.7);
+    }
+
+    .timecode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .timecode-current {
+      color: var(--color-accent-bright);
+    }
+
+    .timecode-status {
+      color: var(--linen-ink);
+      font-size: 28px;
+      letter-spacing: 0.1em;
+    }
+
+    .timecode-total {
+      color: var(--linen-ink);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-podcast-waveform"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="studio-grille"></div>
+
+    <div id="scene-vinyl-podcast" class="clip scene-clip" data-start="0" data-duration="6">
+      <div id="console-plinth" class="console-plinth">
+        <!-- Top Studio Telemetry Rail -->
+        <div id="telemetry-bar" class="telemetry-bar">
+          <div class="telemetry-left">
+            <span class="on-air-dot"></span>
+            <span class="telemetry-label">HI-FI STUDIO SESSION</span>
+          </div>
+          <span class="telemetry-meta">SIDE A · STEREO · 48KHZ</span>
+        </div>
+
+        <div class="deck-body">
+          <!-- Left: Precision SVG Vinyl Turntable -->
+          <div id="turntable-bay" class="turntable-bay">
+            <div class="vinyl-stage">
+              <svg class="vinyl-svg" viewBox="0 0 660 660" aria-hidden="true">
+                <defs>
+                  <radialGradient id="platter-well" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#0A0807" />
+                    <stop offset="86%" stop-color="#14100E" />
+                    <stop offset="100%" stop-color="#29221D" />
+                  </radialGradient>
+                  <radialGradient id="vinyl-body" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1A1716" />
+                    <stop offset="55%" stop-color="#0E0C0B" />
+                    <stop offset="92%" stop-color="#161311" />
+                    <stop offset="100%" stop-color="#2B241F" />
+                  </radialGradient>
+                  <radialGradient id="terracotta-label" cx="42%" cy="38%" r="65%">
+                    <stop offset="0%" stop-color="#D97706" />
+                    <stop offset="52%" stop-color="#B45309" />
+                    <stop offset="100%" stop-color="#7C2D12" />
+                  </radialGradient>
+                  <linearGradient id="vinyl-sheen-a" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F5F0E6" stop-opacity="0" />
+                    <stop offset="44%" stop-color="#F5F0E6" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#F5F0E6" stop-opacity="0.14" />
+                    <stop offset="56%" stop-color="#F5F0E6" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#F5F0E6" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="vinyl-sheen-b" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0" />
+                    <stop offset="46%" stop-color="#F59E0B" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.09" />
+                    <stop offset="54%" stop-color="#F59E0B" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                  </linearGradient>
+                  <clipPath id="disc-clip">
+                    <circle cx="330" cy="330" r="294" />
+                  </clipPath>
+                </defs>
+
+                <!-- Recessed brushed aluminum platter bezel -->
+                <circle cx="330" cy="330" r="316" fill="url(#platter-well)" stroke="rgba(245,240,230,0.14)" stroke-width="2" />
+                <circle cx="330" cy="330" r="304" fill="none" stroke="rgba(217,119,6,0.22)" stroke-width="1.5" stroke-dasharray="4 10" />
+
+                <!-- Rotating Vinyl Disc Assembly -->
+                <g id="vinyl-disc-group">
+                  <circle cx="330" cy="330" r="294" fill="url(#vinyl-body)" stroke="#382F29" stroke-width="2" />
+                  <!-- Concentric precision vinyl grooves populated via deterministic script -->
+                  <g id="vinyl-grooves"></g>
+                  <!-- Lead-out run-off groove ring -->
+                  <circle cx="330" cy="330" r="118" fill="none" stroke="rgba(245,240,230,0.16)" stroke-width="1.2" />
+
+                  <!-- Terracotta Center Record Label -->
+                  <circle id="vinyl-label-bg" cx="330" cy="330" r="106" fill="url(#terracotta-label)" stroke="#F5F0E6" stroke-width="2.5" stroke-opacity="0.72" />
+                  <circle cx="330" cy="330" r="92" fill="none" stroke="#F5F0E6" stroke-width="1" stroke-opacity="0.45" />
+                  <circle cx="330" cy="330" r="46" fill="none" stroke="#181412" stroke-width="1.4" stroke-opacity="0.42" />
+
+                  <!-- Rotating index marker & label print -->
+                  <path d="M 278 292 A 64 64 0 0 1 382 292" fill="none" stroke="#F5F0E6" stroke-width="3" stroke-linecap="round" stroke-opacity="0.85" />
+                  <path d="M 278 368 A 64 64 0 0 0 382 368" fill="none" stroke="#181412" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55" />
+                  <circle cx="330" cy="252" r="5" fill="#F5F0E6" />
+                  <rect x="296" y="388" width="68" height="6" rx="3" fill="#F5F0E6" fill-opacity="0.78" />
+                </g>
+
+                <!-- Stationary Anisotropic Specular Sheen over spinning disc -->
+                <g clip-path="url(#disc-clip)" pointer-events="none">
+                  <rect x="36" y="36" width="588" height="588" fill="url(#vinyl-sheen-a)" />
+                  <rect x="36" y="36" width="588" height="588" fill="url(#vinyl-sheen-b)" />
+                </g>
+
+                <!-- Brushed Brass Center Spindle -->
+                <circle cx="330" cy="330" r="16" fill="#2A221C" stroke="#D97706" stroke-width="2" />
+                <circle cx="330" cy="330" r="7" fill="#F5F0E6" />
+              </svg>
+
+              <!-- Machined Hi-Fi Tonearm -->
+              <svg id="tonearm-svg" class="tonearm-svg" viewBox="0 0 240 460" aria-hidden="true">
+                <g id="tonearm-pivot">
+                  <!-- Gimbal base -->
+                  <circle cx="170" cy="64" r="42" fill="#231D1A" stroke="rgba(245,240,230,0.2)" stroke-width="2" />
+                  <circle cx="170" cy="64" r="24" fill="#15110F" stroke="#D97706" stroke-width="2" />
+                  <circle cx="170" cy="64" r="8" fill="#F5F0E6" />
+                  <!-- Counterweight -->
+                  <rect x="157" y="6" width="26" height="22" rx="4" fill="#3D332C" stroke="rgba(245,240,230,0.22)" stroke-width="1.5" />
+                  <!-- S-curved brushed arm tube -->
+                  <path d="M 170 64 L 154 242 Q 148 312 96 368" fill="none" stroke="#E5DDD0" stroke-width="8" stroke-linecap="round" />
+                  <path d="M 170 64 L 154 242 Q 148 312 96 368" fill="none" stroke="#9A8B7A" stroke-width="2" stroke-linecap="round" />
+                  <!-- Headshell & amber cartridge -->
+                  <g transform="translate(88, 376) rotate(42)">
+                    <rect x="-13" y="-12" width="26" height="44" rx="4" fill="#181412" stroke="#D97706" stroke-width="2" />
+                    <rect x="-7" y="24" width="14" height="10" rx="2" fill="#F59E0B" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="turntable-caption">
+              <span class="rpm-pill">33⅓ RPM</span>
+              <span>DIRECT DRIVE</span>
+            </div>
+          </div>
+
+          <!-- Right: Editorial Typography + 44-Bar Equalizer + Live Timecode -->
+          <div class="editorial-bay">
+            <div>
+              <div id="show-header" class="show-header">
+                <span class="show-bar"></span>
+                <span id="show-name-el" class="show-name">ANALOGUE FUTURES</span>
+              </div>
+              <h1 id="episode-title-el" class="episode-title">
+                Designing Interfaces That Feel Like Instruments
+              </h1>
+              <div id="quote-block" class="quote-block">
+                <div id="quote-rule" class="quote-rule"></div>
+                <p id="quote-el" class="quote-text">
+                  “The best digital tools carry the warmth, weight, and tactile honesty of a well-crafted studio console.”
+                </p>
+              </div>
+            </div>
+
+            <div id="eq-module" class="eq-module">
+              <div class="eq-bay">
+                <svg class="eq-svg" viewBox="0 0 960 176" preserveAspectRatio="none" aria-hidden="true">
+                  <!-- Subtle acoustic dB reference hairlines -->
+                  <line x1="0" y1="28" x2="960" y2="28" stroke="rgba(245,240,230,0.06)" stroke-width="1" stroke-dasharray="4 8" />
+                  <line x1="0" y1="88" x2="960" y2="88" stroke="rgba(245,240,230,0.14)" stroke-width="1" />
+                  <line x1="0" y1="148" x2="960" y2="148" stroke="rgba(245,240,230,0.06)" stroke-width="1" stroke-dasharray="4 8" />
+                  <g id="eq-bars-group"></g>
+                </svg>
+              </div>
+
+              <div class="scrubber-block">
+                <div class="scrubber-rail">
+                  <div id="scrubber-fill" class="scrubber-fill"></div>
+                  <div id="scrubber-head" class="scrubber-head"></div>
+                </div>
+                <div class="timecode-row">
+                  <span id="timecode-current" class="timecode-current">00:00</span>
+                  <span class="timecode-status">LIVE WAVEFORM · 44 BANDS</span>
+                  <span class="timecode-total">00:06</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const rootEl = document.getElementById("root");
+      const compId = rootEl.getAttribute("data-composition-id") || "social-podcast-waveform";
+      const totalDuration = 6.0;
+
+      // Read HyperFrames composition variables
+      const rawVars = window.__HF_VARIABLES || {};
+      function getVar(key, fallback) {
+        const val = rawVars[key];
+        return typeof val === "string" && val.trim() ? val.trim() : fallback;
+      }
+
+      const showName = getVar("show-name", "ANALOGUE FUTURES");
+      const episodeTitle = getVar("episode-title", "Designing Interfaces That Feel Like Instruments");
+      const quoteText = getVar(
+        "quote",
+        "“The best digital tools carry the warmth, weight, and tactile honesty of a well-crafted studio console.”"
+      );
+      const accentColor = getVar("color-accent", "#D97706");
+
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+      document.getElementById("show-name-el").textContent = showName;
+      document.getElementById("episode-title-el").textContent = episodeTitle;
+      document.getElementById("quote-el").textContent = quoteText;
+
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      // Generate 22 concentric deterministic vinyl micro-grooves
+      const groovesGroup = document.getElementById("vinyl-grooves");
+      for (let g = 0; g < 22; g++) {
+        const radius = 128 + g * 7.4;
+        const circle = document.createElementNS(svgNS, "circle");
+        circle.setAttribute("cx", "330");
+        circle.setAttribute("cy", "330");
+        circle.setAttribute("r", radius.toFixed(1));
+        circle.setAttribute("fill", "none");
+        const isTrackGap = g === 6 || g === 14;
+        circle.setAttribute(
+          "stroke",
+          isTrackGap ? "rgba(245, 240, 230, 0.14)" : g % 2 === 0 ? "rgba(245, 240, 230, 0.065)" : "rgba(217, 119, 6, 0.05)"
+        );
+        circle.setAttribute("stroke-width", isTrackGap ? "1.8" : "0.9");
+        groovesGroup.appendChild(circle);
+      }
+
+      // Generate 44 deterministic SVG equalizer bars
+      const barCount = 44;
+      const eqGroup = document.getElementById("eq-bars-group");
+      const eqBars = [];
+      const eqCaps = [];
+      const totalWidth = 960;
+      const barGap = 8;
+      const barWidth = (totalWidth - barGap * (barCount - 1)) / barCount;
+      const centerY = 88;
+
+      for (let i = 0; i < barCount; i++) {
+        const x = i * (barWidth + barGap);
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", x.toFixed(2));
+        rect.setAttribute("y", (centerY - 12).toFixed(2));
+        rect.setAttribute("width", barWidth.toFixed(2));
+        rect.setAttribute("height", "24");
+        rect.setAttribute("rx", "4");
+        rect.setAttribute("fill", "#4A3B31");
+        eqGroup.appendChild(rect);
+        eqBars.push(rect);
+
+        // Specular peak cap dot on top
+        const cap = document.createElementNS(svgNS, "rect");
+        cap.setAttribute("x", x.toFixed(2));
+        cap.setAttribute("y", (centerY - 18).toFixed(2));
+        cap.setAttribute("width", barWidth.toFixed(2));
+        cap.setAttribute("height", "4");
+        cap.setAttribute("rx", "2");
+        cap.setAttribute("fill", "#F5F0E6");
+        cap.setAttribute("fill-opacity", "0.35");
+        eqGroup.appendChild(cap);
+        eqCaps.push(cap);
+      }
+
+      const scrubberFill = document.getElementById("scrubber-fill");
+      const scrubberHead = document.getElementById("scrubber-head");
+      const timecodeCurrent = document.getElementById("timecode-current");
+
+      function formatTimecode(sec) {
+        const clamped = Math.max(0, Math.min(totalDuration, sec));
+        const whole = Math.floor(clamped + 0.0001);
+        const mins = Math.floor(whole / 60);
+        const secs = whole % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      // Deterministic harmonic wave renderer (zero Math.random)
+      function renderAudioFrame(progress, energy) {
+        const t = progress * totalDuration;
+        const pct = Math.max(0, Math.min(1, progress)) * 100;
+        scrubberFill.style.width = pct.toFixed(3) + "%";
+        scrubberHead.style.left = pct.toFixed(3) + "%";
+        timecodeCurrent.textContent = formatTimecode(t);
+
+        const activeIndex = progress * barCount;
+
+        for (let i = 0; i < barCount; i++) {
+          const norm = i / (barCount - 1);
+          // Natural acoustic bell envelope peaking across mid frequencies
+          const bell = 0.42 + 0.58 * Math.sin(norm * Math.PI);
+          // Sum of 3 deterministic sine harmonics
+          const w1 = Math.sin(t * 5.2 + i * 0.44);
+          const w2 = Math.sin(t * 8.6 - i * 0.71 + 1.3);
+          const w3 = Math.sin(t * 3.1 + i * 0.23 + 2.7);
+          const combined = (w1 * 0.5 + w2 * 0.32 + w3 * 0.18 + 1) * 0.5;
+
+          const minH = 14;
+          const maxH = 148;
+          const h = minH + (maxH - minH) * bell * (0.22 + 0.78 * combined) * energy;
+          const y = centerY - h * 0.5;
+
+          const bar = eqBars[i];
+          const cap = eqCaps[i];
+          bar.setAttribute("y", y.toFixed(2));
+          bar.setAttribute("height", h.toFixed(2));
+
+          cap.setAttribute("y", Math.max(4, y - 7).toFixed(2));
+
+          const isPlayed = i <= activeIndex;
+          const isLeading = Math.abs(i - activeIndex) < 1.6;
+          if (isLeading) {
+            bar.setAttribute("fill", "#F59E0B");
+            cap.setAttribute("fill", "#F5F0E6");
+            cap.setAttribute("fill-opacity", "0.95");
+          } else if (isPlayed) {
+            bar.setAttribute("fill", accentColor);
+            cap.setAttribute("fill", "#F5F0E6");
+            cap.setAttribute("fill-opacity", "0.75");
+          } else {
+            bar.setAttribute("fill", "#4A3B31");
+            cap.setAttribute("fill", "#B8AEA0");
+            cap.setAttribute("fill-opacity", "0.28");
+          }
+        }
+      }
+
+      // Initial deterministic states via gsap.set
+      gsap.set("#console-plinth", { opacity: 0, scale: 0.985 });
+      gsap.set("#telemetry-bar", { opacity: 0, y: -12 });
+      gsap.set("#vinyl-disc-group", { rotation: 0, svgOrigin: "330 330" });
+      gsap.set("#tonearm-pivot", { rotation: -16, svgOrigin: "170 64" });
+      gsap.set("#show-header", { opacity: 0, y: 18 });
+      gsap.set("#episode-title-el", { opacity: 0, y: 24 });
+      gsap.set("#quote-block", { opacity: 0, y: 18 });
+      gsap.set("#quote-rule", { scaleY: 0 });
+      gsap.set("#eq-module", { opacity: 0, y: 20 });
+
+      const playState = { progress: 0, energy: 0.25 };
+      renderAudioFrame(0, 0.25);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.30s: Console plinth & telemetry settle
+      tl.fromTo(
+        "#console-plinth",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#telemetry-bar",
+        { opacity: 0, y: -12 },
+        { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" },
+        0.04
+      );
+
+      // 0.00 - 6.00s: Precision vinyl disc rotates smoothly 0 -> 180deg (linear)
+      tl.fromTo(
+        "#vinyl-disc-group",
+        { rotation: 0, svgOrigin: "330 330" },
+        { rotation: 180, svgOrigin: "330 330", duration: 6.0, ease: "none" },
+        0.0
+      );
+
+      // 0.08 - 0.62s: Tonearm lowers smoothly onto vinyl groove
+      tl.fromTo(
+        "#tonearm-pivot",
+        { rotation: -16, svgOrigin: "170 64" },
+        { rotation: 0, svgOrigin: "170 64", duration: 0.54, ease: "power2.out" },
+        0.08
+      );
+
+      // 0.14 - 0.58s: Show name & episode title reveal
+      tl.fromTo(
+        "#show-header",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+        0.14
+      );
+      tl.fromTo(
+        "#episode-title-el",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.22
+      );
+
+      // 0.44 - 0.88s: Speaker quote & brushed amber rule draw in
+      tl.fromTo(
+        "#quote-block",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+        0.44
+      );
+      tl.fromTo(
+        "#quote-rule",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.42, ease: "power2.out" },
+        0.52
+      );
+
+      // 0.58 - 0.94s: Equalizer & scrubber bay appear
+      tl.fromTo(
+        "#eq-module",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" },
+        0.58
+      );
+
+      // 0.00 - 0.85s: Audio energy swells smoothly as stylus drops
+      tl.fromTo(
+        playState,
+        { energy: 0.25 },
+        { energy: 1.0, duration: 0.85, ease: "power2.out" },
+        0.0
+      );
+
+      // 0.00 - 6.00s: Live scrubbing progress & deterministic 44-bar equalizer
+      tl.fromTo(
+        playState,
+        { progress: 0 },
+        {
+          progress: 1,
+          duration: 6.0,
+          ease: "none",
+          onUpdate: function () {
+            renderAudioFrame(playState.progress, playState.energy);
+          }
+        },
+        0.0
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

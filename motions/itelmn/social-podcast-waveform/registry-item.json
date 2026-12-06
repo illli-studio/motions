@@ -1,0 +1,39 @@
+{
+  "name": "social-podcast-waveform",
+  "type": "hyperframes:block",
+  "title": "黑胶播客音频波形播放卡",
+  "description": "Vinyl Hi-Fi Studio inspired podcast audiogram card in warm espresso charcoal, brushed amber, and archival cream. Features a precision rotating SVG vinyl disc with concentric micro-grooves, terracotta label, and tonearm alongside episode typography, speaker quote, 44 deterministic sine-driven equalizer bars, and a live scrubbing timecode.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "social",
+    "podcast",
+    "vinyl",
+    "waveform",
+    "equalizer",
+    "audio",
+    "audiogram",
+    "hifi"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-podcast-waveform.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
