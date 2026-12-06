@@ -1,0 +1,37 @@
+{
+  "name": "creator-takeaway-checklist",
+  "type": "hyperframes:block",
+  "title": "三步干货要点勾选卡",
+  "description": "Clean cobalt-blueprint 3-step takeaway checklist card with staggered power4.out row entrances and emerald SVG checkmark pop-ins.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "creator",
+    "checklist",
+    "takeaway",
+    "explainer",
+    "blueprint",
+    "3-steps"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-takeaway-checklist.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

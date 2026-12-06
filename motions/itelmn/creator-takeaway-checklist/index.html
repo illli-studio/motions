@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"3 步搞定高质感动效"},
+    {"id":"item-1","type":"string","label":"要点 1","default":"先定视觉世界：统一底色、字号层级与核心强调色"},
+    {"id":"item-2","type":"string","label":"要点 2","default":"再卡节奏曲线：主标题先行，要点按 0.9 秒错峰进场"},
+    {"id":"item-3","type":"string","label":"要点 3","default":"最后加微反馈：勾选缩放弹跳与留白静帧便于阅读"},
+    {"id":"color-accent","type":"color","label":"主强调色","default":"#2563EB"},
+    {"id":"color-check","type":"color","label":"勾选成功色","default":"#10B981"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Creator Takeaway Checklist</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f4f7fc;
+        font-family: 'Inter', sans-serif;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        --accent: var(--color-accent, #2563eb);
+        --check: var(--color-check, #10b981);
+        background-color: #f4f7fc;
+        background-image:
+          radial-gradient(rgba(37, 99, 235, 0.16) 2px, transparent 2px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 247, 252, 0.96) 100%);
+        background-size: 40px 40px, 100% 100%;
+        background-position: 20px 20px, 0 0;
+      }
+
+      .stage-clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Architectural blueprint corner accents */
+      .blueprint-frame {
+        position: absolute;
+        inset: 44px;
+        border: 2px solid rgba(37, 99, 235, 0.12);
+        border-radius: 28px;
+        pointer-events: none;
+      }
+
+      .corner-mark {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-color: var(--accent);
+        border-style: solid;
+        opacity: 0.45;
+      }
+
+      .corner-tl {
+        top: -2px;
+        left: -2px;
+        border-width: 4px 0 0 4px;
+        border-top-left-radius: 10px;
+      }
+
+      .corner-tr {
+        top: -2px;
+        right: -2px;
+        border-width: 4px 4px 0 0;
+        border-top-right-radius: 10px;
+      }
+
+      .corner-bl {
+        bottom: -2px;
+        left: -2px;
+        border-width: 0 0 4px 4px;
+        border-bottom-left-radius: 10px;
+      }
+
+      .corner-br {
+        bottom: -2px;
+        right: -2px;
+        border-width: 0 4px 4px 0;
+        border-bottom-right-radius: 10px;
+      }
+
+      .canvas-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 104px 156px 96px 156px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Header section */
+      .header-block {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .kicker-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 26px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.1);
+        border: 2px solid rgba(37, 99, 235, 0.22);
+      }
+
+      .kicker-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .kicker-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        line-height: 1.2;
+      }
+
+      .step-counter {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #475569;
+        line-height: 1.2;
+      }
+
+      .main-title {
+        font-size: 72px;
+        font-weight: 800;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+
+      .header-rule-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+
+      .header-rule-fill {
+        width: 260px;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+        transform-origin: left center;
+      }
+
+      /* Checklist rows */
+      .rows-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        margin-top: 12px;
+      }
+
+      .takeaway-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 36px;
+        min-height: 172px;
+        padding: 32px 44px;
+        background: #ffffff;
+        border: 3px solid #dbe5f4;
+        border-radius: 26px;
+        box-shadow:
+          0 16px 36px -14px rgba(15, 23, 42, 0.08),
+          0 4px 12px -4px rgba(37, 99, 235, 0.06);
+      }
+
+      .row-left {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .step-tag {
+        flex-shrink: 0;
+        width: 92px;
+        height: 92px;
+        border-radius: 22px;
+        background: #eff6ff;
+        border: 2px solid rgba(37, 99, 235, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1;
+      }
+
+      .row-text {
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+      }
+
+      /* Right circular check badge */
+      .check-slot {
+        position: relative;
+        flex-shrink: 0;
+        width: 84px;
+        height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .check-ring {
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        border: 4px solid var(--check);
+        pointer-events: none;
+      }
+
+      .check-badge {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        border: 4px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .check-badge-fill {
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        background: var(--check);
+        box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.45);
+      }
+
+      .check-svg {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        z-index: 2;
+      }
+
+      .check-path {
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 64;
+        stroke-dashoffset: 64;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-takeaway-checklist"
+      data-start="0"
+      data-duration="5.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="stage-clip" class="clip stage-clip" data-start="0" data-duration="5.5" data-track-index="0">
+        <div class="blueprint-frame">
+          <div class="corner-mark corner-tl"></div>
+          <div class="corner-mark corner-tr"></div>
+          <div class="corner-mark corner-bl"></div>
+          <div class="corner-mark corner-br"></div>
+        </div>
+
+        <div class="canvas-inner">
+          <header class="header-block">
+            <div class="header-top">
+              <div class="kicker-pill" id="kicker-pill">
+                <span class="kicker-dot"></span>
+                <span class="kicker-label">KEY TAKEAWAYS</span>
+              </div>
+              <div class="step-counter" id="step-counter">03 STEPS</div>
+            </div>
+
+            <h1 class="main-title" id="main-title" data-var-text="title">3 步搞定高质感动效</h1>
+
+            <div class="header-rule-track">
+              <div class="header-rule-fill" id="header-rule-fill"></div>
+            </div>
+          </header>
+
+          <section class="rows-stack">
+            <article class="takeaway-row" id="row-1">
+              <div class="row-left">
+                <div class="step-tag" id="tag-1">01</div>
+                <p class="row-text" data-var-text="item-1">先定视觉世界：统一底色、字号层级与核心强调色</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-1"></div>
+                <div class="check-badge" id="badge-1">
+                  <div class="check-badge-fill" id="fill-1"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-1" d="M11 25.5 L20.5 34.5 L37.5 15.5" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="takeaway-row" id="row-2">
+              <div class="row-left">
+                <div class="step-tag" id="tag-2">02</div>
+                <p class="row-text" data-var-text="item-2">再卡节奏曲线：主标题先行，要点按 0.9 秒错峰进场</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-2"></div>
+                <div class="check-badge" id="badge-2">
+                  <div class="check-badge-fill" id="fill-2"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-2" d="M11 25.5 L20.5 34.5 L37.5 15.5" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="takeaway-row" id="row-3">
+              <div class="row-left">
+                <div class="step-tag" id="tag-3">03</div>
+                <p class="row-text" data-var-text="item-3">最后加微反馈：勾选缩放弹跳与留白静帧便于阅读</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-3"></div>
+                <div class="check-badge" id="badge-3">
+                  <div class="check-badge-fill" id="fill-3"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-3" d="M11 25.5 L20.5 34.5 L37.5 15.5" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        const root = document.getElementById('root');
+        const accentColor = getComputedStyle(root).getPropertyValue('--accent').trim() || '#2563EB';
+        const checkColor = getComputedStyle(root).getPropertyValue('--check').trim() || '#10B981';
+
+        // Initial states outside the timeline (determinism-safe)
+        gsap.set(['#kicker-pill', '#step-counter'], { opacity: 0, y: 20 });
+        gsap.set('#main-title', { opacity: 0, y: 34 });
+        gsap.set('#header-rule-fill', { scaleX: 0 });
+
+        const rowStarts = [0.6, 1.5, 2.4];
+
+        for (let i = 1; i <= 3; i++) {
+          gsap.set('#row-' + i, { opacity: 0, x: -56, y: 14 });
+          gsap.set('#badge-' + i, { scale: 1 });
+          gsap.set('#fill-' + i, { scale: 0, opacity: 0 });
+          gsap.set('#ring-' + i, { scale: 0.78, opacity: 0 });
+          gsap.set('#check-' + i, { strokeDashoffset: 64 });
+        }
+
+        const tl = gsap.timeline({ paused: true });
+
+        // 0.1s: Header lands crisply
+        tl.fromTo(
+          ['#kicker-pill', '#step-counter'],
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out', stagger: 0.05 },
+          0.1
+        );
+
+        tl.fromTo(
+          '#main-title',
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 0.46, ease: 'power4.out' },
+          0.1
+        );
+
+        tl.fromTo(
+          '#header-rule-fill',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.5, ease: 'power3.out' },
+          0.2
+        );
+
+        // Staggered takeaway rows + emerald checkmark stroke & tactile pop 0.35s after each row lands
+        rowStarts.forEach(function (startTime, idx) {
+          const n = idx + 1;
+          const checkTime = startTime + 0.35;
+
+          // Row enters with power4.out
+          tl.fromTo(
+            '#row-' + n,
+            { opacity: 0, x: -56, y: 14 },
+            { opacity: 1, x: 0, y: 0, duration: 0.5, ease: 'power4.out' },
+            startTime
+          );
+
+          // 0.35s later: circular badge fills emerald + tactile pop
+          tl.fromTo(
+            '#fill-' + n,
+            { scale: 0.2, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.34, ease: 'back.out(2.2)' },
+            checkTime
+          );
+
+          tl.fromTo(
+            '#badge-' + n,
+            { scale: 1 },
+            { scale: 1.14, duration: 0.16, ease: 'power2.out', immediateRender: false },
+            checkTime
+          );
+
+          tl.fromTo(
+            '#badge-' + n,
+            { scale: 1.14 },
+            { scale: 1, duration: 0.26, ease: 'back.out(2)', immediateRender: false },
+            checkTime + 0.16
+          );
+
+          // Subtle emerald pulse ring
+          tl.fromTo(
+            '#ring-' + n,
+            { scale: 0.82, opacity: 0.72 },
+            { scale: 1.38, opacity: 0, duration: 0.46, ease: 'power2.out' },
+            checkTime + 0.04
+          );
+
+          // SVG checkmark strokes in
+          tl.fromTo(
+            '#check-' + n,
+            { strokeDashoffset: 64 },
+            { strokeDashoffset: 0, duration: 0.32, ease: 'power2.out' },
+            checkTime + 0.08
+          );
+
+          // Subtle row border highlight when checked
+          tl.fromTo(
+            '#row-' + n,
+            { borderColor: '#DBE5F4' },
+            { borderColor: checkColor, duration: 0.3, ease: 'power2.out', immediateRender: false },
+            checkTime + 0.05
+          );
+        });
+
+        // Hold steady 3.4s - 5.5s
+        tl.to({}, { duration: 0.01 }, 5.49);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['creator-takeaway-checklist'] = tl;
+      })();
+    </script>
+  </body>
+</html>
