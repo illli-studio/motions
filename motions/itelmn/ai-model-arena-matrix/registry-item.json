@@ -1,0 +1,39 @@
+{
+  "name": "ai-model-arena-matrix",
+  "type": "hyperframes:block",
+  "title": "大模型能力跑分对比矩阵",
+  "description": "Editorial Broadsheet Matrix benchmark table on warm archival ivory (#F8F5EE) with stark 2px #141413 ink gridlines across 4 dimensions (推理 / 代码 / 速度 / 性价比) and 3 model rows. All 12 score bars race out with live tabular scores before the winning model row elevates in terracotta (#B84A27) with a ★ #1 OVERALL stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "ai",
+    "llm",
+    "benchmark",
+    "arena",
+    "matrix",
+    "comparison",
+    "editorial",
+    "dataviz"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-model-arena-matrix.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

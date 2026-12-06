@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"榜单主标题","default":"2026 大模型核心能力跑分矩阵"},
+    {"id":"model-1","type":"string","label":"冠军模型名称 (第1行)","default":"Gemini 2.5 Pro"},
+    {"id":"model-2","type":"string","label":"对比模型名称 (第2行)","default":"Claude 3.7 Sonnet"},
+    {"id":"model-3","type":"string","label":"对比模型名称 (第3行)","default":"GPT-4.5 Turbo"},
+    {"id":"winner-badge","type":"string","label":"冠军印章文案","default":"★ #1 OVERALL"},
+    {"id":"color-accent","type":"color","label":"赤陶强调色","default":"#B84A27"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大模型能力跑分对比矩阵 · Editorial Broadsheet Matrix</title>
+  <style>
+    :root {
+      --paper-ivory: #F8F5EE;
+      --paper-tint: #EFEAE0;
+      --ink-black: #141413;
+      --ink-muted: #57534E;
+      --ink-soft: #78716C;
+      --color-accent: #B84A27;
+      --color-accent-rgb: 184, 74, 39;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-ivory);
+      color: var(--ink-black);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 65% at 15% 12%, rgba(255, 255, 255, 0.65) 0%, rgba(248, 245, 238, 0) 64%),
+        radial-gradient(ellipse 70% 60% at 88% 88%, rgba(var(--color-accent-rgb), 0.055) 0%, rgba(248, 245, 238, 0) 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(20, 20, 19, 0.011) 0px,
+          rgba(20, 20, 19, 0.011) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        var(--paper-ivory);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Subtle editorial baseline paper grid */
+    .paper-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    /* Print registration crop marks */
+    .crop-mark {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+    .crop-mark::before,
+    .crop-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--ink-black);
+    }
+    .crop-mark::before { left: 11px; top: 0; width: 2px; height: 24px; }
+    .crop-mark::after { left: 0; top: 11px; width: 24px; height: 2px; }
+    .crop-mark.tl { left: 22px; top: 16px; }
+    .crop-mark.tr { right: 22px; top: 16px; }
+    .crop-mark.bl { left: 22px; bottom: 16px; }
+    .crop-mark.br { right: 22px; bottom: 16px; }
+
+    /* ================= BROADSHEET OUTER CHASSIS ================= */
+    .broadsheet-frame {
+      position: absolute;
+      left: 64px;
+      top: 52px;
+      width: 1792px;
+      height: 976px;
+      border: 2px solid var(--ink-black);
+      background: rgba(248, 245, 238, 0.90);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= MASTHEAD (172px) ================= */
+    .masthead {
+      position: relative;
+      height: 172px;
+      padding: 28px 40px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .masthead-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .edition-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .kicker-chip {
+      background: var(--ink-black);
+      color: var(--paper-ivory);
+      padding: 4px 12px;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+    }
+
+    .masthead-title {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ink-black);
+    }
+
+    .masthead-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      padding-bottom: 4px;
+    }
+
+    .scale-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-black);
+      padding: 6px 14px;
+      border: 2px solid var(--ink-black);
+    }
+
+    .scale-sub {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* ================= STARK 2PX INK MATRIX GRID (708px) ================= */
+    .matrix-stage {
+      position: relative;
+      width: 1788px;
+      height: 708px;
+      flex-shrink: 0;
+    }
+
+    /* Animated 2px horizontal & vertical ink grid lines */
+    .grid-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--ink-black);
+      transform-origin: left center;
+      z-index: 5;
+    }
+    .grid-h.gh-0 { top: 0px; }
+    .grid-h.gh-1 { top: 96px; }
+    .grid-h.gh-2 { top: 300px; }
+    .grid-h.gh-3 { top: 504px; }
+    .grid-h.gh-4 { top: 706px; }
+
+    .grid-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--ink-black);
+      transform-origin: top center;
+      z-index: 5;
+    }
+    /* Column widths: 468 | 330 | 330 | 330 | 330 = 1788px (inside 2px outer border) */
+    .grid-v.gv-1 { left: 468px; }
+    .grid-v.gv-2 { left: 798px; }
+    .grid-v.gv-3 { left: 1128px; }
+    .grid-v.gv-4 { left: 1458px; }
+
+    /* Table Header Row (96px) */
+    .matrix-header-row {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1788px;
+      height: 96px;
+      display: grid;
+      grid-template-columns: 468px 330px 330px 330px 330px;
+      background: rgba(20, 20, 19, 0.035);
+    }
+
+    .th-cell {
+      padding: 18px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .th-en {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .th-zh {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--ink-black);
+      letter-spacing: 0.01em;
+    }
+
+    /* 3 Model Rows (each 204px) */
+    .model-row {
+      position: absolute;
+      left: 0;
+      width: 1788px;
+      height: 204px;
+      display: grid;
+      grid-template-columns: 468px 330px 330px 330px 330px;
+      z-index: 6;
+    }
+
+    .model-row.row-0 { top: 96px; z-index: 12; }
+    .model-row.row-1 { top: 300px; }
+    .model-row.row-2 { top: 504px; }
+
+    /* Winning Row Terracotta Elevation Layer */
+    .winner-surface {
+      position: absolute;
+      inset: 0;
+      background: rgba(var(--color-accent-rgb), 0.095);
+      border-top: 2.5px solid var(--color-accent);
+      border-bottom: 2.5px solid var(--color-accent);
+      box-shadow: 0 14px 28px rgba(var(--color-accent-rgb), 0.14);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .winner-left-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: var(--color-accent);
+      transform-origin: top center;
+      z-index: 15;
+    }
+
+    /* Model Name Cell (Col 0) */
+    .model-cell {
+      position: relative;
+      padding: 26px 30px 26px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      z-index: 8;
+    }
+
+    .model-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .model-rank {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .model-name {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-black);
+      line-height: 1.18;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .model-avg-line {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Terracotta Winner Stamp */
+    .winner-stamp {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      background: var(--color-accent);
+      color: var(--paper-ivory);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      border: 2px solid var(--color-accent);
+      box-shadow: 3px 3px 0 rgba(20, 20, 19, 0.85);
+      transform-origin: center center;
+      opacity: 0;
+    }
+
+    /* Benchmark Score Cells (Cols 1-4) */
+    .score-cell {
+      position: relative;
+      padding: 28px 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      z-index: 8;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .score-num {
+      font-family: var(--font-mono);
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-black);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .score-unit {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      background: rgba(20, 20, 19, 0.08);
+      border: 1.5px solid rgba(20, 20, 19, 0.35);
+      overflow: hidden;
+    }
+
+    /* Architectural 25 / 50 / 75 scale ticks inside bar track */
+    .bar-track::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        to right,
+        transparent 24.5%,
+        rgba(20, 20, 19, 0.18) 25%,
+        transparent 25.5%,
+        transparent 49.5%,
+        rgba(20, 20, 19, 0.18) 50%,
+        transparent 50.5%,
+        transparent 74.5%,
+        rgba(20, 20, 19, 0.18) 75%,
+        transparent 75.5%
+      );
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: var(--ink-black);
+      transform-origin: left center;
+      z-index: 2;
+    }
+
+    /* ================= BOTTOM EDITORIAL COLOPHON (92px) ================= */
+    .colophon {
+      flex: 1;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .colophon-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .colophon-accent {
+      color: var(--color-accent);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-model-arena-matrix"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="paper-grid" aria-hidden="true"></div>
+
+      <!-- Print editorial registration crop marks -->
+      <div class="crop-mark tl" aria-hidden="true"></div>
+      <div class="crop-mark tr" aria-hidden="true"></div>
+      <div class="crop-mark bl" aria-hidden="true"></div>
+      <div class="crop-mark br" aria-hidden="true"></div>
+
+      <!-- Main Editorial Broadsheet Frame -->
+      <div id="broadsheet-frame" class="broadsheet-frame">
+        <!-- Masthead -->
+        <header id="masthead" class="masthead">
+          <div class="masthead-left">
+            <div class="edition-kicker">
+              <span class="kicker-chip">ARENA BENCHMARK</span>
+              <span>NO. 05 // 4-AXIS MATRIX EVALUATION</span>
+            </div>
+            <h1 id="title-el" class="masthead-title">2026 大模型核心能力跑分矩阵</h1>
+          </div>
+          <div class="masthead-right">
+            <div class="scale-tag">BLIND EVAL · 0–100 PTS</div>
+            <div class="scale-sub">3 MODELS × 4 DIMENSIONS · 12 CELLS</div>
+          </div>
+        </header>
+
+        <!-- Stark 2px Ink Table Matrix -->
+        <section class="matrix-stage">
+          <!-- Animated 2px Horizontal Rules -->
+          <div id="gh-0" class="grid-h gh-0"></div>
+          <div id="gh-1" class="grid-h gh-1"></div>
+          <div id="gh-2" class="grid-h gh-2"></div>
+          <div id="gh-3" class="grid-h gh-3"></div>
+          <div id="gh-4" class="grid-h gh-4"></div>
+
+          <!-- Animated 2px Vertical Rules -->
+          <div id="gv-1" class="grid-v gv-1"></div>
+          <div id="gv-2" class="grid-v gv-2"></div>
+          <div id="gv-3" class="grid-v gv-3"></div>
+          <div id="gv-4" class="grid-v gv-4"></div>
+
+          <!-- Column Headers -->
+          <div id="header-row" class="matrix-header-row">
+            <div class="th-cell">
+              <span class="th-en">MODEL / CONTENDER</span>
+              <span class="th-zh">参测大模型</span>
+            </div>
+            <div class="th-cell">
+              <span class="th-en">01 · REASONING</span>
+              <span class="th-zh">推理</span>
+            </div>
+            <div class="th-cell">
+              <span class="th-en">02 · CODING</span>
+              <span class="th-zh">代码</span>
+            </div>
+            <div class="th-cell">
+              <span class="th-en">03 · SPEED</span>
+              <span class="th-zh">速度</span>
+            </div>
+            <div class="th-cell">
+              <span class="th-en">04 · VALUE</span>
+              <span class="th-zh">性价比</span>
+            </div>
+          </div>
+
+          <!-- Row 0: Model 1 (Winning Row) -->
+          <div id="row-0" class="model-row row-0">
+            <div id="winner-surface" class="winner-surface"></div>
+            <div id="winner-left-rail" class="winner-left-rail"></div>
+
+            <div class="model-cell">
+              <div class="model-meta-line">
+                <span id="rank-0" class="model-rank">MODEL 01</span>
+                <span id="winner-stamp" class="winner-stamp">★ #1 OVERALL</span>
+              </div>
+              <div id="model-name-0" class="model-name">Gemini 2.5 Pro</div>
+              <div id="avg-0" class="model-avg-line">COMPOSITE AVG · 94.5</div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-0-0" class="score-num win-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-0-0" class="bar-fill win-bar"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-0-1" class="score-num win-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-0-1" class="bar-fill win-bar"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-0-2" class="score-num win-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-0-2" class="bar-fill win-bar"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-0-3" class="score-num win-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-0-3" class="bar-fill win-bar"></div></div>
+            </div>
+          </div>
+
+          <!-- Row 1: Model 2 -->
+          <div id="row-1" class="model-row row-1">
+            <div class="model-cell">
+              <div class="model-meta-line">
+                <span class="model-rank">MODEL 02</span>
+              </div>
+              <div id="model-name-1" class="model-name">Claude 3.7 Sonnet</div>
+              <div class="model-avg-line">COMPOSITE AVG · 86.7</div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-1-0" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-1-0" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-1-1" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-1-1" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-1-2" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-1-2" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-1-3" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-1-3" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Row 2: Model 3 -->
+          <div id="row-2" class="model-row row-2">
+            <div class="model-cell">
+              <div class="model-meta-line">
+                <span class="model-rank">MODEL 03</span>
+              </div>
+              <div id="model-name-2" class="model-name">GPT-4.5 Turbo</div>
+              <div class="model-avg-line">COMPOSITE AVG · 84.0</div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-2-0" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-2-0" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-2-1" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-2-1" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-2-2" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-2-2" class="bar-fill"></div></div>
+            </div>
+
+            <div class="score-cell">
+              <div class="score-top">
+                <span id="sc-2-3" class="score-num">0.0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+              <div class="bar-track"><div id="bar-2-3" class="bar-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Editorial Colophon Strip -->
+        <footer id="colophon" class="colophon">
+          <span>METHODOLOGY: MMLU-PRO · SWE-BENCH · TOKENS/S · $/1M TOKENS</span>
+          <div class="colophon-right">
+            <span id="colophon-margin" class="colophon-accent">WINNER MARGIN +7.8 PTS</span>
+            <span>VERIFIED EDITION</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-model-arena-matrix";
+      const vars = window.__variables || {};
+
+      const title = vars["title"] || "2026 大模型核心能力跑分矩阵";
+      const model1 = vars["model-1"] || "Gemini 2.5 Pro";
+      const model2 = vars["model-2"] || "Claude 3.7 Sonnet";
+      const model3 = vars["model-3"] || "GPT-4.5 Turbo";
+      const winnerBadge = vars["winner-badge"] || "★ #1 OVERALL";
+      const colorAccent = vars["color-accent"] || "#B84A27";
+
+      function hexToRgb(hex) {
+        const clean = String(hex).replace("#", "").trim();
+        if (clean.length === 6) {
+          const r = parseInt(clean.slice(0, 2), 16);
+          const g = parseInt(clean.slice(2, 4), 16);
+          const b = parseInt(clean.slice(4, 6), 16);
+          if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+            return r + ", " + g + ", " + b;
+          }
+        }
+        return "184, 74, 39";
+      }
+
+      document.documentElement.style.setProperty("--color-accent", colorAccent);
+      document.documentElement.style.setProperty("--color-accent-rgb", hexToRgb(colorAccent));
+
+      document.getElementById("title-el").textContent = title;
+      document.getElementById("model-name-0").textContent = model1;
+      document.getElementById("model-name-1").textContent = model2;
+      document.getElementById("model-name-2").textContent = model3;
+      document.getElementById("winner-stamp").textContent = winnerBadge;
+
+      // 3 Models x 4 Benchmark Columns [推理, 代码, 速度, 性价比]
+      const scores = [
+        [96.4, 95.2, 91.8, 94.5],
+        [92.1, 93.8, 82.4, 78.6],
+        [89.5, 88.0, 86.2, 72.4]
+      ];
+
+      // Deterministic initial states via gsap.set
+      gsap.set("#broadsheet-frame", { opacity: 0, scale: 0.988, transformOrigin: "center center" });
+      gsap.set("#masthead", { opacity: 0, y: -14 });
+      gsap.set([".grid-h"], { scaleX: 0 });
+      gsap.set([".grid-v"], { scaleY: 0 });
+      gsap.set("#header-row", { opacity: 0, y: 10 });
+      gsap.set(["#row-0", "#row-1", "#row-2"], { opacity: 0, y: 12 });
+      gsap.set(".bar-fill", { scaleX: 0 });
+      gsap.set("#winner-surface", { opacity: 0 });
+      gsap.set("#winner-left-rail", { scaleY: 0 });
+      gsap.set("#winner-stamp", { opacity: 0, scale: 1.45, rotation: -5 });
+      gsap.set("#colophon", { opacity: 0, y: 10 });
+      gsap.set("#colophon-margin", { opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Broadsheet frame, masthead, and stark 2px ink table grid draw in
+      tl.to("#broadsheet-frame", { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" }, 0.00);
+      tl.to("#masthead", { opacity: 1, y: 0, duration: 0.30, ease: "power3.out" }, 0.05);
+      tl.to(".grid-h", {
+        scaleX: 1,
+        duration: 0.38,
+        stagger: 0.04,
+        ease: "power3.inOut"
+      }, 0.06);
+      tl.to(".grid-v", {
+        scaleY: 1,
+        duration: 0.38,
+        stagger: 0.04,
+        ease: "power3.inOut"
+      }, 0.10);
+      tl.to("#header-row", { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.22);
+      tl.to(["#row-0", "#row-1", "#row-2"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        stagger: 0.06,
+        ease: "power3.out"
+      }, 0.26);
+      tl.to("#colophon", { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.34);
+
+      // 0.60 - 2.40s: Horizontal score bars inside all 12 cells race out cleanly with live tabular scores
+      const cellState = {};
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          const key = "c_" + r + "_" + c;
+          cellState[key] = 0;
+          const target = scores[r][c];
+          const numEl = document.getElementById("sc-" + r + "-" + c);
+          const barEl = document.getElementById("bar-" + r + "-" + c);
+          const startT = 0.60 + c * 0.14 + r * 0.09;
+
+          tl.to(barEl, {
+            scaleX: target / 100,
+            duration: 1.15,
+            ease: "power3.out"
+          }, startT);
+
+          tl.to(cellState, {
+            [key]: target,
+            duration: 1.15,
+            ease: "power3.out",
+            onUpdate: function () {
+              numEl.textContent = cellState[key].toFixed(1);
+            }
+          }, startT);
+        }
+      }
+
+      // 2.70 - 3.40s: Winning model row (Row 0) elevates with terracotta #B84A27 accent & ★ #1 OVERALL stamp
+      tl.to("#winner-surface", { opacity: 1, duration: 0.42, ease: "power2.out" }, 2.70);
+      tl.to("#winner-left-rail", { scaleY: 1, duration: 0.36, ease: "power3.out" }, 2.72);
+      tl.to("#row-0", { y: -4, duration: 0.38, ease: "power3.out" }, 2.74);
+      tl.to(".win-bar", {
+        backgroundColor: colorAccent,
+        duration: 0.36,
+        stagger: 0.04,
+        ease: "power2.out"
+      }, 2.76);
+      tl.to(".win-num", {
+        color: colorAccent,
+        duration: 0.32,
+        stagger: 0.04,
+        ease: "power2.out"
+      }, 2.78);
+      tl.to(["#model-name-0", "#rank-0"], {
+        color: colorAccent,
+        duration: 0.32,
+        ease: "power2.out"
+      }, 2.80);
+
+      // Slight editorial de-emphasis on runner-up rows so winner pops
+      tl.to(["#row-1", "#row-2"], {
+        opacity: 0.72,
+        duration: 0.40,
+        ease: "power2.out"
+      }, 2.82);
+
+      // Winner Stamp slams down cleanly
+      tl.to("#winner-stamp", {
+        opacity: 1,
+        scale: 1,
+        rotation: -2,
+        duration: 0.34,
+        ease: "back.out(2.0)"
+      }, 2.98);
+      tl.to("#colophon-margin", { opacity: 1, duration: 0.28, ease: "power2.out" }, 3.12);
+
+      // Subtle tactile settle pulse on winner stamp at 3.36s
+      tl.fromTo(
+        "#winner-stamp",
+        { scale: 1.05 },
+        { scale: 1, duration: 0.18, ease: "power2.out", immediateRender: false },
+        3.36
+      );
+
+      // Museum-steady hold 3.60 - 5.50s (exact 5.5s timeline anchor)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
