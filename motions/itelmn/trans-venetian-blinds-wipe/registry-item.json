@@ -1,0 +1,38 @@
+{
+  "name": "trans-venetian-blinds-wipe",
+  "type": "hyperframes:block",
+  "title": "建筑百叶窗扫屏转场",
+  "description": "Mid-century architectural louver wipe transition featuring 12 full-height matte obsidian vertical slats with warm terracotta leading-edge stripes that seal the 1920x1080 canvas in a crisp wave, flash a bold center-right typographic code, and cascade open.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.6,
+  "tags": [
+    "transition",
+    "wipe",
+    "venetian-blinds",
+    "architectural",
+    "louver",
+    "chapter-cut",
+    "minimal"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-venetian-blinds-wipe.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

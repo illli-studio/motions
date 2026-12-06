@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"wipe-label","type":"string","label":"转场代码标语","default":"CHAPTER CUT // 07"},
+    {"id":"color-slat","type":"color","label":"百叶窗主体色","default":"#131416"},
+    {"id":"color-accent","type":"color","label":"陶土红前缘色","default":"#C2410C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>建筑百叶窗扫屏转场 · Venetian Blinds Wipe</title>
+  <style>
+    :root {
+      --color-slat: #131416;
+      --color-accent: #C2410C;
+      --ink-cream: #F4F1EC;
+      --slat-bevel-light: rgba(255, 255, 255, 0.06);
+      --slat-bevel-dark: rgba(0, 0, 0, 0.45);
+      --datum-line: rgba(244, 241, 236, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--ink-cream);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* 12 full-height architectural louver slots (12 x 160px = 1920px) */
+    .louver-field {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    .slat-slot {
+      position: absolute;
+      top: 0;
+      width: 162px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    .slat-blade {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--color-slat);
+      box-shadow:
+        inset 1px 0 0 var(--slat-bevel-light),
+        inset -2px 0 0 var(--slat-bevel-dark);
+      will-change: transform;
+    }
+
+    /* Subtle anodized architectural groove along each louver */
+    .slat-rib {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 22px;
+      width: 1px;
+      background: rgba(244, 241, 236, 0.05);
+      pointer-events: none;
+    }
+
+    /* Top & bottom architectural registration notches */
+    .slat-notch-top,
+    .slat-notch-bottom {
+      position: absolute;
+      left: 22px;
+      width: 28px;
+      height: 3px;
+      background: rgba(244, 241, 236, 0.14);
+      pointer-events: none;
+    }
+
+    .slat-notch-top { top: 44px; }
+    .slat-notch-bottom { bottom: 44px; }
+
+    /* Warm terracotta leading edge stripe on each louver */
+    .slat-edge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 12px;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: right center;
+      will-change: transform, opacity;
+    }
+
+    /* Architectural datum overlay visible during the sealed midpoint */
+    .datum-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .datum-rule-top,
+    .datum-rule-bottom {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      height: 2px;
+      background: var(--datum-line);
+      transform-origin: left center;
+      will-change: transform, opacity;
+    }
+
+    .datum-rule-top { top: 108px; }
+    .datum-rule-bottom { bottom: 108px; }
+
+    .datum-accent-bar {
+      position: absolute;
+      top: 108px;
+      right: 96px;
+      width: 220px;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: right center;
+      will-change: transform, opacity;
+    }
+
+    /* Center-right typographic code flash (0.95s - 1.55s) */
+    .code-stage {
+      position: absolute;
+      top: 50%;
+      right: 112px;
+      transform: translateY(-50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      pointer-events: none;
+    }
+
+    .code-mask {
+      overflow: hidden;
+      padding: 12px 6px;
+    }
+
+    .code-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-cream);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .code-pillar {
+      width: 10px;
+      height: 82px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="trans-venetian-blinds-wipe"
+    data-start="0"
+    data-duration="2.6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="louver-wipe-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="2.6"
+      data-track-index="0"
+    >
+      <!-- 12 Full-Height Mid-Century Architectural Louvers -->
+      <div id="louver-field" class="louver-field">
+        <div class="slat-slot" style="left: 0px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 160px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 320px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 480px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 640px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 800px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 960px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 1120px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 1280px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 1440px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 1600px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+        <div class="slat-slot" style="left: 1760px;"><div class="slat-blade"><div class="slat-rib"></div><div class="slat-notch-top"></div><div class="slat-notch-bottom"></div><div class="slat-edge"></div></div></div>
+      </div>
+
+      <!-- Architectural Datum Framing -->
+      <div class="datum-layer">
+        <div id="datum-rule-top" class="datum-rule-top"></div>
+        <div id="datum-rule-bottom" class="datum-rule-bottom"></div>
+        <div id="datum-accent-bar" class="datum-accent-bar"></div>
+      </div>
+
+      <!-- Center-Right Typographic Code Flash -->
+      <div class="code-stage">
+        <div class="code-mask">
+          <div id="wipe-label" class="code-label" data-var-text="wipe-label">CHAPTER CUT // 07</div>
+        </div>
+        <div id="code-pillar" class="code-pillar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "trans-venetian-blinds-wipe";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      const slatColor = vars["color-slat"] || "#131416";
+      const accentColor = vars["color-accent"] || "#C2410C";
+      document.documentElement.style.setProperty("--color-slat", slatColor);
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      if (vars["wipe-label"]) {
+        const labelEl = document.getElementById("wipe-label");
+        if (labelEl) labelEl.textContent = vars["wipe-label"];
+      }
+
+      const blades = gsap.utils.toArray(".slat-blade");
+      const edges = gsap.utils.toArray(".slat-edge");
+
+      // Deterministic initial states outside timeline
+      gsap.set(blades, { xPercent: -102 });
+      gsap.set(edges, { scaleX: 1.25, opacity: 1 });
+      gsap.set(["#datum-rule-top", "#datum-rule-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set("#datum-accent-bar", { scaleX: 0, opacity: 0 });
+      gsap.set("#wipe-label", { x: 56, opacity: 0 });
+      gsap.set("#code-pillar", { scaleY: 0, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Phase 1 (0.08s - 1.05s): 12 louvers sweep sequentially left-to-right to seal canvas
+      // 0.08 + 11 * 0.045 + 0.475 = 1.05s
+      tl.fromTo(
+        blades,
+        { xPercent: -102 },
+        {
+          xPercent: 0,
+          duration: 0.475,
+          stagger: 0.045,
+          ease: "expo.inOut",
+          immediateRender: false
+        },
+        0.08
+      );
+
+      // Terracotta leading-edge stripes taper into crisp architectural seams as slats lock
+      tl.fromTo(
+        edges,
+        { scaleX: 1.25, opacity: 1 },
+        {
+          scaleX: 0.35,
+          opacity: 0.45,
+          duration: 0.24,
+          stagger: 0.045,
+          ease: "power2.out",
+          immediateRender: false
+        },
+        0.34
+      );
+
+      // Architectural datum lines draw in to frame the typographic code
+      tl.fromTo(
+        ["#datum-rule-top", "#datum-rule-bottom"],
+        { scaleX: 0, opacity: 0 },
+        {
+          scaleX: 1,
+          opacity: 1,
+          duration: 0.22,
+          stagger: 0.04,
+          ease: "power3.out",
+          immediateRender: false
+        },
+        0.88
+      );
+      tl.fromTo(
+        "#datum-accent-bar",
+        { scaleX: 0, opacity: 0 },
+        {
+          scaleX: 1,
+          opacity: 1,
+          duration: 0.2,
+          ease: "expo.out",
+          immediateRender: false
+        },
+        0.94
+      );
+
+      // Phase 2 (0.95s - 1.55s): Center-right typographic code flash
+      tl.fromTo(
+        "#code-pillar",
+        { scaleY: 0, opacity: 0 },
+        {
+          scaleY: 1,
+          opacity: 1,
+          duration: 0.16,
+          ease: "expo.out",
+          immediateRender: false
+        },
+        0.95
+      );
+      tl.fromTo(
+        "#wipe-label",
+        { x: 56, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.2,
+          ease: "expo.out",
+          immediateRender: false
+        },
+        0.98
+      );
+
+      // Clean exit of typographic code & datum rules by 1.55s
+      tl.fromTo(
+        "#wipe-label",
+        { x: 0, opacity: 1 },
+        {
+          x: -44,
+          opacity: 0,
+          duration: 0.16,
+          ease: "power3.in",
+          immediateRender: false
+        },
+        1.39
+      );
+      tl.fromTo(
+        "#code-pillar",
+        { scaleY: 1, opacity: 1 },
+        {
+          scaleY: 0,
+          opacity: 0,
+          duration: 0.14,
+          ease: "power3.in",
+          immediateRender: false
+        },
+        1.41
+      );
+      tl.fromTo(
+        ["#datum-rule-top", "#datum-rule-bottom", "#datum-accent-bar"],
+        { opacity: 1 },
+        {
+          opacity: 0,
+          duration: 0.14,
+          ease: "power2.in",
+          immediateRender: false
+        },
+        1.42
+      );
+
+      // Phase 3 (1.60s - 2.55s): Terracotta edges flare and 12 louvers cascade open
+      // 1.60 + 11 * 0.045 + 0.455 = 2.55s
+      tl.fromTo(
+        edges,
+        { scaleX: 0.35, opacity: 0.45 },
+        {
+          scaleX: 1.25,
+          opacity: 1,
+          duration: 0.16,
+          stagger: 0.045,
+          ease: "power2.out",
+          immediateRender: false
+        },
+        1.58
+      );
+      tl.fromTo(
+        blades,
+        { xPercent: 0 },
+        {
+          xPercent: 102,
+          duration: 0.455,
+          stagger: 0.045,
+          ease: "expo.inOut",
+          immediateRender: false
+        },
+        1.60
+      );
+
+      // Anchor exact 2.60s duration
+      tl.to({}, { duration: 0.01 }, 2.59);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
