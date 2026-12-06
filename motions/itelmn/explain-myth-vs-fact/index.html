@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"myth-text","type":"string","label":"误区文案","default":"代码做动画一定很丑很死板"},
+    {"id":"fact-text","type":"string","label":"真相主文案","default":"物理弹簧曲线 + SVG 矢量，丝滑度超越传统关键帧"},
+    {"id":"fact-sub","type":"string","label":"真相补充说明","default":"逐帧确定性渲染 · 无限缩放无锯齿 · 精密时间轴编排"},
+    {"id":"color-fact","type":"color","label":"真相主色","default":"#14532D"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>谣言粉碎 vs 真相揭示卡 · Myth vs Fact Print</title>
+  <style>
+    :root {
+      --bg-paper: #F6F3EC;
+      --bg-paper-deep: #EFEAE0;
+      --ink-black: #1A1816;
+      --ink-body: #2C2925;
+      --ink-muted: #6E685F;
+      --rule-light: #D6D0C4;
+      --color-crimson: #DC2626;
+      --color-fact: #14532D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-paper);
+      color: var(--ink-black);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-paper);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Subtle Editorial Print Ruling Background */
+    .paper-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to bottom, rgba(26, 24, 22, 0.032) 1px, transparent 1px);
+      background-size: 100% 36px;
+      pointer-events: none;
+    }
+
+    /* Top Broadsheet Masthead */
+    .masthead {
+      position: absolute;
+      top: 44px;
+      left: 80px;
+      right: 80px;
+      height: 106px;
+      border-top: 4px solid var(--ink-black);
+      border-bottom: 1.5px solid var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .masthead::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1.5px;
+      background: var(--ink-black);
+    }
+
+    .masthead-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .masthead-kicker {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+    }
+
+    .masthead-issue {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-black);
+    }
+
+    .masthead-center {
+      text-align: center;
+    }
+
+    .masthead-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--ink-black);
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .status-label {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      border: 2px solid var(--ink-black);
+      color: var(--ink-black);
+      background: transparent;
+      min-width: 146px;
+      text-align: center;
+    }
+
+    /* Central Vertical Gutter & VS Medallion */
+    .center-divider {
+      position: absolute;
+      left: 960px;
+      top: 184px;
+      bottom: 112px;
+      width: 1.5px;
+      background: rgba(26, 24, 22, 0.24);
+      transform-origin: top center;
+    }
+
+    .vs-medallion {
+      position: absolute;
+      left: 928px;
+      top: 526px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--bg-paper);
+      border: 2.5px solid var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-black);
+      z-index: 6;
+    }
+
+    /* ============================================================ */
+    /* LEFT COLUMN: 常见误区 (MYTH)                                  */
+    /* ============================================================ */
+    .myth-pane {
+      position: absolute;
+      top: 184px;
+      left: 80px;
+      width: 836px;
+      height: 784px;
+    }
+
+    .myth-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 34px 40px 36px 36px;
+      border: 1.5px solid var(--rule-light);
+      background: rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 2.5px solid var(--ink-black);
+    }
+
+    .col-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .col-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 4px 10px;
+      background: var(--ink-black);
+      color: var(--bg-paper);
+    }
+
+    .col-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .myth-quote-stage {
+      position: relative;
+      padding: 36px 0 28px;
+    }
+
+    .big-quote-mark {
+      font-size: 112px;
+      font-weight: 900;
+      line-height: 0.6;
+      color: rgba(26, 24, 22, 0.14);
+      margin-bottom: 16px;
+      user-select: none;
+    }
+
+    .myth-headline-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .myth-headline {
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+      color: var(--ink-black);
+    }
+
+    .myth-strike {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: 52%;
+      height: 8px;
+      background: var(--color-crimson);
+      transform-origin: left center;
+      opacity: 0.92;
+    }
+
+    .myth-dossier-rows {
+      border-top: 1.5px solid var(--rule-light);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dossier-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .dossier-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+    .dossier-val {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-body);
+      line-height: 1.35;
+    }
+
+    /* Bold Angled Crimson Rubber Stamp Overlay (stays 100% vivid above dimmed column) */
+    .rubber-stamp {
+      position: absolute;
+      left: 196px;
+      top: 300px;
+      width: 440px;
+      padding: 18px 26px 20px;
+      border: 7px solid var(--color-crimson);
+      border-radius: 6px;
+      background: rgba(246, 243, 236, 0.9);
+      box-shadow:
+        0 0 0 2px rgba(220, 38, 38, 0.22),
+        0 18px 38px rgba(220, 38, 38, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .rubber-stamp::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px solid var(--color-crimson);
+      border-radius: 2px;
+      opacity: 0.72;
+    }
+
+    .stamp-main {
+      font-size: 74px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--color-crimson);
+    }
+
+    .stamp-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--color-crimson);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================ */
+    /* RIGHT COLUMN: 真实原理 (FACT)                                 */
+    /* ============================================================ */
+    .fact-pane {
+      position: absolute;
+      top: 184px;
+      left: 1004px;
+      width: 836px;
+      height: 784px;
+      border: 2px solid rgba(20, 83, 45, 0.28);
+      background: #F4F7F4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 42px 36px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(20, 83, 45, 0.08);
+    }
+
+    .fact-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 9px;
+      background: var(--color-fact);
+      transform-origin: left center;
+    }
+
+    .fact-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 2.5px solid var(--color-fact);
+    }
+
+    .fact-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--color-fact);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fact-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 4px 10px;
+      background: var(--color-fact);
+      color: #F6F3EC;
+    }
+
+    .fact-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 7px 16px;
+      background: var(--color-fact);
+      color: #F6F3EC;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fact-copy-block {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 20px 0;
+    }
+
+    .fact-headline {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      color: var(--color-fact);
+    }
+
+    .fact-sub {
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #24382C;
+      padding-left: 20px;
+      border-left: 4px solid var(--color-fact);
+    }
+
+    /* Editorial Proof Diagram Box */
+    .proof-chart-box {
+      border: 1.5px solid rgba(20, 83, 45, 0.22);
+      background: #FAFBF9;
+      padding: 18px 22px 14px;
+    }
+
+    .proof-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-fact);
+    }
+
+    .proof-legend {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed #9A9488;
+    }
+
+    .legend-swatch-solid {
+      width: 18px;
+      height: 3.5px;
+      background: var(--color-fact);
+    }
+
+    #proof-svg {
+      width: 100%;
+      height: 138px;
+      display: block;
+    }
+
+    /* Bottom Editorial Footer */
+    .sheet-footer {
+      position: absolute;
+      left: 80px;
+      right: 80px;
+      bottom: 44px;
+      height: 40px;
+      border-top: 1.5px solid rgba(26, 24, 22, 0.24);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .footer-track {
+      position: relative;
+      width: 300px;
+      height: 4px;
+      background: rgba(26, 24, 22, 0.14);
+      overflow: hidden;
+    }
+
+    .footer-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-fact);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-myth-vs-fact"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="clip" data-start="0" data-duration="5.5">
+      <div class="paper-lines"></div>
+
+      <!-- Top Broadsheet Masthead -->
+      <header class="masthead">
+        <div class="masthead-left">
+          <span class="masthead-kicker">INVESTIGATIVE GRAPHICS DESK</span>
+          <span class="masthead-issue">DOSSIER NO. 06-B // PRINT EDITION</span>
+        </div>
+        <div class="masthead-center">
+          <div class="masthead-title">事实核查 · MYTH VS FACT</div>
+        </div>
+        <div class="masthead-right">
+          <span class="status-label">VERDICT</span>
+          <span id="masthead-status" class="status-pill">CHECKING</span>
+        </div>
+      </header>
+
+      <!-- Center Vertical Rule & VS Medallion -->
+      <div id="center-divider" class="center-divider"></div>
+      <div id="vs-medallion" class="vs-medallion">VS</div>
+
+      <!-- ============================================================ -->
+      <!-- LEFT COLUMN: 常见误区                                         -->
+      <!-- ============================================================ -->
+      <section class="myth-pane">
+        <div id="myth-content" class="myth-content">
+          <div class="col-header">
+            <h2 class="col-title">
+              <span class="col-num">01</span>
+              <span>常见误区</span>
+            </h2>
+            <span class="col-tag">POPULAR MYTH</span>
+          </div>
+
+          <div class="myth-quote-stage">
+            <div class="big-quote-mark">“</div>
+            <div class="myth-headline-wrap">
+              <h1 id="myth-headline" class="myth-headline" data-var-text="myth-text">代码做动画一定很丑很死板</h1>
+              <div id="myth-strike" class="myth-strike"></div>
+            </div>
+          </div>
+
+          <div class="myth-dossier-rows">
+            <div class="dossier-row">
+              <span class="dossier-key">ORIGIN</span>
+              <span class="dossier-val">混淆早期线性补间与现代物理动效</span>
+            </div>
+            <div class="dossier-row" style="border-bottom: none;">
+              <span class="dossier-key">RESULT</span>
+              <span id="myth-result-val" class="dossier-val">待交叉验证…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bold Angled Crimson Rubber Stamp -->
+        <div id="myth-stamp" class="rubber-stamp">
+          <div class="stamp-main">× 误区</div>
+          <div class="stamp-sub">DEBUNKED // 已证伪</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- RIGHT COLUMN: 真实原理                                        -->
+      <!-- ============================================================ -->
+      <section id="fact-pane" class="fact-pane">
+        <div id="fact-top-bar" class="fact-top-bar"></div>
+
+        <div class="fact-header">
+          <h2 class="fact-title">
+            <span class="fact-num">02</span>
+            <span>真实原理</span>
+          </h2>
+          <div id="fact-badge" class="fact-badge">✓ VERIFIED FACT</div>
+        </div>
+
+        <div class="fact-copy-block">
+          <h1 id="fact-headline" class="fact-headline" data-var-text="fact-text">物理弹簧曲线 + SVG 矢量，丝滑度超越传统关键帧</h1>
+          <p id="fact-sub" class="fact-sub" data-var-text="fact-sub">逐帧确定性渲染 · 无限缩放无锯齿 · 精密时间轴编排</p>
+        </div>
+
+        <!-- Investigative Technical Proof Diagram -->
+        <div id="proof-chart-box" class="proof-chart-box">
+          <div class="proof-chart-head">
+            <span>EASING PROFILE // SPRING VS LINEAR</span>
+            <div class="proof-legend">
+              <span class="legend-item" style="color: #8C867B;">
+                <span class="legend-swatch-dashed"></span>LINEAR STEP
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch-solid"></span>PHYSICS SPRING
+              </span>
+            </div>
+          </div>
+
+          <svg id="proof-svg" viewBox="0 0 704 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chart Horizontal Grid -->
+            <line x1="0" y1="22" x2="704" y2="22" stroke="#14532D" stroke-opacity="0.12" stroke-width="1" />
+            <line x1="0" y1="68" x2="704" y2="68" stroke="#14532D" stroke-opacity="0.12" stroke-width="1" />
+            <line x1="0" y1="114" x2="704" y2="114" stroke="#14532D" stroke-opacity="0.22" stroke-width="1.5" />
+
+            <!-- Jagged Linear Step Reference (muted) -->
+            <polyline
+              id="linear-curve"
+              points="18,114 148,114 148,84 316,84 316,52 496,52 496,24 680,24"
+              stroke="#9A9488"
+              stroke-width="2"
+              stroke-dasharray="6 6"
+              fill="none"
+            />
+
+            <!-- Smooth Physics Spring Curve (deep forest emerald) -->
+            <path
+              id="spring-curve"
+              d="M 18 114 C 122 114, 178 16, 294 14 C 362 12, 392 34, 456 26 C 516 19, 566 25, 680 24"
+              stroke="var(--color-fact)"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+
+            <!-- Start & Locked End Target Nodes -->
+            <circle cx="18" cy="114" r="5" fill="var(--color-fact)" />
+            <circle id="spring-end-ring" cx="680" cy="24" r="12" stroke="var(--color-fact)" stroke-width="2" fill="none" />
+            <circle id="spring-end-dot" cx="680" cy="24" r="6" fill="var(--color-fact)" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- Bottom Editorial Footer -->
+      <footer class="sheet-footer">
+        <span>FACT-CHECK SHEET // VERIFIED BY PHYSICS & VECTOR PRECISION</span>
+        <div class="footer-track">
+          <div id="footer-fill" class="footer-fill"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const rootEl = document.getElementById("root");
+      const compId = rootEl.getAttribute("data-composition-id") || "explain-myth-vs-fact";
+
+      // 1. Resolve composition variables deterministically
+      const defaults = {
+        "myth-text": "代码做动画一定很丑很死板",
+        "fact-text": "物理弹簧曲线 + SVG 矢量，丝滑度超越传统关键帧",
+        "fact-sub": "逐帧确定性渲染 · 无限缩放无锯齿 · 精密时间轴编排",
+        "color-fact": "#14532D"
+      };
+      const params = new URLSearchParams(window.location.search);
+      const injected = window.__compositionVariables || window.__variables || {};
+      const vars = {};
+      Object.keys(defaults).forEach((k) => {
+        vars[k] = injected[k] || params.get(k) || defaults[k];
+      });
+
+      const factColor = vars["color-fact"];
+      document.documentElement.style.setProperty("--color-fact", factColor);
+      document.querySelectorAll("[data-var-text]").forEach((el) => {
+        const key = el.getAttribute("data-var-text");
+        if (vars[key] !== undefined) el.textContent = vars[key];
+      });
+
+      const springPath = document.getElementById("spring-curve");
+      const springLen = springPath.getTotalLength();
+      const statusEl = document.getElementById("masthead-status");
+      const mythResultEl = document.getElementById("myth-result-val");
+
+      // 2. Deterministic Initial States (t = 0)
+      gsap.set("#center-divider", { scaleY: 0 });
+      gsap.set("#vs-medallion", { scale: 0.7, opacity: 0 });
+      gsap.set("#myth-content", { opacity: 1, y: 0 });
+      gsap.set("#myth-headline", { opacity: 0, y: 18 });
+      gsap.set("#myth-strike", { scaleX: 0 });
+      gsap.set("#myth-stamp", { opacity: 0, scale: 2.35, rotation: -19, transformOrigin: "50% 50%" });
+
+      // Right column starts recessed/standby before illumination
+      gsap.set("#fact-pane", { opacity: 0.24 });
+      gsap.set("#fact-top-bar", { scaleX: 0 });
+      gsap.set("#fact-badge", { opacity: 0, scale: 0.78, transformOrigin: "50% 50%" });
+      gsap.set("#fact-headline", { opacity: 0, y: 22 });
+      gsap.set("#fact-sub", { opacity: 0, y: 18 });
+      gsap.set("#proof-chart-box", { opacity: 0, y: 16 });
+      gsap.set(springPath, { strokeDasharray: springLen, strokeDashoffset: springLen });
+      gsap.set(["#spring-end-ring", "#spring-end-dot"], { opacity: 0, scale: 0, transformOrigin: "50% 50%" });
+      gsap.set("#footer-fill", { scaleX: 0 });
+
+      // 3. Build paused deterministic GSAP master timeline (5.5s total)
+      const tl = gsap.timeline({ paused: true });
+
+      // Progress bar (0.0 -> 3.2s)
+      tl.to("#footer-fill", { scaleX: 1, duration: 3.2, ease: "none" }, 0);
+
+      // Phase 1: Broadsheet Split & Myth Claim Setup (0.05s -> 0.95s)
+      tl.to("#center-divider", { scaleY: 1, duration: 0.45, ease: "power3.out" }, 0.05);
+      tl.to("#vs-medallion", { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(1.8)" }, 0.16);
+      tl.to("#myth-headline", { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 0.14);
+
+      // Phase 2: 1.20s — Crimson Rubber Stamp SLAM + Left Column Dims to 0.42
+      tl.to(
+        "#myth-stamp",
+        {
+          opacity: 1,
+          scale: 1,
+          rotation: -11,
+          duration: 0.20,
+          ease: "power4.in"
+        },
+        1.20
+      );
+
+      // Stamp impact micro-recoil (chained with immediateRender: false)
+      tl.fromTo(
+        "#myth-stamp",
+        { scale: 1 },
+        { scale: 1.045, duration: 0.08, ease: "power2.out", immediateRender: false },
+        1.40
+      );
+      tl.fromTo(
+        "#myth-stamp",
+        { scale: 1.045 },
+        { scale: 1, duration: 0.14, ease: "power2.inOut", immediateRender: false },
+        1.48
+      );
+
+      // Impact jolt & dimming of left column to exact 0.42
+      tl.fromTo(
+        "#myth-content",
+        { y: 0 },
+        { y: 5, duration: 0.07, ease: "power2.out", immediateRender: false },
+        1.38
+      );
+      tl.fromTo(
+        "#myth-content",
+        { y: 5 },
+        { y: 0, duration: 0.16, ease: "power2.out", immediateRender: false },
+        1.45
+      );
+      tl.to("#myth-strike", { scaleX: 1, duration: 0.26, ease: "power3.out" }, 1.32);
+      tl.to("#myth-content", { opacity: 0.42, duration: 0.38, ease: "power2.out" }, 1.34);
+
+      tl.call(
+        () => {
+          statusEl.textContent = "MYTH DEBUNKED";
+          statusEl.style.borderColor = "#DC2626";
+          statusEl.style.color = "#DC2626";
+          mythResultEl.textContent = "已证伪 · 属于典型认知偏差";
+          mythResultEl.style.color = "#DC2626";
+        },
+        null,
+        1.38
+      );
+
+      // Phase 3: Right Column Illuminates in Deep Forest Emerald (1.65s -> 3.18s)
+      tl.to("#fact-pane", { opacity: 1, duration: 0.42, ease: "power2.out" }, 1.65);
+      tl.to("#fact-top-bar", { scaleX: 1, duration: 0.48, ease: "power3.out" }, 1.68);
+      tl.to(
+        "#vs-medallion",
+        { borderColor: factColor, color: factColor, duration: 0.30, ease: "power2.out" },
+        1.72
+      );
+      tl.to("#fact-badge", { opacity: 1, scale: 1, duration: 0.30, ease: "back.out(2.0)" }, 1.82);
+
+      tl.to("#fact-headline", { opacity: 1, y: 0, duration: 0.50, ease: "power3.out" }, 1.88);
+      tl.to("#fact-sub", { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" }, 2.08);
+      tl.to("#proof-chart-box", { opacity: 1, y: 0, duration: 0.40, ease: "power2.out" }, 2.22);
+
+      // Spring curve draws smoothly across to prove fluidity
+      tl.to(springPath, { strokeDashoffset: 0, duration: 0.76, ease: "power3.out" }, 2.34);
+      tl.to(["#spring-end-ring", "#spring-end-dot"], { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2.2)" }, 2.98);
+
+      tl.call(
+        () => {
+          statusEl.textContent = "FACT VERIFIED";
+          statusEl.style.borderColor = factColor;
+          statusEl.style.backgroundColor = factColor;
+          statusEl.style.color = "#F6F3EC";
+        },
+        null,
+        2.96
+      );
+
+      // Museum-grade static hold (3.20s -> 5.50s)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

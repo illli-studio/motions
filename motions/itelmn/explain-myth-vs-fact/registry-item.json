@@ -1,0 +1,39 @@
+{
+  "name": "explain-myth-vs-fact",
+  "type": "hyperframes:block",
+  "title": "谣言粉碎 vs 真相揭示卡",
+  "description": "Investigative journalism print broadsheet split on warm archival paper (#F6F3EC): left column 常见误区 gets slammed at 1.2s by a bold angled crimson (#DC2626) × 误区 rubber stamp with strikethrough and dims to 0.42, while right column 真实原理 illuminates in deep forest emerald (#14532D) with verified proof copy and an animated spring-vs-linear SVG curve diagram.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "explainer",
+    "myth-vs-fact",
+    "editorial",
+    "journalism",
+    "fact-check",
+    "stamp",
+    "comparison",
+    "print"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-myth-vs-fact.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
