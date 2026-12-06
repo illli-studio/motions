@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"header","type":"string","label":"顶部标题栏","default":"CORE ARCHITECTURE · 核心能力清单"},
+    {"id":"f1-title","type":"string","label":"功能 01 标题","default":"零代码变量面板"},
+    {"id":"f2-title","type":"string","label":"功能 02 标题","default":"帧级确定性渲染"},
+    {"id":"f3-title","type":"string","label":"功能 03 标题","default":"AI Agent 原生调用"},
+    {"id":"f4-title","type":"string","label":"功能 04 标题（展开焦点）","default":"MIT 开源可商用"},
+    {"id":"f4-desc","type":"string","label":"功能 04 展开说明","default":"完整源码开放，支持私有化部署、二次定制与商业项目零限制交付。"},
+    {"id":"color-accent","type":"color","label":"陶土强调色","default":"#C2410C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日系折纸展开式核心功能手风琴 · Launch Feature Accordion</title>
+  <style>
+    :root {
+      --color-accent: #C2410C;
+      --bg-linen: #F0ECE3;
+      --bg-linen-warm: #E5DFD2;
+      --bg-paper-lift: #F6F3EC;
+      --ink-primary: #1A1918;
+      --ink-secondary: #44403C;
+      --ink-muted: #57534E;
+      --rule-color: #1A1918;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-linen);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-linen);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-linen);
+    }
+
+    /* Subtle tactile editorial linen texture */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 20;
+    }
+
+    /* Top editorial masthead: 128px */
+    .masthead {
+      position: relative;
+      height: 128px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 72px;
+      z-index: 5;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .reg-mark {
+      width: 18px;
+      height: 18px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .masthead-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .masthead-meta strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    /* Horizontal 2px ink divider */
+    .ink-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--rule-color);
+      transform-origin: left center;
+      z-index: 6;
+    }
+
+    /* Accordion stack: 880px total */
+    .accordion-stack {
+      position: relative;
+      height: 880px;
+      width: 1920px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 4;
+    }
+
+    .feature-band {
+      position: relative;
+      width: 1920px;
+      height: 220px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      background: transparent;
+    }
+
+    /* Warm sand sweep wash on active band */
+    .band-wash {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-linen-warm);
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .band-wash-hero {
+      background: var(--bg-paper-lift);
+    }
+
+    /* Top header row inside each band */
+    .band-header {
+      position: relative;
+      width: 1920px;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      z-index: 2;
+    }
+
+    .feature-band-hero .band-header {
+      height: 136px;
+      flex-shrink: 0;
+    }
+
+    /* Left index gutter: 220px wide */
+    .band-index-cell {
+      position: relative;
+      width: 220px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px solid var(--rule-color);
+      overflow: hidden;
+    }
+
+    .band-index-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform-origin: left center;
+      z-index: 0;
+    }
+
+    .band-index-num {
+      position: relative;
+      z-index: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main title & metadata row */
+    .band-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 72px;
+    }
+
+    .band-title {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .band-right {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+    }
+
+    .band-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* Origami fold +/- indicator */
+    .fold-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Hero Band 4 origami expandable drawer: 336px */
+    .hero-drawer {
+      position: relative;
+      width: 1920px;
+      height: 336px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+      z-index: 2;
+      border-top: 1px dashed rgba(26, 25, 24, 0.25);
+      transform-origin: top center;
+    }
+
+    .drawer-gutter {
+      position: relative;
+      width: 220px;
+      flex-shrink: 0;
+      border-right: 2px solid var(--rule-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 20px;
+      background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+    }
+
+    .drawer-crease-bar {
+      width: 6px;
+      height: 112px;
+      background: var(--color-accent);
+      transform-origin: top center;
+    }
+
+    .drawer-gutter-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .drawer-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 72px;
+      gap: 56px;
+    }
+
+    .drawer-copy-col {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 1140px;
+    }
+
+    .drawer-desc {
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.48;
+      letter-spacing: 0.005em;
+      color: var(--ink-primary);
+    }
+
+    .spec-tags {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .spec-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 54px;
+      padding: 0 24px;
+      border: 2px solid var(--ink-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      background: var(--bg-linen);
+    }
+
+    .spec-tag-accent {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--bg-linen);
+    }
+
+    /* Right origami architectural diagram */
+    .origami-diagram {
+      width: 240px;
+      height: 240px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Footer bar: 72px */
+    .editorial-footer {
+      position: relative;
+      height: 72px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 72px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      z-index: 5;
+    }
+
+    .footer-ticks {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-tick-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink-primary);
+    }
+
+    .footer-tick-dot.is-filled {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-feature-accordion"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="accordion-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- Tactile linen paper grain overlay -->
+      <svg class="paper-grain" aria-hidden="true">
+        <filter id="linen-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#linen-noise)" />
+      </svg>
+
+      <!-- Top Editorial Masthead -->
+      <header id="masthead" class="masthead">
+        <div class="masthead-left">
+          <div id="reg-mark" class="reg-mark"></div>
+          <div id="masthead-title" class="masthead-title" data-var-text="header">CORE ARCHITECTURE · 核心能力清单</div>
+        </div>
+        <div id="masthead-meta" class="masthead-meta">
+          <span>INDEX <strong>01—04</strong></span>
+          <span>SPEC <strong>V2.0</strong></span>
+        </div>
+        <div id="rule-masthead" class="ink-rule"></div>
+      </header>
+
+      <!-- Full-bleed 4-Band Editorial Accordion -->
+      <main class="accordion-stack">
+        <!-- Band 01 -->
+        <section id="band-1" class="feature-band">
+          <div id="wash-1" class="band-wash"></div>
+          <div class="band-header">
+            <div class="band-index-cell">
+              <div id="fill-1" class="band-index-fill"></div>
+              <span id="num-1" class="band-index-num">01</span>
+            </div>
+            <div class="band-main">
+              <div id="title-1" class="band-title" data-var-text="f1-title">零代码变量面板</div>
+              <div class="band-right">
+                <span id="code-1" class="band-code">VAR.STUDIO</span>
+                <div class="fold-icon">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <line x1="6" y1="18" x2="30" y2="18" stroke="#1A1918" stroke-width="2.5" />
+                    <line id="plus-v-1" x1="18" y1="6" x2="18" y2="30" stroke="#1A1918" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="rule-1" class="ink-rule"></div>
+        </section>
+
+        <!-- Band 02 -->
+        <section id="band-2" class="feature-band">
+          <div id="wash-2" class="band-wash"></div>
+          <div class="band-header">
+            <div class="band-index-cell">
+              <div id="fill-2" class="band-index-fill"></div>
+              <span id="num-2" class="band-index-num">02</span>
+            </div>
+            <div class="band-main">
+              <div id="title-2" class="band-title" data-var-text="f2-title">帧级确定性渲染</div>
+              <div class="band-right">
+                <span id="code-2" class="band-code">30FPS.LOCK</span>
+                <div class="fold-icon">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <line x1="6" y1="18" x2="30" y2="18" stroke="#1A1918" stroke-width="2.5" />
+                    <line id="plus-v-2" x1="18" y1="6" x2="18" y2="30" stroke="#1A1918" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="rule-2" class="ink-rule"></div>
+        </section>
+
+        <!-- Band 03 -->
+        <section id="band-3" class="feature-band">
+          <div id="wash-3" class="band-wash"></div>
+          <div class="band-header">
+            <div class="band-index-cell">
+              <div id="fill-3" class="band-index-fill"></div>
+              <span id="num-3" class="band-index-num">03</span>
+            </div>
+            <div class="band-main">
+              <div id="title-3" class="band-title" data-var-text="f3-title">AI Agent 原生调用</div>
+              <div class="band-right">
+                <span id="code-3" class="band-code">CLI.NATIVE</span>
+                <div class="fold-icon">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <line x1="6" y1="18" x2="30" y2="18" stroke="#1A1918" stroke-width="2.5" />
+                    <line id="plus-v-3" x1="18" y1="6" x2="18" y2="30" stroke="#1A1918" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="rule-3" class="ink-rule"></div>
+        </section>
+
+        <!-- Band 04 (Hero Expanded Band) -->
+        <section id="band-4" class="feature-band feature-band-hero">
+          <div id="wash-4" class="band-wash band-wash-hero"></div>
+          <div id="band-4-header" class="band-header">
+            <div class="band-index-cell">
+              <div id="fill-4" class="band-index-fill"></div>
+              <span id="num-4" class="band-index-num">04</span>
+            </div>
+            <div class="band-main">
+              <div id="title-4" class="band-title" data-var-text="f4-title">MIT 开源可商用</div>
+              <div class="band-right">
+                <span id="code-4" class="band-code">OPEN.LICENSE</span>
+                <div class="fold-icon">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <line x1="6" y1="18" x2="30" y2="18" stroke="var(--color-accent)" stroke-width="3" />
+                    <line id="plus-v-4" x1="18" y1="6" x2="18" y2="30" stroke="#1A1918" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Origami Expanded Spec Drawer -->
+          <div id="band-4-drawer" class="hero-drawer">
+            <div class="drawer-gutter">
+              <div id="drawer-crease" class="drawer-crease-bar"></div>
+              <span id="drawer-badge" class="drawer-gutter-label">OPEN</span>
+            </div>
+            <div class="drawer-content">
+              <div class="drawer-copy-col">
+                <p id="f4-desc" class="drawer-desc" data-var-text="f4-desc">
+                  完整源码开放，支持私有化部署、二次定制与商业项目零限制交付。
+                </p>
+                <div class="spec-tags">
+                  <span id="tag-1" class="spec-tag spec-tag-accent">MIT LICENSE</span>
+                  <span id="tag-2" class="spec-tag">ZERO WATERMARK</span>
+                  <span id="tag-3" class="spec-tag">SELF-HOST READY</span>
+                </div>
+              </div>
+              <div class="origami-diagram">
+                <svg width="220" height="220" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+                  <polygon
+                    id="origami-poly-1"
+                    points="24,188 110,28 196,188"
+                    stroke="#1A1918"
+                    stroke-width="2.5"
+                    fill="none"
+                  />
+                  <polygon
+                    id="origami-poly-2"
+                    points="110,28 196,188 110,142"
+                    fill="var(--color-accent)"
+                    fill-opacity="0.16"
+                    stroke="var(--color-accent)"
+                    stroke-width="2.5"
+                  />
+                  <line
+                    id="origami-crease"
+                    x1="110"
+                    y1="28"
+                    x2="110"
+                    y2="188"
+                    stroke="#1A1918"
+                    stroke-width="2"
+                    stroke-dasharray="6 6"
+                  />
+                  <line
+                    id="origami-base"
+                    x1="24"
+                    y1="188"
+                    x2="110"
+                    y2="142"
+                    stroke="#1A1918"
+                    stroke-width="2"
+                  />
+                  <circle id="origami-apex" cx="110" cy="28" r="6" fill="var(--color-accent)" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div id="rule-4" class="ink-rule"></div>
+        </section>
+      </main>
+
+      <!-- Editorial Footer -->
+      <footer id="editorial-footer" class="editorial-footer">
+        <span>ORIGAMI SPEC SHEET // 1920×1080</span>
+        <div class="footer-ticks">
+          <span id="dot-1" class="footer-tick-dot"></span>
+          <span id="dot-2" class="footer-tick-dot"></span>
+          <span id="dot-3" class="footer-tick-dot"></span>
+          <span id="dot-4" class="footer-tick-dot"></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-feature-accordion";
+
+      // Apply dynamic accent color variable if provided
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const accentColor = vars["color-accent"] || "#C2410C";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      const inkColor = "#1A1918";
+      const linenColor = "#F0ECE3";
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#masthead-title", "#masthead-meta"], { opacity: 0, y: 18 });
+      gsap.set("#reg-mark", { scale: 0, opacity: 0 });
+      gsap.set(["#rule-masthead", "#rule-1", "#rule-2", "#rule-3", "#rule-4"], { scaleX: 0 });
+
+      gsap.set(["#band-1", "#band-2", "#band-3", "#band-4"], { height: 220 });
+      gsap.set("#band-4-header", { height: 220 });
+
+      gsap.set(["#fill-1", "#fill-2", "#fill-3", "#fill-4"], { scaleX: 0 });
+      gsap.set(["#wash-1", "#wash-2", "#wash-3", "#wash-4"], { scaleX: 0 });
+      gsap.set(["#num-1", "#num-2", "#num-3", "#num-4"], { color: inkColor, opacity: 0, y: 20 });
+      gsap.set(["#title-1", "#title-2", "#title-3", "#title-4"], { x: 0, opacity: 0, y: 20 });
+      gsap.set(["#code-1", "#code-2", "#code-3", "#code-4"], { opacity: 0, x: 16 });
+      gsap.set(["#plus-v-1", "#plus-v-2", "#plus-v-3", "#plus-v-4"], {
+        scaleY: 1,
+        transformOrigin: "center center"
+      });
+
+      gsap.set("#band-4-drawer", {
+        clipPath: "inset(0% 0% 100% 0%)",
+        opacity: 0
+      });
+      gsap.set("#drawer-crease", { scaleY: 0 });
+      gsap.set("#drawer-badge", { opacity: 0, y: 12 });
+      gsap.set("#f4-desc", { opacity: 0, y: 22 });
+      gsap.set(["#tag-1", "#tag-2", "#tag-3"], { opacity: 0, y: 18 });
+      gsap.set("#origami-poly-1", { strokeDasharray: 540, strokeDashoffset: 540 });
+      gsap.set("#origami-poly-2", { opacity: 0, scale: 0.88, transformOrigin: "50% 50%" });
+      gsap.set(["#origami-crease", "#origami-base"], { opacity: 0 });
+      gsap.set("#origami-apex", { scale: 0, transformOrigin: "center center" });
+
+      gsap.set("#editorial-footer", { opacity: 0, y: 14 });
+      gsap.set(["#dot-1", "#dot-2", "#dot-3", "#dot-4"], {
+        backgroundColor: "transparent",
+        borderColor: inkColor
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Editorial masthead, ink rules & 4 stacked bands settle
+      tl.fromTo(
+        "#reg-mark",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2)" },
+        0.0
+      );
+      tl.fromTo(
+        ["#masthead-title", "#masthead-meta"],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.36, stagger: 0.05, ease: "power3.out" },
+        0.04
+      );
+      tl.fromTo(
+        ["#rule-masthead", "#rule-1", "#rule-2", "#rule-3", "#rule-4"],
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, stagger: 0.04, ease: "power3.inOut" },
+        0.04
+      );
+      tl.fromTo(
+        ["#num-1", "#num-2", "#num-3", "#num-4"],
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.34, stagger: 0.05, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        ["#title-1", "#title-2", "#title-3", "#title-4"],
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.36, stagger: 0.05, ease: "power3.out" },
+        0.10
+      );
+      tl.fromTo(
+        ["#code-1", "#code-2", "#code-3", "#code-4"],
+        { opacity: 0, x: 16 },
+        { opacity: 1, x: 0, duration: 0.34, stagger: 0.05, ease: "power2.out" },
+        0.14
+      );
+      tl.fromTo(
+        "#editorial-footer",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        0.20
+      );
+
+      // Helper to sweep highlight onto a transient band (1, 2, 3) then release
+      function addTransientSweep(idx, startTime, holdEnd) {
+        // Activate
+        tl.fromTo(
+          "#fill-" + idx,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.24, ease: "power3.out", immediateRender: false },
+          startTime
+        );
+        tl.fromTo(
+          "#wash-" + idx,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.28, ease: "power3.out", immediateRender: false },
+          startTime + 0.02
+        );
+        tl.to(
+          "#num-" + idx,
+          { color: linenColor, duration: 0.18, ease: "power2.out" },
+          startTime + 0.04
+        );
+        tl.to(
+          "#title-" + idx,
+          { x: 18, duration: 0.24, ease: "power3.out" },
+          startTime + 0.02
+        );
+        tl.to(
+          "#plus-v-" + idx,
+          { scaleY: 0.25, duration: 0.2, ease: "power2.out" },
+          startTime + 0.04
+        );
+        tl.to(
+          "#dot-" + idx,
+          { backgroundColor: accentColor, borderColor: accentColor, duration: 0.16 },
+          startTime + 0.04
+        );
+
+        // Release
+        tl.to(
+          "#fill-" + idx,
+          { scaleX: 0, duration: 0.22, ease: "power2.in" },
+          holdEnd
+        );
+        tl.to(
+          "#wash-" + idx,
+          { scaleX: 0, duration: 0.24, ease: "power2.in" },
+          holdEnd
+        );
+        tl.to(
+          "#num-" + idx,
+          { color: inkColor, duration: 0.18, ease: "power2.in" },
+          holdEnd
+        );
+        tl.to(
+          "#title-" + idx,
+          { x: 0, duration: 0.22, ease: "power2.inOut" },
+          holdEnd
+        );
+        tl.to(
+          "#plus-v-" + idx,
+          { scaleY: 1, duration: 0.2, ease: "power2.inOut" },
+          holdEnd
+        );
+        tl.to(
+          "#dot-" + idx,
+          { backgroundColor: "transparent", borderColor: inkColor, duration: 0.16 },
+          holdEnd
+        );
+      }
+
+      // 0.45 -> 2.35s: Crisp highlight sweeps through Band 1 -> Band 2 -> Band 3
+      addTransientSweep(1, 0.45, 0.96);
+      addTransientSweep(2, 1.08, 1.60);
+      addTransientSweep(3, 1.72, 2.24);
+
+      // 2.38 -> 3.60s: Lands open on Hero Band 4 with origami height & clip choreography
+      tl.fromTo(
+        "#fill-4",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.3, ease: "power3.out", immediateRender: false },
+        2.38
+      );
+      tl.fromTo(
+        "#wash-4",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.36, ease: "power3.out", immediateRender: false },
+        2.40
+      );
+      tl.to(
+        "#num-4",
+        { color: linenColor, duration: 0.2, ease: "power2.out" },
+        2.42
+      );
+      tl.to(
+        "#title-4",
+        { x: 18, duration: 0.3, ease: "power3.out" },
+        2.42
+      );
+      tl.to(
+        "#plus-v-4",
+        { scaleY: 0, duration: 0.26, ease: "power3.inOut" },
+        2.45
+      );
+      tl.to(
+        "#dot-4",
+        { backgroundColor: accentColor, borderColor: accentColor, duration: 0.2 },
+        2.42
+      );
+
+      // Origami accordion fold: Bands 1-3 compress 220 -> 136px while Band 4 expands 220 -> 472px
+      tl.to(
+        ["#band-1", "#band-2", "#band-3"],
+        { height: 136, duration: 0.85, ease: "power4.inOut" },
+        2.52
+      );
+      tl.to(
+        "#band-4-header",
+        { height: 136, duration: 0.85, ease: "power4.inOut" },
+        2.52
+      );
+      tl.to(
+        "#band-4",
+        { height: 472, duration: 0.85, ease: "power4.inOut" },
+        2.52
+      );
+
+      // Drawer paper unfold via clipPath + internal spec choreography
+      tl.fromTo(
+        "#band-4-drawer",
+        { clipPath: "inset(0% 0% 100% 0%)", opacity: 0 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          opacity: 1,
+          duration: 0.72,
+          ease: "power3.out",
+          immediateRender: false
+        },
+        2.72
+      );
+      tl.fromTo(
+        "#drawer-crease",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.45, ease: "power3.out", immediateRender: false },
+        2.95
+      );
+      tl.fromTo(
+        "#drawer-badge",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power2.out", immediateRender: false },
+        3.08
+      );
+      tl.fromTo(
+        "#f4-desc",
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out", immediateRender: false },
+        2.98
+      );
+      tl.fromTo(
+        ["#tag-1", "#tag-2", "#tag-3"],
+        { opacity: 0, y: 18 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: "power3.out",
+          immediateRender: false
+        },
+        3.22
+      );
+
+      // Origami geometric SVG emblem draws in cleanly
+      tl.fromTo(
+        "#origami-poly-1",
+        { strokeDashoffset: 540 },
+        { strokeDashoffset: 0, duration: 0.65, ease: "power3.inOut", immediateRender: false },
+        3.05
+      );
+      tl.fromTo(
+        "#origami-poly-2",
+        { opacity: 0, scale: 0.88 },
+        { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out", immediateRender: false },
+        3.35
+      );
+      tl.fromTo(
+        ["#origami-crease", "#origami-base"],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out", immediateRender: false },
+        3.40
+      );
+      tl.fromTo(
+        "#origami-apex",
+        { scale: 0 },
+        { scale: 1, duration: 0.3, ease: "back.out(2.2)", immediateRender: false },
+        3.55
+      );
+
+      // 4.00 - 6.00s: Holds completely steady for clean reading
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

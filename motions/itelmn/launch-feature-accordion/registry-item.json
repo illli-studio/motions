@@ -1,0 +1,39 @@
+{
+  "name": "launch-feature-accordion",
+  "type": "hyperframes:block",
+  "title": "日系折纸展开式核心功能手风琴",
+  "description": "MUJI × Editorial Print full-bleed 4-band feature accordion on warm linen sand with stark 2px ink dividers, terracotta active index blocks, sequential highlight sweep, and origami-style hero expansion.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "launch",
+    "accordion",
+    "features",
+    "editorial",
+    "muji",
+    "origami",
+    "print",
+    "product"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-feature-accordion.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
