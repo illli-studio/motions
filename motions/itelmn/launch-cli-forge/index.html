@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"command","type":"string","label":"CLI Command","default":"npx create-app@latest --turbo"},
+    {"id":"step-1","type":"string","label":"Build Step 1","default":"Bundled 42 modules in 180ms"},
+    {"id":"step-2","type":"string","label":"Build Step 2","default":"Optimized assets"},
+    {"id":"step-3","type":"string","label":"Build Step 3","default":"Deployed to edge"},
+    {"id":"status-badge","type":"string","label":"Bottom Status Badge","default":"READY · 14ms COLD START"},
+    {"id":"color-accent","type":"color","label":"Mint Accent Color","default":"#34D399"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑曜石终端命令行发布演示 · CLI Forge</title>
+  <style>
+    :root {
+      --color-accent: #34D399;
+      --color-copper: #D97706;
+      --color-copper-soft: rgba(217, 119, 6, 0.16);
+      --obsidian-base: #0E0F12;
+      --obsidian-panel: #13151A;
+      --obsidian-recess: #0A0B0E;
+      --bezel-line: #262A33;
+      --bezel-hi: rgba(255, 255, 255, 0.07);
+      --ink-primary: #F3F4F6;
+      --ink-secondary: #9CA3AF;
+      --ink-muted: #6B7280;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--obsidian-base);
+      font-family: var(--font-mono);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(1100px 680px at 18% 12%, rgba(217, 119, 6, 0.07) 0%, rgba(14, 15, 18, 0) 64%),
+        radial-gradient(1200px 760px at 84% 92%, rgba(52, 211, 153, 0.07) 0%, rgba(14, 15, 18, 0) 62%),
+        linear-gradient(180deg, #111318 0%, #0E0F12 52%, #0B0C0F 100%);
+    }
+
+    /* Subtle precision dot-grid engraved onto obsidian chassis */
+    .chassis-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Main scene clip */
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Machined hardware terminal chassis */
+    .forge-chassis {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #13151B 0%, #0F1115 100%);
+      border: 1.5px solid var(--bezel-line);
+      border-radius: 10px;
+      box-shadow:
+        inset 0 1px 0 var(--bezel-hi),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 32px 80px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    /* Corner Torx hardware screws */
+    .screw {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .screw-tl { top: 14px; left: 14px; }
+    .screw-tr { top: 14px; right: 14px; }
+    .screw-bl { bottom: 14px; left: 14px; }
+    .screw-br { bottom: 14px; right: 14px; }
+
+    /* Top hairline spec bar */
+    .spec-bar {
+      position: relative;
+      height: 88px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--bezel-line);
+      background: linear-gradient(180deg, #171A21 0%, #13151B 100%);
+    }
+
+    .spec-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hw-led {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-copper);
+      box-shadow: 0 0 14px rgba(217, 119, 6, 0.75);
+    }
+
+    .spec-title {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .spec-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .spec-tag {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+
+    .spec-tag-accent {
+      color: var(--color-copper);
+    }
+
+    .hw-keys {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hw-key {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hw-key-copper { background: var(--color-copper); }
+    .hw-key-dark { background: #262A33; }
+    .hw-key-mint { background: var(--color-accent); }
+
+    /* Terminal stage */
+    .terminal-stage {
+      flex: 1;
+      padding: 58px 68px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Command input line */
+    .cmd-module {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cmd-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cmd-cwd {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .cmd-cwd span {
+      color: var(--color-copper);
+    }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 28px 34px;
+      background: var(--obsidian-recess);
+      border: 1px solid var(--bezel-line);
+      border-left: 4px solid var(--color-copper);
+      border-radius: 6px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+      min-height: 112px;
+    }
+
+    .prompt-glyph {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-copper);
+      flex-shrink: 0;
+    }
+
+    .cmd-stream {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      font-family: var(--font-mono);
+      font-size: 44px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      white-space: pre;
+    }
+
+    .cmd-char {
+      display: none;
+    }
+    .cmd-char.tok-bin {
+      color: var(--color-copper);
+    }
+    .cmd-char.tok-pkg {
+      color: var(--ink-primary);
+    }
+    .cmd-char.tok-flag {
+      color: var(--color-accent);
+    }
+
+    .block-cursor {
+      display: inline-block;
+      width: 24px;
+      height: 48px;
+      margin-left: 6px;
+      background: var(--color-accent);
+      border-radius: 2px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Segmented SVG progress module */
+    .progress-module {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-size: 40px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-accent);
+      letter-spacing: 0.02em;
+    }
+
+    .progress-trough {
+      position: relative;
+      padding: 14px 18px;
+      background: var(--obsidian-recess);
+      border: 1px solid var(--bezel-line);
+      border-radius: 6px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .progress-svg {
+      display: block;
+      width: 100%;
+      height: 52px;
+    }
+
+    /* Checkmark output steps */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+    }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .step-check-svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .step-code {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-code strong {
+      color: var(--color-accent);
+      font-weight: 700;
+      margin-left: 14px;
+    }
+
+    /* Bold bottom status strip */
+    .status-strip {
+      position: relative;
+      height: 112px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.14) 0%, rgba(52, 211, 153, 0.04) 60%, rgba(19, 21, 27, 0.96) 100%);
+      border-top: 2px solid var(--color-accent);
+    }
+
+    .status-strip::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: var(--color-accent);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .status-pill-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      background: var(--color-accent);
+      box-shadow: 0 0 18px var(--color-accent);
+    }
+
+    .status-badge-text {
+      font-family: var(--font-mono);
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .status-right {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-cli-forge"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="chassis-grid"></div>
+
+    <div id="scene-cli-forge" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div id="forge-chassis" class="forge-chassis">
+        <!-- Corner Torx screws -->
+        <svg class="screw screw-tl" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="#1B1E26" stroke="#303542" stroke-width="1.4" />
+          <path d="M6.5 10 H13.5 M10 6.5 V13.5" stroke="#0B0C0F" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="screw screw-tr" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="#1B1E26" stroke="#303542" stroke-width="1.4" />
+          <path d="M6.5 10 H13.5 M10 6.5 V13.5" stroke="#0B0C0F" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="screw screw-bl" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="#1B1E26" stroke="#303542" stroke-width="1.4" />
+          <path d="M6.5 10 H13.5 M10 6.5 V13.5" stroke="#0B0C0F" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="screw screw-br" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="#1B1E26" stroke="#303542" stroke-width="1.4" />
+          <path d="M6.5 10 H13.5 M10 6.5 V13.5" stroke="#0B0C0F" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+
+        <!-- Hairline top spec bar -->
+        <header id="spec-bar" class="spec-bar">
+          <div class="spec-left">
+            <span id="hw-led" class="hw-led"></span>
+            <span class="spec-title">BUILD PIPELINE · TTY-01</span>
+          </div>
+          <div class="spec-right">
+            <span class="spec-tag">NODE <span class="spec-tag-accent">v22.14</span></span>
+            <span class="spec-tag">TURBO</span>
+            <div class="hw-keys" aria-hidden="true">
+              <span class="hw-key hw-key-copper"></span>
+              <span class="hw-key hw-key-dark"></span>
+              <span class="hw-key hw-key-mint"></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main terminal stage -->
+        <main class="terminal-stage">
+          <!-- Command line module -->
+          <section id="cmd-module" class="cmd-module">
+            <div class="cmd-meta-row">
+              <div class="cmd-cwd">~/workspace/<span>forge-edge</span> (main)</div>
+              <div class="cmd-cwd">SHELL · ZSH</div>
+            </div>
+            <div class="cmd-box">
+              <span class="prompt-glyph" aria-hidden="true">❯</span>
+              <div id="cmd-stream" class="cmd-stream" aria-label="Command">
+                <span id="cmd-chars"></span><span id="block-cursor" class="block-cursor"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Segmented ASCII/SVG progress module -->
+          <section id="progress-module" class="progress-module">
+            <div class="progress-header">
+              <span id="progress-label" class="progress-label">COMPILING EDGE BUNDLE</span>
+              <span id="progress-pct" class="progress-pct">0%</span>
+            </div>
+            <div class="progress-trough">
+              <svg id="progress-svg" class="progress-svg" viewBox="0 0 1660 52" preserveAspectRatio="none" aria-hidden="true">
+                <g id="progress-segments"></g>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 3 Crisp checkmark output steps -->
+          <section class="steps-list">
+            <div id="step-row-1" class="step-row">
+              <div class="step-left">
+                <svg class="step-check-svg" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect x="2" y="2" width="32" height="32" rx="6" fill="rgba(52, 211, 153, 0.12)" stroke="var(--color-accent)" stroke-width="2" />
+                  <path id="check-path-1" d="M10 18.5 L15.5 24 L26.5 12.5" fill="none" stroke="var(--color-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="step-text-1" class="step-text" data-var-text="step-1">Bundled 42 modules in 180ms</span>
+              </div>
+              <span class="step-code">[01/03]<strong>OK</strong></span>
+            </div>
+
+            <div id="step-row-2" class="step-row">
+              <div class="step-left">
+                <svg class="step-check-svg" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect x="2" y="2" width="32" height="32" rx="6" fill="rgba(52, 211, 153, 0.12)" stroke="var(--color-accent)" stroke-width="2" />
+                  <path id="check-path-2" d="M10 18.5 L15.5 24 L26.5 12.5" fill="none" stroke="var(--color-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="step-text-2" class="step-text" data-var-text="step-2">Optimized assets</span>
+              </div>
+              <span class="step-code">[02/03]<strong>OK</strong></span>
+            </div>
+
+            <div id="step-row-3" class="step-row">
+              <div class="step-left">
+                <svg class="step-check-svg" viewBox="0 0 36 36" aria-hidden="true">
+                  <rect x="2" y="2" width="32" height="32" rx="6" fill="rgba(52, 211, 153, 0.12)" stroke="var(--color-accent)" stroke-width="2" />
+                  <path id="check-path-3" d="M10 18.5 L15.5 24 L26.5 12.5" fill="none" stroke="var(--color-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="step-text-3" class="step-text" data-var-text="step-3">Deployed to edge</span>
+              </div>
+              <span class="step-code">[03/03]<strong>OK</strong></span>
+            </div>
+          </section>
+        </main>
+
+        <!-- Bold bottom status strip -->
+        <footer id="status-strip" class="status-strip">
+          <div class="status-left">
+            <span id="status-dot" class="status-pill-dot"></span>
+            <span id="status-badge-text" class="status-badge-text" data-var-text="status-badge">READY · 14ms COLD START</span>
+          </div>
+          <div class="status-right">EDGE GLOBAL · 30FPS</div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-cli-forge";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      const accentColor = (typeof vars["color-accent"] === "string" && vars["color-accent"].trim())
+        ? vars["color-accent"].trim()
+        : "#34D399";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      const rawCommand = (typeof vars["command"] === "string" && vars["command"].length > 0)
+        ? vars["command"]
+        : "npx create-app@latest --turbo";
+
+      // Apply step text overrides cleanly (strip redundant leading checkmark if provided)
+      function cleanStepText(val, fallback) {
+        if (typeof val !== "string" || !val.trim()) return fallback;
+        return val.replace(/^\s*[✓✔]\s*/, "");
+      }
+      document.getElementById("step-text-1").textContent = cleanStepText(vars["step-1"], "Bundled 42 modules in 180ms");
+      document.getElementById("step-text-2").textContent = cleanStepText(vars["step-2"], "Optimized assets");
+      document.getElementById("step-text-3").textContent = cleanStepText(vars["step-3"], "Deployed to edge");
+      if (typeof vars["status-badge"] === "string" && vars["status-badge"].trim()) {
+        document.getElementById("status-badge-text").textContent = vars["status-badge"].trim();
+      }
+
+      // Build deterministic syntax-colored character spans for typing
+      const cmdCharsContainer = document.getElementById("cmd-chars");
+      const charSpans = [];
+      const tokens = rawCommand.split(/(\s+)/);
+      let firstWordAssigned = false;
+
+      tokens.forEach(function (tok) {
+        let cls = "tok-pkg";
+        if (/^\s+$/.test(tok)) {
+          cls = "tok-pkg";
+        } else if (!firstWordAssigned) {
+          cls = "tok-bin";
+          firstWordAssigned = true;
+        } else if (tok.startsWith("-")) {
+          cls = "tok-flag";
+        }
+
+        for (let i = 0; i < tok.length; i++) {
+          const span = document.createElement("span");
+          span.className = "cmd-char " + cls;
+          span.textContent = tok[i];
+          cmdCharsContainer.appendChild(span);
+          charSpans.push(span);
+        }
+      });
+
+      // Build 40 precision machined SVG progress bar segments
+      const totalSegments = 40;
+      const segGroup = document.getElementById("progress-segments");
+      const svgNS = "http://www.w3.org/2000/svg";
+      const segEls = [];
+      const segGap = 8;
+      const segWidth = (1660 - segGap * (totalSegments - 1)) / totalSegments;
+
+      for (let i = 0; i < totalSegments; i++) {
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", (i * (segWidth + segGap)).toFixed(2));
+        rect.setAttribute("y", "4");
+        rect.setAttribute("width", segWidth.toFixed(2));
+        rect.setAttribute("height", "44");
+        rect.setAttribute("rx", "3");
+        rect.setAttribute("fill", "#1D2028");
+        rect.setAttribute("stroke", "#2A2E39");
+        rect.setAttribute("stroke-width", "1");
+        segGroup.appendChild(rect);
+        segEls.push(rect);
+      }
+
+      const progressPctEl = document.getElementById("progress-pct");
+      const progressLabelEl = document.getElementById("progress-label");
+
+      // Prepare checkmark SVG paths for stroke-draw
+      const checkIds = ["check-path-1", "check-path-2", "check-path-3"];
+      const checkLengths = checkIds.map(function (id) {
+        const path = document.getElementById(id);
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = len;
+        return len;
+      });
+
+      function renderTypedChars(count) {
+        const visible = Math.max(0, Math.min(charSpans.length, Math.floor(count)));
+        for (let i = 0; i < charSpans.length; i++) {
+          charSpans[i].style.display = i < visible ? "inline" : "none";
+        }
+      }
+
+      function renderProgress(pct) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        const activeCount = Math.round((clamped / 100) * totalSegments);
+        progressPctEl.textContent = Math.round(clamped) + "%";
+        progressLabelEl.textContent = clamped >= 99.5 ? "BUILD COMPLETE · ARTIFACTS VERIFIED" : "COMPILING EDGE BUNDLE";
+
+        for (let i = 0; i < totalSegments; i++) {
+          if (i < activeCount) {
+            const isLeadingEdge = clamped < 99.5 && i >= activeCount - 2;
+            segEls[i].setAttribute("fill", isLeadingEdge ? "#D97706" : accentColor);
+            segEls[i].setAttribute("stroke", isLeadingEdge ? "#F59E0B" : accentColor);
+          } else {
+            segEls[i].setAttribute("fill", "#1D2028");
+            segEls[i].setAttribute("stroke", "#2A2E39");
+          }
+        }
+      }
+
+      // Initial states via gsap.set
+      gsap.set("#forge-chassis", { opacity: 0, scale: 0.985 });
+      gsap.set("#spec-bar", { opacity: 0, y: -12 });
+      gsap.set("#cmd-module", { opacity: 0, y: 14 });
+      gsap.set("#block-cursor", { opacity: 1 });
+      gsap.set("#progress-module", { opacity: 0, y: 16 });
+      gsap.set(["#step-row-1", "#step-row-2", "#step-row-3"], { opacity: 0, x: -20 });
+      gsap.set("#check-path-1", { strokeDashoffset: checkLengths[0] });
+      gsap.set("#check-path-2", { strokeDashoffset: checkLengths[1] });
+      gsap.set("#check-path-3", { strokeDashoffset: checkLengths[2] });
+      gsap.set("#status-strip", { opacity: 0, y: 36 });
+      renderTypedChars(0);
+      renderProgress(0);
+
+      const typeState = { chars: 0 };
+      const progressState = { pct: 0 };
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.25s: Hardware chassis & spec bar power on
+      tl.fromTo(
+        "#forge-chassis",
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.24, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#spec-bar",
+        { opacity: 0, y: -12 },
+        { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
+        0.04
+      );
+      tl.fromTo(
+        "#cmd-module",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
+        0.08
+      );
+
+      // 0.20 - 1.50s: Deterministic character-by-character CLI typing
+      tl.fromTo(
+        typeState,
+        { chars: 0 },
+        {
+          chars: charSpans.length,
+          duration: 1.3,
+          ease: "none",
+          onUpdate: function () {
+            renderTypedChars(typeState.chars);
+          }
+        },
+        0.2
+      );
+
+      // 1.52 - 1.65s: Cursor dims cleanly once Enter is hit, progress bar module reveals
+      tl.fromTo(
+        "#block-cursor",
+        { opacity: 1 },
+        { opacity: 0.22, duration: 0.14, ease: "power1.out", immediateRender: false },
+        1.52
+      );
+      tl.fromTo(
+        "#progress-module",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" },
+        1.54
+      );
+
+      // 1.60 - 2.80s: Animated segmented SVG progress bar sweeping 0% -> 100%
+      tl.fromTo(
+        progressState,
+        { pct: 0 },
+        {
+          pct: 100,
+          duration: 1.2,
+          ease: "power2.inOut",
+          onUpdate: function () {
+            renderProgress(progressState.pct);
+          }
+        },
+        1.6
+      );
+
+      // 2.75 - 3.35s: 3 crisp green checkmark output rows stagger in
+      const stepTimes = [2.75, 2.95, 3.15];
+      stepTimes.forEach(function (startTime, idx) {
+        const n = idx + 1;
+        tl.fromTo(
+          "#step-row-" + n,
+          { opacity: 0, x: -20 },
+          { opacity: 1, x: 0, duration: 0.24, ease: "power3.out" },
+          startTime
+        );
+        tl.fromTo(
+          "#check-path-" + n,
+          { strokeDashoffset: checkLengths[idx] },
+          { strokeDashoffset: 0, duration: 0.24, ease: "power2.out" },
+          startTime + 0.06
+        );
+      });
+
+      // 3.40 - 3.72s: Bold bottom status strip lands cleanly and holds to 5.5s
+      tl.fromTo(
+        "#status-strip",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+        3.4
+      );
+
+      // Anchor timeline at exact 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

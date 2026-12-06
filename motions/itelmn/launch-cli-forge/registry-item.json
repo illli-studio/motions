@@ -1,0 +1,39 @@
+{
+  "name": "launch-cli-forge",
+  "type": "hyperframes:block",
+  "title": "黑曜石终端命令行发布演示",
+  "description": "Teenage Engineering x Vercel CLI inspired matte obsidian terminal launch demo with machined bezel, copper and mint ANSI syntax typing, 40-segment SVG progress bar, 3 animated checkmark build steps, and bold edge-ready status strip.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "cli",
+    "terminal",
+    "developer",
+    "deploy",
+    "vercel",
+    "obsidian",
+    "build"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-cli-forge.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
