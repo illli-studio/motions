@@ -1,0 +1,38 @@
+{
+  "name": "launch-browser-spotlight",
+  "type": "hyperframes:block",
+  "title": "工业风产品界面聚焦演示",
+  "description": "Braun × Editorial product tour on warm putty (#EAE8E2) with a machined charcoal browser workspace on the left 64%, a 220px signal-orange optical reticle gliding across 3 UI zones with pulsing target brackets, and a clean right-side editorial feature callout readout.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "launch",
+    "product-tour",
+    "browser",
+    "spotlight",
+    "braun",
+    "editorial",
+    "ui-demo"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-browser-spotlight.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
