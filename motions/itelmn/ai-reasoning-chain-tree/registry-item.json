@@ -1,0 +1,38 @@
+{
+  "name": "ai-reasoning-chain-tree",
+  "type": "hyperframes:block",
+  "title": "日系技术图纸风思维链推理树",
+  "description": "Japanese Technical Print Chain-of-Thought decision tree on concrete stone #ECEEEB with sumi ink #181A18 orthogonal branches, muted crimson PRUNED stamps, and crisp ultramarine verified solution flow.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "ai",
+    "reasoning",
+    "chain-of-thought",
+    "cot",
+    "decision-tree",
+    "technical-print",
+    "japanese-minimal"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-reasoning-chain-tree.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

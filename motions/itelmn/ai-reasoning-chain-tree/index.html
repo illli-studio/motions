@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"图纸标题","default":"CHAIN-OF-THOUGHT · 推理路径搜索树"},
+    {"id":"root-task","type":"string","label":"输入任务","default":"优化分布式系统 P99 延迟"},
+    {"id":"winning-step","type":"string","label":"胜出推理步骤","default":"分层索引 + 异步批处理收敛"},
+    {"id":"final-answer","type":"string","label":"验证通过解","default":"P99 延迟降至 18ms · 零锁竞争"},
+    {"id":"color-win","type":"color","label":"胜出路径高亮色","default":"#3730A3"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日系技术图纸风思维链推理树 · AI Reasoning Chain Tree</title>
+  <style>
+    :root {
+      --color-win: #3730A3;
+      --bg-stone: #ECEEEB;
+      --bg-paper: #F4F5F2;
+      --ink-sumi: #181A18;
+      --ink-muted: #4E524D;
+      --rule-light: rgba(24, 26, 24, 0.14);
+      --grid-major: rgba(24, 26, 24, 0.06);
+      --grid-minor: rgba(24, 26, 24, 0.028);
+      --crimson-prune: #A62626;
+      --crimson-wash: rgba(166, 38, 38, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+      color: var(--ink-sumi);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--bg-stone);
+      background-image:
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 30px 30px, 30px 30px;
+      background-position: 36px 36px;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Outer Japanese Technical Print drafting frame */
+    .drafting-frame {
+      position: absolute;
+      inset: 36px;
+      border: 2px solid var(--ink-sumi);
+      pointer-events: none;
+    }
+
+    .drafting-frame::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(24, 26, 24, 0.25);
+    }
+
+    /* Architectural header bar */
+    .header-bar {
+      position: absolute;
+      top: 36px;
+      left: 36px;
+      right: 36px;
+      height: 112px;
+      border-bottom: 2px solid var(--ink-sumi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      background: rgba(236, 238, 235, 0.88);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .fig-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 8px 18px;
+      background: var(--ink-sumi);
+      color: var(--bg-stone);
+      line-height: 1;
+    }
+
+    .sheet-title {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-sumi);
+      line-height: 1.15;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 20px;
+      border: 2px solid var(--ink-sumi);
+      background: var(--bg-paper);
+      color: var(--ink-sumi);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--ink-sumi);
+    }
+
+    /* Bottom architectural technical footer */
+    .footer-bar {
+      position: absolute;
+      bottom: 36px;
+      left: 36px;
+      right: 36px;
+      height: 82px;
+      border-top: 2px solid var(--ink-sumi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      background: rgba(236, 238, 235, 0.9);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .phase-rail {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .phase-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+    }
+
+    .phase-item.is-active {
+      color: var(--ink-sumi);
+      font-weight: 700;
+    }
+
+    .phase-item.is-win {
+      color: var(--color-win);
+      font-weight: 700;
+    }
+
+    /* Full-bleed SVG drafting layer */
+    .tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+    }
+
+    /* Column 1: INPUT TASK block */
+    .node-root {
+      position: absolute;
+      left: 84px;
+      top: 438px;
+      width: 344px;
+      min-height: 214px;
+      background: var(--bg-paper);
+      border: 2.5px solid var(--ink-sumi);
+      padding: 24px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 8px 8px 0 rgba(24, 26, 24, 0.14);
+    }
+
+    .node-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      border-bottom: 1.5px solid var(--rule-light);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .node-root-text {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-sumi);
+    }
+
+    /* Column 2: Candidate Reasoning Path Nodes */
+    .path-card {
+      position: absolute;
+      left: 590px;
+      width: 590px;
+      height: 184px;
+      background: var(--bg-paper);
+      border: 2px solid var(--ink-sumi);
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 7px 7px 0 rgba(24, 26, 24, 0.1);
+    }
+
+    #path-a { top: 204px; }
+    #path-b { top: 454px; }
+    #path-c { top: 704px; }
+
+    .path-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--rule-light);
+      padding-bottom: 12px;
+    }
+
+    .path-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-sumi);
+    }
+
+    .path-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .path-body {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink-sumi);
+      padding-top: 8px;
+    }
+
+    /* Path B ultramarine highlight overlay */
+    .path-b-win-frame {
+      position: absolute;
+      inset: -3px;
+      border: 4px solid var(--color-win);
+      background: rgba(55, 48, 163, 0.07);
+      pointer-events: none;
+    }
+
+    .path-b-badge {
+      position: absolute;
+      top: -22px;
+      right: 22px;
+      background: var(--color-win);
+      color: #F4F5F2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 16px;
+      line-height: 1.15;
+    }
+
+    /* Hanko-inspired muted crimson PRUNED stamp */
+    .pruned-stamp {
+      position: absolute;
+      right: 24px;
+      bottom: 20px;
+      padding: 6px 18px;
+      border: 3px solid var(--crimson-prune);
+      outline: 2px solid var(--crimson-prune);
+      outline-offset: 3px;
+      background: rgba(244, 245, 242, 0.94);
+      color: var(--crimson-prune);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      transform: rotate(-6deg);
+      pointer-events: none;
+    }
+
+    /* Column 3: VERIFIED SOLUTION monolith */
+    .solution-box {
+      position: absolute;
+      left: 1358px;
+      top: 376px;
+      width: 478px;
+      min-height: 340px;
+      background: var(--bg-paper);
+      border: 3.5px solid var(--color-win);
+      box-shadow: 10px 10px 0 rgba(55, 48, 163, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .solution-banner {
+      background: var(--color-win);
+      color: #F4F5F2;
+      padding: 18px 26px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .solution-content {
+      padding: 28px 28px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .solution-answer {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-sumi);
+    }
+
+    .solution-meter-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(24, 26, 24, 0.12);
+      overflow: hidden;
+    }
+
+    .solution-meter-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-win);
+      transform-origin: left center;
+    }
+
+    .solution-meta {
+      padding: 0 28px 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-win);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-reasoning-chain-tree"
+    data-start="0"
+    data-duration="6.0"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="scene-clip clip" data-start="0" data-duration="6.0">
+      <!-- Architectural Frame -->
+      <div id="drafting-frame" class="drafting-frame"></div>
+
+      <!-- Technical Header -->
+      <header id="header-bar" class="header-bar">
+        <div class="header-left">
+          <span class="fig-tag">FIG. 04</span>
+          <h1 class="sheet-title" data-var-text="title">CHAIN-OF-THOUGHT · 推理路径搜索树</h1>
+        </div>
+        <div class="header-right">
+          <span>DEPTH: 03</span>
+          <div id="status-pill" class="status-pill">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-label">BRANCHING</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Precision SVG Decision Tree Connectors & Technical Marks -->
+      <svg class="tree-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <!-- Subtle architectural registration crosshairs -->
+        <g stroke="#181A18" stroke-width="1.5" opacity="0.35">
+          <line x1="60" y1="176" x2="84" y2="176" />
+          <line x1="72" y1="164" x2="72" y2="188" />
+          <line x1="1836" y1="176" x2="1860" y2="176" />
+          <line x1="1848" y1="164" x2="1848" y2="188" />
+          <line x1="60" y1="932" x2="84" y2="932" />
+          <line x1="72" y1="920" x2="72" y2="944" />
+          <line x1="1836" y1="932" x2="1860" y2="932" />
+          <line x1="1848" y1="920" x2="1848" y2="944" />
+        </g>
+
+        <!-- Base sumi-ink orthogonal + chamfered branches from INPUT TASK (428, 546) -->
+        <!-- Root trunk to splitter (500, 546) -->
+        <path
+          id="branch-trunk"
+          d="M 428 546 L 500 546"
+          fill="none"
+          stroke="#181A18"
+          stroke-width="3"
+          stroke-linecap="square"
+        />
+
+        <!-- Branch A: up with 45deg chamfer to PATH A (590, 296) -->
+        <path
+          id="branch-a"
+          d="M 500 546 L 500 320 L 524 296 L 590 296"
+          fill="none"
+          stroke="#181A18"
+          stroke-width="2.5"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+
+        <!-- Branch B: straight horizontal to PATH B (590, 546) -->
+        <path
+          id="branch-b"
+          d="M 500 546 L 590 546"
+          fill="none"
+          stroke="#181A18"
+          stroke-width="2.5"
+          stroke-linecap="square"
+        />
+
+        <!-- Branch C: down with 45deg chamfer to PATH C (590, 796) -->
+        <path
+          id="branch-c"
+          d="M 500 546 L 500 772 L 524 796 L 590 796"
+          fill="none"
+          stroke="#181A18"
+          stroke-width="2.5"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+
+        <!-- Dead-end architectural stubs after Path A and Path C -->
+        <g id="stub-a" stroke="#181A18" stroke-width="2">
+          <line x1="1180" y1="296" x2="1248" y2="296" stroke-dasharray="8 6" />
+          <line x1="1248" y1="282" x2="1248" y2="310" />
+        </g>
+        <g id="stub-c" stroke="#181A18" stroke-width="2">
+          <line x1="1180" y1="796" x2="1248" y2="796" stroke-dasharray="8 6" />
+          <line x1="1248" y1="782" x2="1248" y2="810" />
+        </g>
+
+        <!-- Ultramarine winning conduit overlay: INPUT -> PATH B -> VERIFIED SOLUTION -->
+        <path
+          id="win-conduit-left"
+          d="M 428 546 L 590 546"
+          fill="none"
+          stroke="var(--color-win)"
+          stroke-width="5"
+          stroke-linecap="square"
+        />
+        <path
+          id="win-conduit-right"
+          d="M 1180 546 L 1344 546"
+          fill="none"
+          stroke="var(--color-win)"
+          stroke-width="5"
+          stroke-linecap="square"
+        />
+        <polygon
+          id="win-arrow-head"
+          points="1358,546 1334,533 1334,559"
+          fill="var(--color-win)"
+        />
+
+        <!-- Technical junction nodes -->
+        <circle id="junc-root" cx="428" cy="546" r="7" fill="#181A18" />
+        <rect id="junc-split" x="492" y="538" width="16" height="16" fill="#ECEEEB" stroke="#181A18" stroke-width="2.5" />
+        <circle id="junc-a" cx="590" cy="296" r="6" fill="#181A18" />
+        <circle id="junc-b" cx="590" cy="546" r="7" fill="#181A18" />
+        <circle id="junc-c" cx="590" cy="796" r="6" fill="#181A18" />
+        <circle id="junc-b-out" cx="1180" cy="546" r="7" fill="var(--color-win)" />
+
+        <!-- Crimson diagonal cross-out lines over Path A & Path C -->
+        <line
+          id="strike-a"
+          x1="604"
+          y1="374"
+          x2="1166"
+          y2="218"
+          stroke="#A62626"
+          stroke-width="4"
+          stroke-linecap="square"
+        />
+        <line
+          id="strike-c"
+          x1="604"
+          y1="874"
+          x2="1166"
+          y2="718"
+          stroke="#A62626"
+          stroke-width="4"
+          stroke-linecap="square"
+        />
+      </svg>
+
+      <!-- Col 1: INPUT TASK -->
+      <section id="node-root" class="node-root">
+        <div class="node-kicker">00 // INPUT TASK</div>
+        <div class="node-root-text" data-var-text="root-task">优化分布式系统 P99 延迟</div>
+      </section>
+
+      <!-- Col 2: PATH A (Pruned at 1.8s) -->
+      <article id="path-a" class="path-card">
+        <div class="path-head">
+          <span class="path-id">PATH A // HEURISTIC</span>
+          <span class="path-score">SCORE 0.24</span>
+        </div>
+        <div class="path-body">全量内存缓存 · 存在 OOM 溢出风险</div>
+        <div id="stamp-a" class="pruned-stamp">× PRUNED</div>
+      </article>
+
+      <!-- Col 2: PATH B (Winner illuminates at 2.6s) -->
+      <article id="path-b" class="path-card">
+        <div id="path-b-win-frame" class="path-b-win-frame"></div>
+        <div id="path-b-badge" class="path-b-badge">OPTIMAL</div>
+        <div class="path-head">
+          <span id="path-b-id" class="path-id">PATH B // VERIFIED</span>
+          <span id="path-b-score" class="path-score">SCORE 0.96</span>
+        </div>
+        <div class="path-body" data-var-text="winning-step">分层索引 + 异步批处理收敛</div>
+      </article>
+
+      <!-- Col 2: PATH C (Pruned at 2.2s) -->
+      <article id="path-c" class="path-card">
+        <div class="path-head">
+          <span class="path-id">PATH C // BRUTE FORCE</span>
+          <span class="path-score">SCORE 0.41</span>
+        </div>
+        <div class="path-body">同步分布式锁 · 吞吐量骤降 68%</div>
+        <div id="stamp-c" class="pruned-stamp">× PRUNED</div>
+      </article>
+
+      <!-- Col 3: VERIFIED SOLUTION -->
+      <aside id="solution-box" class="solution-box">
+        <div class="solution-banner">
+          <span>✓ VERIFIED SOLUTION</span>
+        </div>
+        <div class="solution-content">
+          <div class="solution-answer" data-var-text="final-answer">P99 延迟降至 18ms · 零锁竞争</div>
+          <div class="solution-meter-track">
+            <div id="solution-meter-fill" class="solution-meter-fill"></div>
+          </div>
+        </div>
+        <div class="solution-meta">CONFIDENCE 99.4% // PASS</div>
+      </aside>
+
+      <!-- Technical Footer -->
+      <footer id="footer-bar" class="footer-bar">
+        <div class="phase-rail">
+          <span id="ph-1" class="phase-item is-active">01 EXPAND</span>
+          <span>/</span>
+          <span id="ph-2" class="phase-item">02 PRUNE</span>
+          <span>/</span>
+          <span id="ph-3" class="phase-item">03 VERIFY</span>
+        </div>
+        <div>SCALE 1:1 · COT-SOLVER // 1920×1080</div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-reasoning-chain-tree";
+
+      function prepPath(selector) {
+        const el = document.querySelector(selector);
+        const len = el.getTotalLength();
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        return { el, len };
+      }
+
+      const branchTrunk = prepPath("#branch-trunk");
+      const branchA = prepPath("#branch-a");
+      const branchB = prepPath("#branch-b");
+      const branchC = prepPath("#branch-c");
+      const winLeft = prepPath("#win-conduit-left");
+      const winRight = prepPath("#win-conduit-right");
+      const strikeA = prepPath("#strike-a");
+      const strikeC = prepPath("#strike-c");
+
+      const statusLabel = document.getElementById("status-label");
+      const statusDot = document.getElementById("status-dot");
+      const statusPill = document.getElementById("status-pill");
+      const ph1 = document.getElementById("ph-1");
+      const ph2 = document.getElementById("ph-2");
+      const ph3 = document.getElementById("ph-3");
+
+      // Deterministic initial states outside timeline
+      gsap.set("#drafting-frame", { opacity: 0 });
+      gsap.set(["#header-bar", "#footer-bar"], { opacity: 0 });
+      gsap.set("#node-root", { opacity: 0, x: -28 });
+      gsap.set(["#junc-root", "#junc-split", "#junc-a", "#junc-b", "#junc-c", "#junc-b-out"], {
+        scale: 0,
+        transformOrigin: "center center"
+      });
+      gsap.set(["#path-a", "#path-b", "#path-c"], { opacity: 0, x: -24 });
+      gsap.set(["#stub-a", "#stub-c"], { opacity: 0 });
+      gsap.set(["#stamp-a", "#stamp-c"], { opacity: 0, scale: 1.55, rotation: -12 });
+      gsap.set(["#path-b-win-frame", "#path-b-badge"], { opacity: 0 });
+      gsap.set("#path-b-badge", { y: 10 });
+      gsap.set("#win-arrow-head", { opacity: 0, scale: 0.4, transformOrigin: "center center" });
+      gsap.set("#solution-box", { opacity: 0, x: 36, scale: 0.96 });
+      gsap.set("#solution-meter-fill", { scaleX: 0 });
+
+      const statusState = { phase: 0 };
+      function applyPhase(p) {
+        const idx = Math.round(p);
+        ph1.classList.remove("is-active", "is-win");
+        ph2.classList.remove("is-active", "is-win");
+        ph3.classList.remove("is-active", "is-win");
+
+        if (idx === 0) {
+          statusLabel.textContent = "BRANCHING";
+          statusDot.style.background = "#181A18";
+          statusPill.style.borderColor = "#181A18";
+          statusPill.style.color = "#181A18";
+          ph1.classList.add("is-active");
+        } else if (idx === 1) {
+          statusLabel.textContent = "PRUNING";
+          statusDot.style.background = "#A62626";
+          statusPill.style.borderColor = "#A62626";
+          statusPill.style.color = "#A62626";
+          ph2.classList.add("is-active");
+        } else {
+          statusLabel.textContent = "VERIFIED";
+          statusDot.style.background = "var(--color-win)";
+          statusPill.style.borderColor = "var(--color-win)";
+          statusPill.style.color = "var(--color-win)";
+          ph3.classList.add("is-win");
+        }
+      }
+      applyPhase(0);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.35s: Technical sheet frame, header/footer, and INPUT TASK root node
+      tl.fromTo("#drafting-frame", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.0);
+      tl.fromTo(["#header-bar", "#footer-bar"], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.05);
+      tl.fromTo("#node-root", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+      tl.fromTo("#junc-root", { scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(2)" }, 0.25);
+
+      // 0.30 - 1.40s: Tree branches draw outward + 3 candidate paths unfold
+      tl.fromTo(branchTrunk.el, { strokeDashoffset: branchTrunk.len }, { strokeDashoffset: 0, duration: 0.22, ease: "power2.inOut" }, 0.3);
+      tl.fromTo("#junc-split", { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, 0.48);
+
+      tl.fromTo(branchA.el, { strokeDashoffset: branchA.len }, { strokeDashoffset: 0, duration: 0.48, ease: "power2.out" }, 0.52);
+      tl.fromTo(branchB.el, { strokeDashoffset: branchB.len }, { strokeDashoffset: 0, duration: 0.34, ease: "power2.out" }, 0.62);
+      tl.fromTo(branchC.el, { strokeDashoffset: branchC.len }, { strokeDashoffset: 0, duration: 0.48, ease: "power2.out" }, 0.72);
+
+      tl.fromTo("#junc-a", { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, 0.88);
+      tl.fromTo("#path-a", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.88);
+      tl.fromTo("#stub-a", { opacity: 0 }, { opacity: 0.55, duration: 0.25, ease: "power1.out" }, 1.15);
+
+      tl.fromTo("#junc-b", { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, 0.96);
+      tl.fromTo("#path-b", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.96);
+
+      tl.fromTo("#junc-c", { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, 1.08);
+      tl.fromTo("#path-c", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 1.08);
+      tl.fromTo("#stub-c", { opacity: 0 }, { opacity: 0.55, duration: 0.25, ease: "power1.out" }, 1.28);
+
+      // 1.80s: PATH A evaluates -> crimson strike + PRUNED stamp + dims to 0.35
+      tl.fromTo(
+        statusState,
+        { phase: 0 },
+        { phase: 1, duration: 0.01, immediateRender: false, onUpdate: () => applyPhase(statusState.phase) },
+        1.78
+      );
+      tl.fromTo(strikeA.el, { strokeDashoffset: strikeA.len }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.inOut" }, 1.8);
+      tl.fromTo(
+        "#stamp-a",
+        { opacity: 0, scale: 1.55, rotation: -12 },
+        { opacity: 1, scale: 1, rotation: -6, duration: 0.26, ease: "back.out(1.7)" },
+        1.88
+      );
+      tl.fromTo(
+        ["#path-a", "#branch-a", "#junc-a", "#stub-a"],
+        { opacity: 1 },
+        { opacity: 0.35, duration: 0.3, ease: "power2.out", immediateRender: false },
+        1.98
+      );
+      tl.fromTo(strikeA.el, { opacity: 1 }, { opacity: 0.45, duration: 0.3, immediateRender: false }, 1.98);
+
+      // 2.20s: PATH C evaluates -> crimson strike + PRUNED stamp + dims to 0.35
+      tl.fromTo(strikeC.el, { strokeDashoffset: strikeC.len }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.inOut" }, 2.2);
+      tl.fromTo(
+        "#stamp-c",
+        { opacity: 0, scale: 1.55, rotation: -12 },
+        { opacity: 1, scale: 1, rotation: -6, duration: 0.26, ease: "back.out(1.7)" },
+        2.28
+      );
+      tl.fromTo(
+        ["#path-c", "#branch-c", "#junc-c", "#stub-c"],
+        { opacity: 1 },
+        { opacity: 0.35, duration: 0.3, ease: "power2.out", immediateRender: false },
+        2.38
+      );
+      tl.fromTo(strikeC.el, { opacity: 1 }, { opacity: 0.45, duration: 0.3, immediateRender: false }, 2.38);
+
+      // 2.60 - 3.90s: PATH B illuminates in crisp ultramarine and flows into VERIFIED SOLUTION
+      tl.fromTo(
+        statusState,
+        { phase: 1 },
+        { phase: 2, duration: 0.01, immediateRender: false, onUpdate: () => applyPhase(statusState.phase) },
+        2.6
+      );
+      tl.fromTo(winLeft.el, { strokeDashoffset: winLeft.len }, { strokeDashoffset: 0, duration: 0.35, ease: "power2.inOut" }, 2.6);
+      tl.fromTo("#path-b-win-frame", { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.out" }, 2.72);
+      tl.fromTo("#path-b-badge", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(1.6)" }, 2.8);
+      tl.fromTo(["#path-b-id", "#path-b-score"], { color: "#181A18" }, { color: "var(--color-win)", duration: 0.28, immediateRender: false }, 2.75);
+
+      tl.fromTo("#junc-b-out", { scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.98);
+      tl.fromTo(winRight.el, { strokeDashoffset: winRight.len }, { strokeDashoffset: 0, duration: 0.4, ease: "power2.inOut" }, 3.02);
+      tl.fromTo("#win-arrow-head", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)" }, 3.36);
+
+      tl.fromTo(
+        "#solution-box",
+        { opacity: 0, x: 36, scale: 0.96 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+        3.35
+      );
+      tl.fromTo(
+        "#solution-meter-fill",
+        { scaleX: 0 },
+        { scaleX: 0.994, duration: 0.45, ease: "power3.out" },
+        3.55
+      );
+
+      // Hold cleanly from 4.10s to 6.00s
+      tl.to({}, { duration: 1.9 }, 4.1);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
