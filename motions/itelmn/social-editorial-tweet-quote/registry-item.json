@@ -1,0 +1,39 @@
+{
+  "name": "social-editorial-tweet-quote",
+  "type": "hyperframes:block",
+  "title": "杂志感社媒金句爆款卡",
+  "description": "Print Magazine x Social Post editorial broadsheet card on warm archival cream (#F5F2EA) with stark 2.5px #141413 ink framing, verified author masthead, monumental 62px quote with animated terracotta (#B84A27) key-phrase highlight, and live rolling 3-column engagement counters.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "editorial",
+    "quote",
+    "tweet",
+    "magazine",
+    "print",
+    "typography",
+    "counters"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-editorial-tweet-quote.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

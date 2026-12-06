@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"author-name","type":"string","label":"作者名称","default":"林知行"},
+    {"id":"handle","type":"string","label":"社媒账号","default":"@创作者"},
+    {"id":"post-text","type":"string","label":"金句正文（可用【】包裹重点词）","default":"真正拉开差距的从来不是工具本身，而是你把复杂问题提炼成【一眼看懂的叙事能力】。"},
+    {"id":"likes","type":"number","label":"点赞数量","default":4280},
+    {"id":"bookmarks","type":"number","label":"收藏数量","default":9620},
+    {"id":"color-accent","type":"color","label":"赤陶强调色","default":"#B84A27"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杂志感社媒金句爆款卡 · Editorial Tweet Quote</title>
+  <style>
+    :root {
+      --paper-cream: #F5F2EA;
+      --paper-warm: #EDE7D9;
+      --ink-black: #141413;
+      --ink-muted: #57534E;
+      --ink-soft: #78716C;
+      --color-accent: #B84A27;
+      --rule-light: rgba(20, 20, 19, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-cream);
+      color: var(--ink-black);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 84% 70% at 18% 14%, rgba(255, 255, 255, 0.55) 0%, rgba(245, 242, 234, 0) 64%),
+        radial-gradient(ellipse 74% 68% at 86% 88%, rgba(184, 74, 39, 0.065) 0%, rgba(245, 242, 234, 0) 62%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(20, 20, 19, 0.012) 0px,
+          rgba(20, 20, 19, 0.012) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        var(--paper-cream);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Subtle editorial baseline paper grid */
+    .paper-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    /* Print registration crop marks outside the main 2.5px ink frame */
+    .crop-mark {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+    }
+    .crop-mark::before,
+    .crop-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--ink-black);
+    }
+    .crop-mark::before { left: 12px; top: 0; width: 2px; height: 26px; }
+    .crop-mark::after { left: 0; top: 12px; width: 26px; height: 2px; }
+    .crop-mark.cm-tl { left: 20px; top: 18px; }
+    .crop-mark.cm-tr { right: 20px; top: 18px; }
+    .crop-mark.cm-bl { left: 20px; bottom: 18px; }
+    .crop-mark.cm-br { right: 20px; bottom: 18px; }
+
+    /* Stark 2.5px #141413 Editorial Ink Frame */
+    .editorial-frame {
+      position: absolute;
+      left: 64px;
+      top: 56px;
+      width: 1792px;
+      height: 968px;
+      border: 2.5px solid var(--ink-black);
+      background: rgba(245, 242, 234, 0.86);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ================= TOP EDITORIAL MASTHEAD ================= */
+    .masthead {
+      position: relative;
+      height: 188px;
+      padding: 0 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .masthead-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--ink-black);
+      transform-origin: left center;
+    }
+
+    .author-cluster {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .monogram-seal {
+      width: 96px;
+      height: 96px;
+      border: 2.5px solid var(--ink-black);
+      background: var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .monogram-seal-accent {
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 22px;
+      height: 22px;
+      background: var(--color-accent);
+      border: 2px solid var(--paper-cream);
+    }
+
+    .author-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .author-name-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .author-name {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-black);
+      line-height: 1.05;
+    }
+
+    .verified-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border: 2px solid var(--color-accent);
+      background: rgba(184, 74, 39, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      line-height: 1;
+    }
+
+    .handle-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+
+    .issue-cluster {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .issue-meta {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .issue-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-black);
+    }
+
+    .issue-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .issue-index-box {
+      width: 96px;
+      height: 96px;
+      background: var(--color-accent);
+      color: var(--paper-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    /* ================= MAIN MONUMENTAL QUOTE ARENA ================= */
+    .quote-arena {
+      flex: 1;
+      padding: 58px 84px 48px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .quote-top-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 42px;
+    }
+
+    .quote-glyph {
+      flex-shrink: 0;
+      margin-top: 8px;
+    }
+
+    .quote-body-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quote-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 62px;
+      font-weight: 700;
+      line-height: 1.44;
+      letter-spacing: -0.018em;
+      color: var(--ink-black);
+      word-break: break-word;
+    }
+
+    .quote-highlight {
+      position: relative;
+      display: inline-block;
+      padding: 2px 14px 4px 14px;
+      margin: 0 4px;
+      vertical-align: baseline;
+    }
+
+    .hl-bg {
+      position: absolute;
+      inset: 2px 0 0 0;
+      background: var(--color-accent);
+      transform-origin: left center;
+      z-index: 0;
+    }
+
+    .hl-text {
+      position: relative;
+      z-index: 1;
+      color: var(--paper-cream);
+    }
+
+    .editorial-footnote {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule-light);
+    }
+
+    .footnote-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footnote-bar {
+      width: 44px;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .footnote-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .footnote-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-black);
+    }
+
+    /* ================= BOTTOM 3-COLUMN ENGAGEMENT STRIP ================= */
+    .engagement-strip {
+      position: relative;
+      height: 196px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      background: rgba(237, 231, 217, 0.45);
+    }
+
+    .strip-top-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: var(--ink-black);
+      transform-origin: left center;
+      z-index: 3;
+    }
+
+    .metric-col {
+      position: relative;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .metric-divider {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--ink-black);
+      transform-origin: top center;
+    }
+
+    .metric-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .metric-icon-box {
+      width: 58px;
+      height: 58px;
+      border: 2px solid var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-cream);
+      flex-shrink: 0;
+    }
+
+    .metric-icon-box.accent-box {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+
+    .metric-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink-black);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-value.accent-val {
+      color: var(--color-accent);
+    }
+
+    .metric-meter {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: rgba(20, 20, 19, 0.08);
+    }
+
+    .metric-meter-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--ink-black);
+      transform-origin: left center;
+    }
+
+    .metric-meter-fill.accent-fill {
+      background: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-editorial-tweet-quote"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-editorial" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="paper-grid"></div>
+
+      <div class="crop-mark cm-tl"></div>
+      <div class="crop-mark cm-tr"></div>
+      <div class="crop-mark cm-bl"></div>
+      <div class="crop-mark cm-br"></div>
+
+      <div id="editorial-frame" class="editorial-frame">
+        <!-- TOP EDITORIAL AUTHOR MASTHEAD -->
+        <div class="masthead">
+          <div id="author-cluster" class="author-cluster">
+            <div class="monogram-seal" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+                <rect x="6" y="6" width="40" height="40" stroke="#F5F2EA" stroke-width="2.5" />
+                <path d="M16 36V16H24.5L36 30.5V16" stroke="#F5F2EA" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" />
+                <circle cx="36" cy="36" r="3" fill="#B84A27" id="monogram-dot" />
+              </svg>
+              <div class="monogram-seal-accent"></div>
+            </div>
+            <div class="author-meta">
+              <div class="author-name-row">
+                <div id="author-name-el" class="author-name" data-var-text="author-name">林知行</div>
+                <div id="verified-stamp" class="verified-stamp">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12.5L9.8 17.2L19 7.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" />
+                  </svg>
+                  <span>VERIFIED</span>
+                </div>
+              </div>
+              <div id="handle-line" class="handle-line">
+                <span id="handle-el" data-var-text="handle">@创作者</span> · VERIFIED COLUMNIST
+              </div>
+            </div>
+          </div>
+
+          <div id="issue-cluster" class="issue-cluster">
+            <div class="issue-meta">
+              <div class="issue-kicker">SOCIAL ARCHIVE</div>
+              <div class="issue-date">VOL.04 · 2026.10</div>
+            </div>
+            <div class="issue-index-box">01</div>
+          </div>
+
+          <div id="masthead-rule" class="masthead-rule"></div>
+        </div>
+
+        <!-- MONUMENTAL 62PX QUOTE BROADSHEET -->
+        <div class="quote-arena">
+          <div class="quote-top-row">
+            <div id="quote-glyph" class="quote-glyph" aria-hidden="true">
+              <svg width="96" height="82" viewBox="0 0 96 82" fill="none">
+                <path
+                  d="M0 44.5C0 21.5 14.2 6.8 36.4 0L41.8 12.2C27.2 17.5 21.4 26.8 20.6 38.2H39.5V82H0V44.5ZM54.5 44.5C54.5 21.5 68.7 6.8 90.9 0L96 12.2C81.7 17.5 75.9 26.8 75.1 38.2H94V82H54.5V44.5Z"
+                  fill="#B84A27"
+                  id="quote-glyph-path"
+                />
+              </svg>
+            </div>
+            <div id="quote-body-wrap" class="quote-body-wrap">
+              <div id="quote-text" class="quote-text" data-var-text="post-text"></div>
+            </div>
+          </div>
+
+          <div id="editorial-footnote" class="editorial-footnote">
+            <div class="footnote-left">
+              <div id="footnote-bar" class="footnote-bar"></div>
+              <div class="footnote-label">EDITOR'S DISPATCH · 高传播金句摘录</div>
+            </div>
+            <div class="footnote-tag">PRINT EDITION</div>
+          </div>
+        </div>
+
+        <!-- BOTTOM 3-COLUMN HAIRLINE ENGAGEMENT STRIP -->
+        <div class="engagement-strip">
+          <div id="strip-top-rule" class="strip-top-rule"></div>
+
+          <!-- Col 1: Likes -->
+          <div class="metric-col">
+            <div id="m-content-1" class="metric-left">
+              <div class="metric-icon-box" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <path d="M14 23.8L12.3 22.2C6.4 16.9 2.5 13.4 2.5 9.1C2.5 5.6 5.3 3 8.8 3C10.8 3 12.7 3.9 14 5.4C15.3 3.9 17.2 3 19.2 3C22.7 3 25.5 5.6 25.5 9.1C25.5 13.4 21.6 16.9 15.7 22.2L14 23.8Z" stroke="#141413" stroke-width="2.4" stroke-linejoin="miter" />
+                </svg>
+              </div>
+              <div class="metric-label">赞</div>
+            </div>
+            <div id="likes-val" class="metric-value">0</div>
+            <div class="metric-meter"><div id="meter-1" class="metric-meter-fill"></div></div>
+          </div>
+
+          <!-- Col 2: Reposts -->
+          <div class="metric-col">
+            <div id="metric-div-1" class="metric-divider"></div>
+            <div id="m-content-2" class="metric-left">
+              <div class="metric-icon-box" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <path d="M19 5L24 10L19 15" stroke="#141413" stroke-width="2.4" stroke-linecap="square" />
+                  <path d="M4 14V10H23" stroke="#141413" stroke-width="2.4" stroke-linecap="square" />
+                  <path d="M9 23L4 18L9 13" stroke="#141413" stroke-width="2.4" stroke-linecap="square" />
+                  <path d="M24 14V18H5" stroke="#141413" stroke-width="2.4" stroke-linecap="square" />
+                </svg>
+              </div>
+              <div class="metric-label">转发</div>
+            </div>
+            <div id="reposts-val" class="metric-value">0</div>
+            <div class="metric-meter"><div id="meter-2" class="metric-meter-fill"></div></div>
+          </div>
+
+          <!-- Col 3: Bookmarks (Terracotta Accent Hero) -->
+          <div class="metric-col">
+            <div id="metric-div-2" class="metric-divider"></div>
+            <div id="m-content-3" class="metric-left">
+              <div class="metric-icon-box accent-box" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                  <path d="M5.5 3.5H20.5V23L13 18.2L5.5 23V3.5Z" stroke="#F5F2EA" stroke-width="2.4" stroke-linejoin="miter" />
+                </svg>
+              </div>
+              <div class="metric-label">收藏</div>
+            </div>
+            <div id="bookmarks-val" class="metric-value accent-val">0</div>
+            <div class="metric-meter"><div id="meter-3" class="metric-meter-fill accent-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "social-editorial-tweet-quote";
+      const vars = window.__variables || {};
+
+      const authorName = vars["author-name"] || "林知行";
+      const handleRaw = vars["handle"] || "@创作者";
+      const handle = handleRaw.startsWith("@") ? handleRaw : "@" + handleRaw;
+      const postText = vars["post-text"] || "真正拉开差距的从来不是工具本身，而是你把复杂问题提炼成【一眼看懂的叙事能力】。";
+      const targetLikes = Number(vars["likes"] !== undefined ? vars["likes"] : 4280) || 4280;
+      const targetBookmarks = Number(vars["bookmarks"] !== undefined ? vars["bookmarks"] : 9620) || 9620;
+      const targetReposts = 1840;
+      const colorAccent = vars["color-accent"] || "#B84A27";
+
+      document.documentElement.style.setProperty("--color-accent", colorAccent);
+      document.getElementById("monogram-dot").setAttribute("fill", colorAccent);
+      document.getElementById("quote-glyph-path").setAttribute("fill", colorAccent);
+
+      document.getElementById("author-name-el").textContent = authorName;
+      document.getElementById("handle-el").textContent = handle;
+
+      // Render post text with terracotta highlighted key phrase
+      const quoteEl = document.getElementById("quote-text");
+      quoteEl.textContent = "";
+
+      function appendSegment(parent, text) {
+        if (text) {
+          parent.appendChild(document.createTextNode(text));
+        }
+      }
+
+      const bracketMatch = postText.match(/^([\s\S]*?)【([^】]+)】([\s\S]*)$/);
+      let beforeText = "";
+      let keyPhrase = "";
+      let afterText = "";
+
+      if (bracketMatch) {
+        beforeText = bracketMatch[1];
+        keyPhrase = bracketMatch[2];
+        afterText = bracketMatch[3];
+      } else {
+        // Fallback: highlight the concluding clause cleanly
+        const splitIdx = Math.max(
+          postText.lastIndexOf("，"),
+          postText.lastIndexOf(","),
+          Math.floor(postText.length * 0.62)
+        );
+        beforeText = postText.slice(0, splitIdx + (postText[splitIdx] === "，" || postText[splitIdx] === "," ? 1 : 0));
+        keyPhrase = postText.slice(beforeText.length);
+      }
+
+      appendSegment(quoteEl, beforeText);
+      if (keyPhrase) {
+        const hlWrap = document.createElement("span");
+        hlWrap.className = "quote-highlight";
+        const hlBg = document.createElement("span");
+        hlBg.id = "hl-bg";
+        hlBg.className = "hl-bg";
+        const hlText = document.createElement("span");
+        hlText.id = "hl-text";
+        hlText.className = "hl-text";
+        hlText.textContent = keyPhrase;
+        hlWrap.appendChild(hlBg);
+        hlWrap.appendChild(hlText);
+        quoteEl.appendChild(hlWrap);
+      }
+      appendSegment(quoteEl, afterText);
+
+      function formatInt(n) {
+        return Math.round(n).toLocaleString("en-US");
+      }
+
+      const likesEl = document.getElementById("likes-val");
+      const repostsEl = document.getElementById("reposts-val");
+      const bookmarksEl = document.getElementById("bookmarks-val");
+
+      const counters = { likes: 0, reposts: 0, bookmarks: 0 };
+
+      // Deterministic initial states via gsap.set
+      gsap.set("#editorial-frame", { opacity: 0, scale: 0.985, transformOrigin: "center center" });
+      gsap.set("#masthead-rule", { scaleX: 0 });
+      gsap.set("#author-cluster", { opacity: 0, y: 20 });
+      gsap.set("#issue-cluster", { opacity: 0, y: 20 });
+      gsap.set("#verified-stamp", { opacity: 0, scale: 0.88 });
+
+      gsap.set("#quote-glyph", { opacity: 0, y: -18, scale: 0.9 });
+      gsap.set("#quote-body-wrap", { opacity: 0, y: 28 });
+      if (document.getElementById("hl-bg")) {
+        gsap.set("#hl-bg", { scaleX: 0 });
+        gsap.set("#hl-text", { color: "#141413" });
+      }
+
+      gsap.set("#editorial-footnote", { opacity: 0, y: 16 });
+      gsap.set("#footnote-bar", { scaleX: 0 });
+
+      gsap.set("#strip-top-rule", { scaleX: 0 });
+      gsap.set(["#metric-div-1", "#metric-div-2"], { scaleY: 0 });
+      gsap.set(["#m-content-1", "#m-content-2", "#m-content-3"], { opacity: 0, y: 22 });
+      gsap.set([likesEl, repostsEl, bookmarksEl], { opacity: 0, y: 18 });
+      gsap.set(["#meter-1", "#meter-2", "#meter-3"], { scaleX: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Stark 2.5px ink frame & masthead lock in
+      tl.to("#editorial-frame", { opacity: 1, scale: 1, duration: 0.36, ease: "power3.out" }, 0.02);
+      tl.to("#masthead-rule", { scaleX: 1, duration: 0.44, ease: "power3.inOut" }, 0.12);
+      tl.to(["#author-cluster", "#issue-cluster"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.42,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 0.18);
+      tl.to("#verified-stamp", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 0.38);
+
+      // 0.52 - 1.38s: Monumental 62px quote & terracotta key-phrase ink highlight sweep
+      tl.to("#quote-glyph", { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, 0.52);
+      tl.to("#quote-body-wrap", { opacity: 1, y: 0, duration: 0.52, ease: "power3.out" }, 0.60);
+
+      if (document.getElementById("hl-bg")) {
+        tl.to("#hl-bg", { scaleX: 1, duration: 0.46, ease: "power3.inOut" }, 0.98);
+        tl.to("#hl-text", { color: "#F5F2EA", duration: 0.24, ease: "power2.out" }, 1.06);
+      }
+
+      tl.to("#editorial-footnote", { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 1.12);
+      tl.to("#footnote-bar", { scaleX: 1, duration: 0.36, ease: "power3.out" }, 1.18);
+
+      // 1.24 - 1.50s: Bottom 3-column hairline engagement strip unfolds
+      tl.to("#strip-top-rule", { scaleX: 1, duration: 0.42, ease: "power3.inOut" }, 1.24);
+      tl.to(["#metric-div-1", "#metric-div-2"], {
+        scaleY: 1,
+        duration: 0.34,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 1.32);
+      tl.to(["#m-content-1", "#m-content-2", "#m-content-3"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.34,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 1.34);
+      tl.to([likesEl, repostsEl, bookmarksEl], {
+        opacity: 1,
+        y: 0,
+        duration: 0.34,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 1.36);
+
+      // 1.40 - 3.20s: Live tabular engagement counters roll up cleanly
+      tl.to(counters, {
+        likes: targetLikes,
+        duration: 1.8,
+        ease: "power3.out",
+        onUpdate: function () {
+          likesEl.textContent = formatInt(counters.likes);
+        }
+      }, 1.40);
+
+      tl.to(counters, {
+        reposts: targetReposts,
+        duration: 1.8,
+        ease: "power3.out",
+        onUpdate: function () {
+          repostsEl.textContent = formatInt(counters.reposts);
+        }
+      }, 1.40);
+
+      tl.to(counters, {
+        bookmarks: targetBookmarks,
+        duration: 1.8,
+        ease: "power3.out",
+        onUpdate: function () {
+          bookmarksEl.textContent = formatInt(counters.bookmarks);
+        }
+      }, 1.40);
+
+      // Synchronized bottom hairline progress meters
+      tl.to("#meter-1", { scaleX: 0.72, duration: 1.8, ease: "power3.out" }, 1.40);
+      tl.to("#meter-2", { scaleX: 0.48, duration: 1.8, ease: "power3.out" }, 1.40);
+      tl.to("#meter-3", { scaleX: 1, duration: 1.8, ease: "power3.out" }, 1.40);
+
+      // Subtle tactile settle pulse on bookmarks hero at 3.20s
+      tl.fromTo(
+        bookmarksEl,
+        { scale: 1.06 },
+        { scale: 1, duration: 0.2, ease: "power2.out", immediateRender: false },
+        3.20
+      );
+
+      // Museum-steady hold 3.40 - 5.50s (exact 5.5s timeline anchor)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
