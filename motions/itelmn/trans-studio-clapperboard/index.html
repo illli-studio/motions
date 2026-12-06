@@ -1,0 +1,657 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"prod-name","type":"string","label":"Production Title","default":"UI2V 100 PACK"},
+    {"id":"scene-num","type":"string","label":"Scene Number","default":"08"},
+    {"id":"take-num","type":"string","label":"Take Number","default":"01"},
+    {"id":"director-name","type":"string","label":"Director Name","default":"CREATOR STUDIO"},
+    {"id":"color-accent","type":"color","label":"Slate Sync Accent","default":"#F59E0B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-studio-clapperboard</title>
+    <style>
+      :root {
+        --color-accent: #f59e0b;
+        --color-void: #0b0c0e;
+        --color-slate: #18191b;
+        --color-slate-deep: #121315;
+        --color-ivory: #f2efe9;
+        --color-chalk: #f7f6f2;
+        --color-chalk-line: rgba(242, 239, 233, 0.85);
+        --color-chalk-muted: #9ca3af;
+        --color-steel: #2c2f34;
+        --color-steel-light: #4a4f57;
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-void);
+        font-family: var(--font-sans);
+        color: var(--color-chalk);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-void);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--color-void);
+      }
+
+      /* Full-bleed Cinema Production Slate Unit */
+      .slate-board {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        background: var(--color-slate);
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+      }
+
+      /* Top Clapper Stick Assembly (224px total height) */
+      .clapper-head {
+        position: relative;
+        width: 1920px;
+        height: 224px;
+        background: var(--color-slate-deep);
+        flex-shrink: 0;
+        border-bottom: 4px solid var(--color-chalk-line);
+      }
+
+      .clap-stick {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        height: 110px;
+        overflow: hidden;
+      }
+
+      /* Hinged Upper Clapper Stick */
+      .clap-stick-top {
+        top: 0;
+        border-bottom: 3px solid #0a0b0d;
+        background-image: repeating-linear-gradient(
+          -55deg,
+          var(--color-ivory) 0px,
+          var(--color-ivory) 118px,
+          #121315 118px,
+          #121315 236px
+        );
+        z-index: 4;
+        will-change: transform;
+      }
+
+      /* Fixed Lower Clapper Stick (Opposing Chevron Angle) */
+      .clap-stick-bottom {
+        top: 110px;
+        height: 110px;
+        border-top: 2px solid rgba(255, 255, 255, 0.12);
+        background-image: repeating-linear-gradient(
+          55deg,
+          var(--color-ivory) 0px,
+          var(--color-ivory) 118px,
+          #121315 118px,
+          #121315 236px
+        );
+        z-index: 2;
+      }
+
+      /* Machined Steel Hinge Bracket on Left */
+      .hinge-bracket {
+        position: absolute;
+        top: 16px;
+        left: 20px;
+        width: 112px;
+        height: 192px;
+        background: linear-gradient(135deg, #35383e 0%, #1d1f23 100%);
+        border: 3px solid #525760;
+        border-radius: 6px;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 0;
+      }
+
+      .hinge-rivet {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #8f96a3, #2b2e33 70%);
+        border: 2px solid #141518;
+      }
+
+      .hinge-notch {
+        width: 48px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--color-accent);
+      }
+
+      /* Matte Slate Chalk-Grid Body (856px height) */
+      .slate-body {
+        position: relative;
+        width: 1920px;
+        height: 856px;
+        padding: 44px 80px 52px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.03), transparent 60%),
+          var(--color-slate);
+      }
+
+      .chalk-rule-h {
+        width: 100%;
+        height: 3px;
+        background: var(--color-chalk-line);
+        transform-origin: left center;
+      }
+
+      .chalk-rule-v {
+        width: 3px;
+        height: 100%;
+        background: var(--color-chalk-line);
+        transform-origin: top center;
+        flex-shrink: 0;
+      }
+
+      .field-label {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        color: var(--color-chalk-muted);
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .text-mask {
+        overflow: hidden;
+      }
+
+      /* Row 1: PROD. */
+      .row-prod {
+        height: 184px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 8px;
+      }
+
+      .prod-left {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-width: 1360px;
+      }
+
+      .prod-value {
+        font-size: 86px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--color-chalk);
+        line-height: 1.05;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .prod-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .slate-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 22px;
+        border: 2px solid var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--color-accent);
+        line-height: 1;
+      }
+
+      .slate-fps {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        color: var(--color-chalk-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Row 2: SCENE | TAKE | SYNC */
+      .row-numbers {
+        height: 318px;
+        display: flex;
+        align-items: stretch;
+      }
+
+      .num-cell {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px 36px;
+      }
+
+      .cell-scene {
+        width: 38%;
+        padding-left: 8px;
+      }
+
+      .cell-take {
+        width: 34%;
+      }
+
+      .cell-sync {
+        width: 28%;
+        padding-right: 8px;
+      }
+
+      .big-num {
+        font-family: var(--font-mono);
+        font-size: 164px;
+        font-weight: 800;
+        line-height: 0.92;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-chalk);
+      }
+
+      .big-num.accent {
+        color: var(--color-accent);
+      }
+
+      .sync-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: auto;
+      }
+
+      .sync-main {
+        font-family: var(--font-mono);
+        font-size: 56px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--color-chalk);
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sync-sub {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: var(--color-chalk-muted);
+        line-height: 1.1;
+      }
+
+      /* Row 3: DIRECTOR | COLOR BARS */
+      .row-footer {
+        height: 210px;
+        display: flex;
+        align-items: stretch;
+      }
+
+      .director-cell {
+        width: 66%;
+        padding: 26px 36px 12px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .director-value {
+        font-size: 58px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--color-chalk);
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .calib-cell {
+        width: 34%;
+        padding: 26px 8px 12px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .calib-bars {
+        display: flex;
+        width: 100%;
+        height: 54px;
+        border: 2px solid rgba(242, 239, 233, 0.35);
+        overflow: hidden;
+      }
+
+      .calib-swatch {
+        flex: 1;
+        height: 100%;
+      }
+
+      .sw-1 { background: #f2efe9; }
+      .sw-2 { background: var(--color-accent); }
+      .sw-3 { background: #38bdf8; }
+      .sw-4 { background: #22c55e; }
+      .sw-5 { background: #ef4444; }
+      .sw-6 { background: #27272a; }
+
+      /* Subtle Screen Flash Layer on Clap Impact */
+      .clap-flash {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+        pointer-events: none;
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-studio-clapperboard"
+      data-start="0"
+      data-duration="3.6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="3.6"></div>
+
+      <div id="slate-board" class="slate-board">
+        <!-- Top Hinged Clapper Sticks -->
+        <div class="clapper-head">
+          <div id="clap-stick-top" class="clap-stick clap-stick-top"></div>
+          <div class="clap-stick clap-stick-bottom"></div>
+          <div class="hinge-bracket">
+            <span class="hinge-rivet"></span>
+            <span id="hinge-notch" class="hinge-notch"></span>
+            <span class="hinge-rivet"></span>
+          </div>
+        </div>
+
+        <!-- Crisp White Chalk-Grid Slate Body -->
+        <div class="slate-body">
+          <div class="chalk-rule-h rule-h-1"></div>
+
+          <!-- Row 1: PROD. -->
+          <div class="row-prod">
+            <div class="prod-left">
+              <span class="field-label meta-label">PROD.</span>
+              <div class="text-mask">
+                <h1 id="prod-name" class="prod-value" data-var-text="prod-name">UI2V 100 PACK</h1>
+              </div>
+            </div>
+            <div id="prod-badge" class="prod-badge">
+              <div class="slate-tag">SLATE // A</div>
+              <div class="slate-fps">24/30 SYNC</div>
+            </div>
+          </div>
+
+          <div class="chalk-rule-h rule-h-2"></div>
+
+          <!-- Row 2: SCENE | TAKE | SYNC -->
+          <div class="row-numbers">
+            <div class="num-cell cell-scene">
+              <span class="field-label meta-label">SCENE</span>
+              <div class="text-mask">
+                <div id="scene-num" class="big-num" data-var-text="scene-num">08</div>
+              </div>
+            </div>
+
+            <div class="chalk-rule-v rule-v-1"></div>
+
+            <div class="num-cell cell-take">
+              <span class="field-label meta-label">TAKE</span>
+              <div class="text-mask">
+                <div id="take-num" class="big-num accent" data-var-text="take-num">01</div>
+              </div>
+            </div>
+
+            <div class="chalk-rule-v rule-v-2"></div>
+
+            <div class="num-cell cell-sync">
+              <span class="field-label meta-label">SYNC / FPS</span>
+              <div id="sync-stack" class="sync-stack">
+                <div class="sync-main">30 FPS</div>
+                <div class="sync-sub">INT · STUDIO</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chalk-rule-h rule-h-3"></div>
+
+          <!-- Row 3: DIRECTOR | COLOR CALIBRATION -->
+          <div class="row-footer">
+            <div class="director-cell">
+              <span class="field-label meta-label">DIRECTOR</span>
+              <div class="text-mask">
+                <div id="director-name" class="director-value" data-var-text="director-name">CREATOR STUDIO</div>
+              </div>
+            </div>
+
+            <div class="chalk-rule-v rule-v-3"></div>
+
+            <div class="calib-cell">
+              <span class="field-label meta-label">COLOR REF</span>
+              <div id="calib-bars" class="calib-bars">
+                <span class="calib-swatch sw-1"></span>
+                <span class="calib-swatch sw-2"></span>
+                <span class="calib-swatch sw-3"></span>
+                <span class="calib-swatch sw-4"></span>
+                <span class="calib-swatch sw-5"></span>
+                <span class="calib-swatch sw-6"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chalk-rule-h rule-h-4"></div>
+        </div>
+      </div>
+
+      <!-- Subtle Impact Screen Flash -->
+      <div id="clap-flash" class="clap-flash"></div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        var hRules = document.querySelectorAll('.chalk-rule-h');
+        var vRules = document.querySelectorAll('.chalk-rule-v');
+        var metaLabels = document.querySelectorAll('.meta-label');
+
+        // Initial states outside timeline for deterministic Frame 0
+        gsap.set('#slate-board', { yPercent: 0, y: 0 });
+        gsap.set('#clap-stick-top', { rotation: -6, transformOrigin: '76px 100%' });
+        gsap.set('#hinge-notch', { opacity: 0.75, scaleX: 1, transformOrigin: 'center center' });
+        gsap.set('#clap-flash', { opacity: 0 });
+
+        gsap.set(hRules, { scaleX: 0 });
+        gsap.set(vRules, { scaleY: 0 });
+        gsap.set(metaLabels, { opacity: 0, y: 12 });
+        gsap.set('#prod-name', { yPercent: 110, opacity: 0 });
+        gsap.set('#prod-badge', { opacity: 0, x: 24 });
+        gsap.set('#scene-num', { yPercent: 110, opacity: 0 });
+        gsap.set('#take-num', { yPercent: 110, opacity: 0 });
+        gsap.set('#sync-stack', { y: 24, opacity: 0 });
+        gsap.set('#director-name', { yPercent: 110, opacity: 0 });
+        gsap.set('#calib-bars', { scaleX: 0, transformOrigin: 'left center', opacity: 0 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.15s - 0.80s: Chalk-grid rules and metadata fields animate in cleanly
+        tl.fromTo(
+          hRules,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.42, stagger: 0.05, ease: 'power3.out' },
+          0.15
+        );
+        tl.fromTo(
+          vRules,
+          { scaleY: 0 },
+          { scaleY: 1, duration: 0.38, stagger: 0.05, ease: 'power3.out' },
+          0.24
+        );
+        tl.fromTo(
+          metaLabels,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.28, stagger: 0.03, ease: 'power2.out' },
+          0.26
+        );
+        tl.fromTo(
+          '#prod-name',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power4.out' },
+          0.3
+        );
+        tl.fromTo(
+          '#prod-badge',
+          { opacity: 0, x: 24 },
+          { opacity: 1, x: 0, duration: 0.36, ease: 'power3.out' },
+          0.36
+        );
+        tl.fromTo(
+          '#scene-num',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.4, ease: 'power4.out' },
+          0.36
+        );
+        tl.fromTo(
+          '#take-num',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.4, ease: 'power4.out' },
+          0.4
+        );
+        tl.fromTo(
+          '#sync-stack',
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' },
+          0.42
+        );
+        tl.fromTo(
+          '#director-name',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.38, ease: 'power4.out' },
+          0.42
+        );
+        tl.fromTo(
+          '#calib-bars',
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.36, ease: 'power3.out' },
+          0.44
+        );
+
+        // 0.20s - 0.72s: Hinged top clapper stick opens decisively ready to clap
+        tl.fromTo(
+          '#clap-stick-top',
+          { rotation: -6 },
+          { rotation: -20, duration: 0.52, ease: 'power2.out' },
+          0.2
+        );
+
+        // 0.75s - 1.05s: Decisive clap snap shut with subtle screen flash and tactile board recoil
+        tl.fromTo(
+          '#clap-stick-top',
+          { rotation: -20 },
+          { rotation: 0, duration: 0.22, ease: 'power4.in', immediateRender: false },
+          0.75
+        );
+
+        // Clap impact at 0.97s: subtle flash + slate recoil + accent notch flare
+        tl.fromTo(
+          '#clap-flash',
+          { opacity: 0 },
+          { opacity: 0.24, duration: 0.04, ease: 'power2.out' },
+          0.97
+        );
+        tl.fromTo(
+          '#clap-flash',
+          { opacity: 0.24 },
+          { opacity: 0, duration: 0.11, ease: 'power2.in', immediateRender: false },
+          1.01
+        );
+
+        tl.fromTo(
+          '#slate-board',
+          { y: 0 },
+          { y: 14, duration: 0.05, ease: 'power2.out' },
+          0.97
+        );
+        tl.fromTo(
+          '#slate-board',
+          { y: 14 },
+          { y: 0, duration: 0.1, ease: 'power2.out', immediateRender: false },
+          1.02
+        );
+
+        tl.fromTo(
+          '#hinge-notch',
+          { opacity: 0.75, scaleX: 1 },
+          { opacity: 1, scaleX: 1.25, duration: 0.05, ease: 'power2.out' },
+          0.97
+        );
+        tl.fromTo(
+          '#hinge-notch',
+          { opacity: 1, scaleX: 1.25 },
+          { opacity: 0.85, scaleX: 1, duration: 0.1, ease: 'power2.out', immediateRender: false },
+          1.02
+        );
+
+        // Clean steady hold: 1.10s - 2.80s
+
+        // 2.85s - 3.55s: Entire production slate slides smoothly down and off frame
+        tl.fromTo(
+          '#slate-board',
+          { yPercent: 0 },
+          { yPercent: 106, duration: 0.7, ease: 'power3.inOut', immediateRender: false },
+          2.85
+        );
+
+        // Ensure timeline spans full 3.6s duration
+        tl.to({}, { duration: 0.01 }, 3.59);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-studio-clapperboard'] = tl;
+      })();
+    </script>
+  </body>
+</html>

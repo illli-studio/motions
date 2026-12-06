@@ -1,0 +1,38 @@
+{
+  "name": "trans-studio-clapperboard",
+  "type": "hyperframes:block",
+  "title": "电影场记打板转场 (Cinema Production Clapperboard Slate)",
+  "description": "Authentic full-bleed matte-slate cinema production clapperboard with bold diagonal black/ivory hinged top sticks that open and snap shut with subtle screen flash and mechanical recoil, crisp white chalk-grid metadata fields, and a smooth downward exit slide.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 3.6,
+  "tags": [
+    "transition",
+    "clapperboard",
+    "slate",
+    "cinema",
+    "film",
+    "studio",
+    "opener"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-studio-clapperboard.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
