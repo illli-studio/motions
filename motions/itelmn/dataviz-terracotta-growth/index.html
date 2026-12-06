@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"eyebrow","type":"string","label":"顶部眉标","default":"ANNUAL COMPOUNDING · FY 2026"},
+    {"id":"headline","type":"string","label":"核心洞察标题","default":"复利拐点在第九个月彻底拉开代差"},
+    {"id":"target-value","type":"number","label":"年末目标值","default":24800,"min":0,"max":999999999,"step":1},
+    {"id":"growth-badge","type":"string","label":"增长徽章","default":"↑ 3.4× 年度增长"},
+    {"id":"callout-text","type":"string","label":"拐点标注","default":"拐点突破 ↗"},
+    {"id":"color-accent","type":"color","label":"陶土强调色","default":"#B84A27"},
+    {"id":"color-ground","type":"color","label":"底纸背景色","default":"#F2EFE7"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陶土杂志风复利增长柱线图 · Terracotta Compound Growth</title>
+  <style>
+    :root {
+      --color-ground: #F2EFE7;
+      --color-accent: #B84A27;
+      --ink-primary: #1F2421;
+      --ink-secondary: #4A524C;
+      --ink-muted: #6C746D;
+      --sage-bar: #C4C9BC;
+      --forest-flag: #233D31;
+      --hairline: rgba(31, 36, 33, 0.22);
+      --hairline-soft: rgba(31, 36, 33, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--color-ground);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--color-ground);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Subtle editorial paper warmth gradient */
+    .paper-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1200px 760px at 82% 24%, rgba(184, 74, 39, 0.045), transparent 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(31, 36, 33, 0.025) 100%);
+      pointer-events: none;
+    }
+
+    /* Architectural structural rules */
+    .rule-h {
+      position: absolute;
+      left: 80px;
+      width: 1760px;
+      height: 1px;
+      background: var(--hairline);
+      pointer-events: none;
+    }
+
+    .rule-top {
+      top: 72px;
+      transform-origin: left center;
+    }
+
+    .rule-bottom {
+      top: 1008px;
+      transform-origin: right center;
+    }
+
+    .rule-divider {
+      position: absolute;
+      left: 670px;
+      top: 72px;
+      width: 1px;
+      height: 936px;
+      background: var(--hairline);
+      transform-origin: top center;
+      pointer-events: none;
+    }
+
+    /* Editorial registration ticks */
+    .reg-mark {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: var(--ink-primary);
+      pointer-events: none;
+    }
+
+    .reg-tl { top: 69px; left: 80px; }
+    .reg-tm { top: 69px; left: 667px; background: var(--color-accent); }
+    .reg-tr { top: 69px; left: 1833px; }
+    .reg-bm { top: 1005px; left: 667px; }
+
+    /* Left editorial column: x=80..670 */
+    .col-left {
+      position: absolute;
+      left: 80px;
+      top: 72px;
+      width: 590px;
+      height: 936px;
+      padding: 46px 46px 38px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .eyebrow-dot {
+      width: 11px;
+      height: 11px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .eyebrow-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .kpi-counter {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 176px;
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: -0.055em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .growth-pill {
+      margin-top: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 26px;
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 999px;
+      background: rgba(242, 239, 231, 0.85);
+    }
+
+    .pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .pill-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .left-separator {
+      width: 100%;
+      height: 1px;
+      background: var(--hairline-soft);
+      margin: 48px 0 38px;
+      transform-origin: left center;
+    }
+
+    .editorial-headline {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .editorial-body {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .folio-meta {
+      margin-top: auto;
+      padding-top: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* Right chart column: x=670..1840 */
+    .col-right {
+      position: absolute;
+      left: 670px;
+      top: 72px;
+      width: 1170px;
+      height: 936px;
+      padding: 46px 0 32px 54px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .chart-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item-accent {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .swatch-sage {
+      background: var(--sage-bar);
+    }
+
+    .swatch-terracotta {
+      background: var(--color-accent);
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 1116px;
+      height: 774px;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 1116px;
+      height: 774px;
+      overflow: visible;
+    }
+
+    /* Forest green editorial callout flag */
+    .callout-flag {
+      position: absolute;
+      left: 446px;
+      top: 152px;
+      background: var(--forest-flag);
+      color: var(--color-ground);
+      padding: 12px 26px;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(31, 36, 33, 0.14);
+      transform-origin: right center;
+    }
+
+    .callout-flag-text {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+      color: var(--color-ground);
+      white-space: nowrap;
+    }
+
+    /* Bottom full-width 2px progress bar */
+    .bottom-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--hairline-soft);
+      overflow: hidden;
+    }
+
+    .bottom-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="dataviz-terracotta-growth"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="terracotta-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <div class="paper-wash"></div>
+
+      <!-- Structural Swiss Hairlines -->
+      <div id="rule-top" class="rule-h rule-top"></div>
+      <div id="rule-bottom" class="rule-h rule-bottom"></div>
+      <div id="rule-divider" class="rule-divider"></div>
+      <div id="reg-tl" class="reg-mark reg-tl"></div>
+      <div id="reg-tm" class="reg-mark reg-tm"></div>
+      <div id="reg-tr" class="reg-mark reg-tr"></div>
+      <div id="reg-bm" class="reg-mark reg-bm"></div>
+
+      <!-- Left Asymmetric Editorial Column -->
+      <div class="col-left">
+        <div id="eyebrow-row" class="eyebrow-row">
+          <span class="eyebrow-dot"></span>
+          <span id="eyebrow-text" class="eyebrow-text" data-var-text="eyebrow">ANNUAL COMPOUNDING · FY 2026</span>
+        </div>
+
+        <div class="kpi-block">
+          <div id="kpi-counter" class="kpi-counter">0</div>
+          <div id="growth-pill" class="growth-pill">
+            <span class="pill-dot"></span>
+            <span id="growth-badge" class="pill-text" data-var-text="growth-badge">↑ 3.4× 年度增长</span>
+          </div>
+        </div>
+
+        <div id="left-separator" class="left-separator"></div>
+
+        <h1 id="editorial-headline" class="editorial-headline" data-var-text="headline">
+          复利拐点在第九个月彻底拉开代差
+        </h1>
+        <p id="editorial-body" class="editorial-body">
+          前八个月稳步筑底，第九个月进入爆发通道，最后四个月贡献全年核心跃升。
+        </p>
+
+        <div id="folio-meta" class="folio-meta" data-layout-ignore>
+          FIG 01 · EDITORIAL COMPOUNDING INDEX / 12M
+        </div>
+      </div>
+
+      <!-- Right Chart Column -->
+      <div class="col-right">
+        <div id="chart-header" class="chart-header">
+          <div class="chart-kicker">MONTHLY TRAJECTORY</div>
+          <div class="legend-group">
+            <div class="legend-item">
+              <span class="legend-swatch swatch-sage"></span>
+              <span>蓄力期</span>
+            </div>
+            <div class="legend-item legend-item-accent">
+              <span class="legend-swatch swatch-terracotta"></span>
+              <span>爆发期</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-stage">
+          <svg
+            id="growth-svg"
+            class="chart-svg"
+            viewBox="0 0 1116 774"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Breakout Q4 subtle shaded zone (Months 9-12) -->
+            <rect
+              id="breakout-zone"
+              x="764"
+              y="72"
+              width="340"
+              height="600"
+              fill="var(--color-accent)"
+              opacity="0.065"
+            />
+
+            <!-- Horizontal architectural grid lines + Y-axis labels -->
+            <g id="grid-layer"></g>
+
+            <!-- Vertical inflection dashed line at Month 9 -->
+            <line
+              id="inflection-line"
+              x1="764"
+              y1="72"
+              x2="764"
+              y2="672"
+              stroke="var(--color-accent)"
+              stroke-width="1.5"
+              stroke-dasharray="6 6"
+            />
+
+            <!-- 12 Monthly SVG Bars -->
+            <g id="bars-layer"></g>
+
+            <!-- Baseline rule -->
+            <line
+              id="baseline-rule"
+              x1="84"
+              y1="672"
+              x2="1104"
+              y2="672"
+              stroke="#1F2421"
+              stroke-width="2"
+            />
+
+            <!-- Smooth Bezier Trajectory Path over bar peaks -->
+            <path
+              id="trajectory-path"
+              d=""
+              fill="none"
+              stroke="var(--color-accent)"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Callout Leader Line from Forest Green Flag to Month 9 Inflection -->
+            <path
+              id="callout-leader"
+              d="M 664 184 L 764 184 L 806 322"
+              fill="none"
+              stroke="#233D31"
+              stroke-width="2"
+            />
+            <circle
+              id="callout-anchor"
+              cx="806"
+              cy="322"
+              r="6"
+              fill="#233D31"
+              stroke="#F2EFE7"
+              stroke-width="2.5"
+            />
+
+            <!-- Peak nodes layer -->
+            <g id="nodes-layer"></g>
+
+            <!-- X-axis Month Ticks -->
+            <g id="xaxis-layer"></g>
+          </svg>
+
+          <!-- Forest Green Editorial Callout Flag -->
+          <div id="callout-flag" class="callout-flag">
+            <span id="callout-text" class="callout-flag-text" data-var-text="callout-text">拐点突破 ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Full-Width 2px Progress Bar -->
+      <div class="bottom-progress-track">
+        <div id="bottom-progress-fill" class="bottom-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "dataviz-terracotta-growth";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      const rawTarget = vars["target-value"] ?? 24800;
+      const parsedTarget = Number(rawTarget);
+      const targetValue = Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : 24800;
+
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+      if (vars["color-ground"]) {
+        document.documentElement.style.setProperty("--color-ground", vars["color-ground"]);
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function formatComma(n) {
+        return Math.round(n).toLocaleString("en-US");
+      }
+
+      function formatAxisK(n) {
+        if (n === 0) return "0";
+        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+        if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "K";
+        return String(Math.round(n));
+      }
+
+      // 12-month compounding curve ratios (final 4 months = terracotta breakout)
+      const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const ratios = [0.13, 0.155, 0.185, 0.22, 0.26, 0.305, 0.36, 0.425, 0.56, 0.705, 0.85, 1.0];
+
+      const baselineY = 672;
+      const plotTopY = 92;
+      const plotHeight = baselineY - plotTopY; // 580px
+      const plotLeftX = 84;
+      const plotWidth = 1020; // x: 84..1104
+      const slotW = plotWidth / 12; // 85px
+      const barW = 54;
+      const maxBarHeight = 532; // leaves clean room above Dec peak for Bezier curve
+
+      // Build horizontal gridlines + decorative Y-axis ticks
+      const gridLayer = document.getElementById("grid-layer");
+      const gridLines = [];
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const ratio = i / steps;
+        const y = baselineY - ratio * maxBarHeight;
+        const tickVal = targetValue * ratio;
+
+        if (i > 0) {
+          const line = svgEl("line", {
+            x1: plotLeftX,
+            y1: y.toFixed(1),
+            x2: plotLeftX + plotWidth,
+            y2: y.toFixed(1),
+            stroke: "rgba(31, 36, 33, 0.14)",
+            "stroke-width": "1",
+            "stroke-dasharray": i === steps ? "none" : "3 5"
+          });
+          gridLayer.appendChild(line);
+          gridLines.push(line);
+        }
+
+        const label = svgEl("text", {
+          x: plotLeftX - 18,
+          y: (y + 6).toFixed(1),
+          "text-anchor": "end",
+          fill: "#6C746D",
+          "font-family": "'JetBrains Mono', monospace",
+          "font-size": "18",
+          "font-weight": "500",
+          "data-layout-ignore": ""
+        });
+        label.textContent = formatAxisK(tickVal);
+        gridLayer.appendChild(label);
+      }
+
+      // Build 12 monthly SVG bars, peak points, and X-axis month labels
+      const barsLayer = document.getElementById("bars-layer");
+      const nodesLayer = document.getElementById("nodes-layer");
+      const xaxisLayer = document.getElementById("xaxis-layer");
+
+      const barRects = [];
+      const barTargets = [];
+      const curvePts = [];
+      const peakNodes = [];
+
+      months.forEach((label, idx) => {
+        const isBreakout = idx >= 8;
+        const x = plotLeftX + idx * slotW + (slotW - barW) / 2;
+        const cx = x + barW / 2;
+        const h = ratios[idx] * maxBarHeight;
+        const targetY = baselineY - h;
+
+        const rect = svgEl("rect", {
+          x: x.toFixed(1),
+          y: baselineY,
+          width: barW,
+          height: 0,
+          rx: 1.5,
+          fill: isBreakout ? "var(--color-accent)" : "var(--sage-bar)"
+        });
+        barsLayer.appendChild(rect);
+        barRects.push(rect);
+        barTargets.push({ y: targetY, height: h });
+
+        // Curve sits 24px above each bar peak
+        const py = targetY - 24;
+        curvePts.push({ x: cx, y: py, isBreakout, idx });
+
+        // X-axis tick label (decorative, data-layout-ignore)
+        const mText = svgEl("text", {
+          x: cx.toFixed(1),
+          y: baselineY + 34,
+          "text-anchor": "middle",
+          fill: isBreakout ? "#1F2421" : "#6C746D",
+          "font-family": "'JetBrains Mono', monospace",
+          "font-size": "18",
+          "font-weight": isBreakout ? "700" : "500",
+          "letter-spacing": "0.06em",
+          "data-layout-ignore": ""
+        });
+        mText.textContent = label;
+        xaxisLayer.appendChild(mText);
+
+        // Peak node dot on trajectory curve
+        if (isBreakout) {
+          if (idx === 11) {
+            const halo = svgEl("circle", {
+              id: "dec-halo",
+              cx: cx.toFixed(1),
+              cy: py.toFixed(1),
+              r: 17,
+              fill: "var(--color-accent)",
+              opacity: 0.2
+            });
+            nodesLayer.appendChild(halo);
+          }
+          const node = svgEl("circle", {
+            cx: cx.toFixed(1),
+            cy: py.toFixed(1),
+            r: idx === 11 ? 8 : 6,
+            fill: "#F2EFE7",
+            stroke: "var(--color-accent)",
+            "stroke-width": idx === 11 ? 4 : 3.5
+          });
+          nodesLayer.appendChild(node);
+          peakNodes.push(node);
+        }
+      });
+
+      // Compute smooth Catmull-Rom cubic Bezier path across all 12 peak points
+      function buildSmoothPath(pts) {
+        if (pts.length < 2) return "";
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      const trajectoryPath = document.getElementById("trajectory-path");
+      trajectoryPath.setAttribute("d", buildSmoothPath(curvePts));
+      const pathLen = trajectoryPath.getTotalLength();
+
+      // Update callout leader dynamically to exact Month 9 (SEP) curve point
+      const sepPt = curvePts[8];
+      const calloutLeader = document.getElementById("callout-leader");
+      const calloutAnchor = document.getElementById("callout-anchor");
+      calloutLeader.setAttribute(
+        "d",
+        `M 664 184 L 748 184 L ${sepPt.x.toFixed(1)} ${sepPt.y.toFixed(1)}`
+      );
+      calloutAnchor.setAttribute("cx", sepPt.x.toFixed(1));
+      calloutAnchor.setAttribute("cy", sepPt.y.toFixed(1));
+      const leaderLen = calloutLeader.getTotalLength();
+
+      // Counter setup
+      const counterEl = document.getElementById("kpi-counter");
+      const counterState = { val: 0 };
+      counterEl.textContent = "0";
+
+      // Deterministic initial states outside timeline
+      gsap.set("#rule-top", { scaleX: 0, opacity: 0 });
+      gsap.set("#rule-bottom", { scaleX: 0, opacity: 0 });
+      gsap.set("#rule-divider", { scaleY: 0, opacity: 0 });
+      gsap.set([".reg-mark"], { scale: 0, opacity: 0 });
+      gsap.set("#eyebrow-row", { opacity: 0, y: 18 });
+      gsap.set("#kpi-counter", { opacity: 0, y: 26 });
+      gsap.set("#growth-pill", { opacity: 0, y: 16, scale: 0.94 });
+      gsap.set("#left-separator", { scaleX: 0, opacity: 0 });
+      gsap.set("#editorial-headline", { opacity: 0, y: 20 });
+      gsap.set("#editorial-body", { opacity: 0, y: 18 });
+      gsap.set("#folio-meta", { opacity: 0 });
+      gsap.set("#chart-header", { opacity: 0, y: 16 });
+      gsap.set(gridLines, { opacity: 0 });
+      gsap.set("#baseline-rule", { opacity: 0 });
+      gsap.set("#breakout-zone", { opacity: 0 });
+      gsap.set("#inflection-line", { opacity: 0 });
+      gsap.set(trajectoryPath, {
+        strokeDasharray: pathLen,
+        strokeDashoffset: pathLen,
+        opacity: 1
+      });
+      gsap.set(peakNodes, { scale: 0, transformOrigin: "50% 50%", opacity: 0 });
+      gsap.set("#dec-halo", { scale: 0, transformOrigin: "50% 50%", opacity: 0 });
+      gsap.set(calloutLeader, {
+        strokeDasharray: leaderLen,
+        strokeDashoffset: leaderLen,
+        opacity: 1
+      });
+      gsap.set(calloutAnchor, { scale: 0, transformOrigin: "50% 50%", opacity: 0 });
+      gsap.set("#callout-flag", { opacity: 0, x: -24, scale: 0.94 });
+      gsap.set("#bottom-progress-fill", { scaleX: 0 });
+
+      // Master paused GSAP timeline (6.0s)
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Architectural frame & grid
+      tl.fromTo(
+        "#rule-top",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.55, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#rule-bottom",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.55, ease: "power3.out" },
+        0.05
+      );
+      tl.fromTo(
+        "#rule-divider",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.6, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        ".reg-mark",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.28, stagger: 0.05, ease: "back.out(2)" },
+        0.16
+      );
+      tl.fromTo(
+        "#baseline-rule",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" },
+        0.18
+      );
+      tl.fromTo(
+        gridLines,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, stagger: 0.06, ease: "power2.out" },
+        0.22
+      );
+
+      // 0.18 - 0.72s: Editorial typography enters
+      tl.fromTo(
+        "#eyebrow-row",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.18
+      );
+      tl.fromTo(
+        "#chart-header",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.22
+      );
+      tl.fromTo(
+        "#kpi-counter",
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        0.28
+      );
+      tl.fromTo(
+        "#left-separator",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power3.out" },
+        0.42
+      );
+      tl.fromTo(
+        "#editorial-headline",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.48
+      );
+      tl.fromTo(
+        "#editorial-body",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.58
+      );
+      tl.fromTo(
+        "#folio-meta",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.out" },
+        0.7
+      );
+
+      // 0.38 - 2.48s: Monumental 176px counter rolls 0 -> targetValue
+      tl.fromTo(
+        counterState,
+        { val: 0 },
+        {
+          val: targetValue,
+          duration: 2.1,
+          ease: "power3.out",
+          onUpdate: function () {
+            counterEl.textContent = formatComma(counterState.val);
+          }
+        },
+        0.38
+      );
+
+      // 0.42 - 2.35s: 12 monthly SVG bars grow from baseline via attr: { y, height }
+      barRects.forEach((rect, idx) => {
+        const startT = 0.42 + idx * 0.095;
+        const dur = idx >= 8 ? 0.85 : 0.65;
+        tl.fromTo(
+          rect,
+          { attr: { y: baselineY, height: 0 } },
+          {
+            attr: {
+              y: barTargets[idx].y,
+              height: barTargets[idx].height
+            },
+            duration: dur,
+            ease: idx >= 8 ? "power3.out" : "power2.out"
+          },
+          startT
+        );
+      });
+
+      // 1.15 - 2.75s: Breakout zone & Bezier trajectory curve draw smoothly
+      tl.fromTo(
+        "#breakout-zone",
+        { opacity: 0 },
+        { opacity: 0.065, duration: 0.6, ease: "power2.out" },
+        1.15
+      );
+      tl.fromTo(
+        "#inflection-line",
+        { opacity: 0 },
+        { opacity: 0.85, duration: 0.45, ease: "power2.out" },
+        1.22
+      );
+      tl.fromTo(
+        trajectoryPath,
+        { strokeDashoffset: pathLen },
+        { strokeDashoffset: 0, duration: 1.55, ease: "power2.inOut" },
+        1.2
+      );
+
+      // 2.35 - 3.15s: Growth badge, breakout nodes, and forest-green callout flag land
+      tl.fromTo(
+        "#growth-pill",
+        { opacity: 0, y: 16, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.6)" },
+        2.2
+      );
+      tl.fromTo(
+        peakNodes,
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.34, stagger: 0.08, ease: "back.out(2.2)" },
+        2.38
+      );
+      tl.fromTo(
+        "#dec-halo",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 0.22, duration: 0.55, ease: "power2.out" },
+        2.68
+      );
+      tl.fromTo(
+        calloutAnchor,
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2.2)" },
+        2.58
+      );
+      tl.fromTo(
+        calloutLeader,
+        { strokeDashoffset: leaderLen },
+        { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" },
+        2.65
+      );
+      tl.fromTo(
+        "#callout-flag",
+        { opacity: 0, x: -24, scale: 0.94 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        2.82
+      );
+
+      // 0.00 - 5.95s: Continuous 2px bottom editorial progress bar
+      tl.fromTo(
+        "#bottom-progress-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 5.95, ease: "none" },
+        0.0
+      );
+
+      // Anchor exact 6.0s duration
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

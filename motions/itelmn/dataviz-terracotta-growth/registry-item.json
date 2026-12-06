@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-terracotta-growth",
+  "type": "hyperframes:block",
+  "title": "陶土杂志风复利增长柱线图",
+  "description": "Kinfolk × Bloomberg asymmetric Swiss editorial compounding growth chart on warm stone parchment with monumental 176px tabular counter, 12 monthly SVG bars transitioning from muted sage to terracotta breakout, synchronized Bezier trajectory curve, and forest-green inflection callout.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "bar-chart",
+    "line-chart",
+    "growth",
+    "editorial",
+    "terracotta",
+    "swiss"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-terracotta-growth.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
