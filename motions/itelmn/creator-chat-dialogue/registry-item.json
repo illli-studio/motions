@@ -1,0 +1,37 @@
+{
+  "name": "creator-chat-dialogue",
+  "type": "hyperframes:block",
+  "title": "双人观点对话气泡流",
+  "description": "Soft clean messenger canvas with incoming question bubble, deterministic typing indicator wave, two crisp reply bubbles, and a corner thumbs-up reaction badge.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "creator",
+    "chat",
+    "dialogue",
+    "messenger",
+    "bubble",
+    "explainer"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-chat-dialogue.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

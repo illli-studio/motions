@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"msg-left","type":"string","label":"Left Question","default":"做个高级视频片头，一定要学 AE 吗？"},
+    {"id":"msg-right-1","type":"string","label":"Reply 1","default":"不用！现在用代码模板改字就行"},
+    {"id":"msg-right-2","type":"string","label":"Reply 2","default":"10 秒直接导出 1080p MP4 ✨"},
+    {"id":"color-reply","type":"color","label":"Reply Bubble Color","default":"#2563EB"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>双人观点对话气泡流 — creator-chat-dialogue</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #eef2f6;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #181a2a;
+        background:
+          radial-gradient(circle at 18% 16%, rgba(37, 99, 235, 0.07), transparent 42%),
+          radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.07), transparent 44%),
+          #eef2f6;
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 64px;
+      }
+
+      .chat-window {
+        width: 1220px;
+        background: #f8fafc;
+        border-radius: 36px;
+        border: 1px solid rgba(24, 26, 42, 0.08);
+        box-shadow:
+          0 32px 80px rgba(15, 23, 42, 0.09),
+          0 6px 20px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+      }
+
+      .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px 44px;
+        background: #ffffff;
+        border-bottom: 1px solid rgba(24, 26, 42, 0.07);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .header-badge {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--color-reply, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .header-title {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #181a2a;
+      }
+
+      .header-status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        border: 1px solid rgba(5, 150, 105, 0.16);
+      }
+
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #10b981;
+      }
+
+      .status-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 28px;
+        font-weight: 600;
+        color: #059669;
+        letter-spacing: 0.04em;
+      }
+
+      .chat-body {
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+        padding: 52px 52px 72px;
+        min-height: 540px;
+      }
+
+      .msg-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 20px;
+        width: 100%;
+      }
+
+      .msg-row.left {
+        justify-content: flex-start;
+      }
+
+      .msg-row.right {
+        justify-content: flex-end;
+      }
+
+      .avatar {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .avatar-left {
+        background: #e2e8f0;
+        border: 2px solid #ffffff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+
+      .avatar-right {
+        background: var(--color-reply, #2563eb);
+        border: 2px solid #ffffff;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+      }
+
+      .avatar-spacer {
+        width: 68px;
+        height: 68px;
+        flex-shrink: 0;
+      }
+
+      .bubble {
+        max-width: 860px;
+        padding: 28px 38px;
+        font-size: 38px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+      }
+
+      .bubble-left {
+        background: #ffffff;
+        color: #181a2a;
+        border-radius: 30px 30px 30px 10px;
+        border: 1px solid rgba(24, 26, 42, 0.08);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+      }
+
+      .bubble-right {
+        background: var(--color-reply, #2563eb);
+        color: #ffffff;
+        border-radius: 30px 30px 10px 30px;
+        box-shadow: 0 14px 32px rgba(37, 99, 235, 0.22);
+      }
+
+      .reply-slot {
+        position: relative;
+        width: 100%;
+        min-height: 112px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+      }
+
+      .typing-row {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 20px;
+      }
+
+      .typing-bubble {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 32px 38px;
+        background: #e2e8f0;
+        border-radius: 30px 30px 10px 30px;
+      }
+
+      .typing-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #64748b;
+        display: block;
+      }
+
+      .bubble-wrap {
+        position: relative;
+        display: inline-block;
+      }
+
+      .reaction-badge {
+        position: absolute;
+        left: -26px;
+        bottom: -30px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      }
+
+      .reaction-count {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--color-reply, #2563eb);
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-chat-dialogue"
+      data-start="0"
+      data-duration="5.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="chat-stage" class="clip stage" data-start="0" data-duration="5.5" data-track-index="0">
+        <div class="chat-window" id="chat-window">
+          <div class="chat-header">
+            <div class="header-left">
+              <div class="header-badge">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 6.5C4 5.12 5.12 4 6.5 4H17.5C18.88 4 20 5.12 20 6.5V14.5C20 15.88 18.88 17 17.5 17H9.6L5.5 20.2C4.84 20.71 4 20.24 4 19.41V6.5Z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+              </div>
+              <div class="header-title">创作问答 · 对话</div>
+            </div>
+            <div class="header-status">
+              <span class="status-dot"></span>
+              <span class="status-label">ONLINE</span>
+            </div>
+          </div>
+
+          <div class="chat-body">
+            <!-- Incoming Question (Left) -->
+            <div class="msg-row left" id="msg-left-row">
+              <div class="avatar avatar-left">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="4" fill="#475569" />
+                  <path
+                    d="M4.5 19.5C4.5 15.91 7.86 13.5 12 13.5C16.14 13.5 19.5 15.91 19.5 19.5"
+                    stroke="#475569"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="bubble bubble-left" data-var-text="msg-left">做个高级视频片头，一定要学 AE 吗？</div>
+            </div>
+
+            <!-- Typing Indicator + Reply 1 Slot (Right) -->
+            <div class="reply-slot">
+              <div class="typing-row" id="typing-row">
+                <div class="typing-bubble">
+                  <span class="typing-dot" id="dot-1"></span>
+                  <span class="typing-dot" id="dot-2"></span>
+                  <span class="typing-dot" id="dot-3"></span>
+                </div>
+                <div class="avatar avatar-right">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 3L14.3 9.7L21 12L14.3 14.3L12 21L9.7 14.3L3 12L9.7 9.7L12 3Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="msg-row right" id="msg-right-1-row">
+                <div class="bubble bubble-right" data-var-text="msg-right-1">不用！现在用代码模板改字就行</div>
+                <div class="avatar avatar-right">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 3L14.3 9.7L21 12L14.3 14.3L12 21L9.7 14.3L3 12L9.7 9.7L12 3Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reply 2 + Reaction Badge (Right) -->
+            <div class="msg-row right" id="msg-right-2-row">
+              <div class="bubble-wrap">
+                <div class="bubble bubble-right" data-var-text="msg-right-2">10 秒直接导出 1080p MP4 ✨</div>
+                <div class="reaction-badge" id="reaction-badge">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 10V20H4C3.45 20 3 19.55 3 19V11C3 10.45 3.45 10 4 10H7ZM9 20H17.16C17.99 20 18.72 19.47 18.99 18.69L20.9 13.09C21.33 11.83 20.39 10.5 19.06 10.5H14.5L15.32 6.41C15.51 5.45 14.95 4.5 14.01 4.24L13.38 4.06C12.92 3.93 12.43 4.13 12.19 4.55L9 10V20Z"
+                      fill="var(--color-reply, #2563EB)"
+                    />
+                  </svg>
+                  <span class="reaction-count">+1</span>
+                </div>
+              </div>
+              <div class="avatar-spacer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // Initial deterministic states set outside timeline
+      gsap.set("#chat-window", { opacity: 0, y: 24, scale: 0.98 });
+      gsap.set("#msg-left-row", { opacity: 0, y: 26, scale: 0.88, transformOrigin: "left bottom" });
+      gsap.set("#typing-row", { opacity: 0, y: 18, scale: 0.86, transformOrigin: "right bottom" });
+      gsap.set(["#dot-1", "#dot-2", "#dot-3"], { y: 0, opacity: 0.45 });
+      gsap.set("#msg-right-1-row", { opacity: 0, y: 22, scale: 0.86, transformOrigin: "right bottom" });
+      gsap.set("#msg-right-2-row", { opacity: 0, y: 22, scale: 0.86, transformOrigin: "right bottom" });
+      gsap.set("#reaction-badge", { opacity: 0, scale: 0, rotation: -18, transformOrigin: "center center" });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s - 0.24s: Clean messenger window arrives
+      tl.fromTo(
+        "#chat-window",
+        { opacity: 0, y: 24, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "power3.out" },
+        0
+      );
+
+      // 0.20s - 0.65s: Message 1 (left) pops in cleanly
+      tl.fromTo(
+        "#msg-left-row",
+        { opacity: 0, y: 26, scale: 0.88 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+        0.2
+      );
+
+      // 1.10s: Typing indicator bubble pops in on the right
+      tl.fromTo(
+        "#typing-row",
+        { opacity: 0, y: 18, scale: 0.86 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.4)" },
+        1.1
+      );
+
+      // 1.20s - 1.80s: Deterministic wave animation on 3 typing dots (no repeat: -1)
+      const dotIds = ["#dot-1", "#dot-2", "#dot-3"];
+      const waveStarts = [1.2, 1.5];
+      waveStarts.forEach((baseTime) => {
+        dotIds.forEach((id, idx) => {
+          const t = baseTime + idx * 0.08;
+          tl.fromTo(
+            id,
+            { y: 0, opacity: 0.45 },
+            { y: -8, opacity: 1, duration: 0.12, ease: "power2.out", immediateRender: false },
+            t
+          );
+          tl.fromTo(
+            id,
+            { y: -8, opacity: 1 },
+            { y: 0, opacity: 0.45, duration: 0.14, ease: "power2.in", immediateRender: false },
+            t + 0.12
+          );
+        });
+      });
+
+      // 1.82s - 1.94s: Typing indicator morphs out
+      tl.fromTo(
+        "#typing-row",
+        { opacity: 1, y: 0, scale: 1 },
+        { opacity: 0, y: -6, scale: 0.82, duration: 0.14, ease: "power2.in", immediateRender: false },
+        1.82
+      );
+
+      // 1.90s - 2.35s: Reply 1 pops in
+      tl.fromTo(
+        "#msg-right-1-row",
+        { opacity: 0, y: 22, scale: 0.86 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+        1.9
+      );
+
+      // 2.90s - 3.35s: Reply 2 pops in
+      tl.fromTo(
+        "#msg-right-2-row",
+        { opacity: 0, y: 22, scale: 0.86 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+        2.9
+      );
+
+      // 3.50s - 3.82s: Thumbs-up reaction badge pops on corner
+      tl.fromTo(
+        "#reaction-badge",
+        { opacity: 0, scale: 0, rotation: -18 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.34, ease: "back.out(2.1)" },
+        3.5
+      );
+
+      // Hold steady through 5.5s
+      tl.to({}, { duration: 1.66 }, 3.84);
+
+      window.__timelines["creator-chat-dialogue"] = tl;
+    </script>
+  </body>
+</html>
