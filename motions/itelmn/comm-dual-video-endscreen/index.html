@@ -1,0 +1,579 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"header-text","type":"string","label":"Header Text","default":"CONTINUE WATCHING // 延伸推荐"},
+    {"id":"slot-left","type":"string","label":"Left Video Title","default":"上期热门 · 10 分钟上手代码动效"},
+    {"id":"slot-right","type":"string","label":"Right Video Title","default":"下期预告 · 100 套模板实战合集"},
+    {"id":"channel-name","type":"string","label":"Channel Medallion CTA","default":"点击关注 · 不迷路"},
+    {"id":"cta-line","type":"string","label":"Bottom Engagement CTA","default":"点赞 · 收藏 · 转发给需要的朋友"},
+    {"id":"color-accent","type":"color","label":"Broadcast Amber Accent","default":"#F59E0B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>comm-dual-video-endscreen</title>
+    <style>
+      :root {
+        --color-accent: #f59e0b;
+        --color-bg: #121316;
+        --color-recess: #0b0c0e;
+        --color-panel: #181a1f;
+        --color-text: #f4f5f7;
+        --color-muted: #a4abb8;
+        --color-subtle: #6f7685;
+        --color-grid: rgba(255, 255, 255, 0.045);
+        --color-hairline: rgba(255, 255, 255, 0.13);
+        --color-hairline-soft: rgba(255, 255, 255, 0.08);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-bg);
+        font-family: var(--font-sans);
+        color: var(--color-text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-bg);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background-color: var(--color-bg);
+        background-image:
+          linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+        background-size: 96px 96px;
+        background-position: center center;
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 58px 170px 64px 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Outer Broadcast Frame Lines */
+      .frame-border-top,
+      .frame-border-bottom {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        height: 1px;
+        background: var(--color-hairline-soft);
+        pointer-events: none;
+      }
+
+      .frame-border-top {
+        top: 36px;
+      }
+
+      .frame-border-bottom {
+        bottom: 36px;
+      }
+
+      /* Header Row */
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--color-hairline);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        overflow: hidden;
+      }
+
+      .header-dot {
+        width: 14px;
+        height: 14px;
+        background: var(--color-accent);
+        flex-shrink: 0;
+      }
+
+      .header-text {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        line-height: 1.2;
+        color: var(--color-text);
+      }
+
+      .header-index {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        color: var(--color-subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Dual 16:9 Recessed Video Placeholder Stage */
+      .slots-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        width: 1580px;
+        margin-top: 26px;
+      }
+
+      .video-column {
+        width: 740px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .video-frame {
+        position: relative;
+        width: 740px;
+        height: 416px;
+        background: var(--color-recess);
+        border: 1px solid var(--color-hairline);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      /* Subtle architectural corner reticles inside each 16:9 slot */
+      .slot-corner {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        pointer-events: none;
+      }
+
+      .slot-corner-tl {
+        top: 16px;
+        left: 16px;
+        border-top: 2px solid var(--color-accent);
+        border-left: 2px solid var(--color-accent);
+      }
+
+      .slot-corner-tr {
+        top: 16px;
+        right: 16px;
+        border-top: 2px solid var(--color-hairline);
+        border-right: 2px solid var(--color-hairline);
+      }
+
+      .slot-corner-bl {
+        bottom: 16px;
+        left: 16px;
+        border-bottom: 2px solid var(--color-hairline);
+        border-left: 2px solid var(--color-hairline);
+      }
+
+      .slot-corner-br {
+        bottom: 16px;
+        right: 16px;
+        border-bottom: 2px solid var(--color-accent);
+        border-right: 2px solid var(--color-accent);
+      }
+
+      .slot-center-reticle {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+      }
+
+      .slot-badge {
+        font-family: var(--font-sans);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        color: var(--color-subtle);
+        padding: 8px 22px;
+        border: 1px solid var(--color-hairline-soft);
+        background: rgba(24, 26, 31, 0.72);
+      }
+
+      .slot-play-svg {
+        width: 64px;
+        height: 64px;
+      }
+
+      .slot-title-mask {
+        overflow: hidden;
+        padding: 2px 0;
+      }
+
+      .slot-title {
+        font-family: var(--font-sans);
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: 0.03em;
+        color: var(--color-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Circular Channel Medallion Row */
+      .medallion-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 18px;
+      }
+
+      .medallion-capsule {
+        display: inline-flex;
+        align-items: center;
+        gap: 32px;
+        padding: 16px 48px 16px 18px;
+        background: var(--color-panel);
+        border: 1px solid var(--color-hairline);
+        border-radius: 999px;
+      }
+
+      .medallion-circle {
+        position: relative;
+        width: 116px;
+        height: 116px;
+        border-radius: 50%;
+        background: var(--color-recess);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .medallion-ring-svg {
+        position: absolute;
+        inset: 0;
+        width: 116px;
+        height: 116px;
+      }
+
+      .medallion-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .channel-name {
+        font-family: var(--font-sans);
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.06em;
+        color: var(--color-text);
+      }
+
+      .channel-sub-tag {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        color: var(--color-accent);
+      }
+
+      /* Bottom Engagement Bar */
+      .engagement-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 36px;
+        background: rgba(24, 26, 31, 0.85);
+        border-top: 1px solid var(--color-hairline);
+        border-bottom: 1px solid var(--color-hairline);
+        margin-top: 18px;
+      }
+
+      .engagement-icons {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .eng-icon-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border: 1px solid var(--color-hairline);
+        background: var(--color-recess);
+      }
+
+      .cta-line {
+        font-family: var(--font-sans);
+        font-size: 30px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        line-height: 1.3;
+        color: var(--color-muted);
+      }
+
+      .engagement-accent-rule {
+        width: 72px;
+        height: 3px;
+        background: var(--color-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="comm-dual-video-endscreen"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="6"></div>
+
+      <div id="frame-border-top" class="frame-border-top"></div>
+      <div id="frame-border-bottom" class="frame-border-bottom"></div>
+
+      <div id="scene-stage" class="scene-stage">
+        <!-- Top Editorial Broadcast Header -->
+        <header id="header-row" class="header-row">
+          <div class="header-left">
+            <span id="header-dot" class="header-dot"></span>
+            <h1 id="header-text" class="header-text" data-var-text="header-text">CONTINUE WATCHING // 延伸推荐</h1>
+          </div>
+          <span id="header-index" class="header-index">16:9 // END SCREEN</span>
+        </header>
+
+        <!-- Dual 16:9 Recessed Video Placeholder Frames (740x416 each) -->
+        <section class="slots-row">
+          <!-- Left Slot -->
+          <div class="video-column">
+            <div id="video-frame-left" class="video-frame">
+              <div class="slot-corner slot-corner-tl"></div>
+              <div class="slot-corner slot-corner-tr"></div>
+              <div class="slot-corner slot-corner-bl"></div>
+              <div class="slot-corner slot-corner-br"></div>
+              <div class="slot-center-reticle">
+                <svg class="slot-play-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                  <polygon points="27,22 45,32 27,42" stroke="var(--color-accent)" stroke-width="2" fill="none" />
+                </svg>
+                <span class="slot-badge">上期爆款推荐</span>
+              </div>
+            </div>
+            <div class="slot-title-mask">
+              <p id="slot-left" class="slot-title" data-var-text="slot-left">上期热门 · 10 分钟上手代码动效</p>
+            </div>
+          </div>
+
+          <!-- Right Slot -->
+          <div class="video-column">
+            <div id="video-frame-right" class="video-frame">
+              <div class="slot-corner slot-corner-tl"></div>
+              <div class="slot-corner slot-corner-tr"></div>
+              <div class="slot-corner slot-corner-bl"></div>
+              <div class="slot-corner slot-corner-br"></div>
+              <div class="slot-center-reticle">
+                <svg class="slot-play-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                  <polygon points="27,22 45,32 27,42" stroke="var(--color-accent)" stroke-width="2" fill="none" />
+                </svg>
+                <span class="slot-badge">下期合集连看</span>
+              </div>
+            </div>
+            <div class="slot-title-mask">
+              <p id="slot-right" class="slot-title" data-var-text="slot-right">下期预告 · 100 套模板实战合集</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Circular Channel Medallion -->
+        <section class="medallion-row">
+          <div id="medallion-capsule" class="medallion-capsule">
+            <div id="medallion-circle" class="medallion-circle">
+              <svg class="medallion-ring-svg" viewBox="0 0 116 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="58" cy="58" r="55" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+                <circle
+                  id="medallion-accent-ring"
+                  cx="58"
+                  cy="58"
+                  r="55"
+                  stroke="var(--color-accent)"
+                  stroke-width="2.5"
+                  transform="rotate(-90 58 58)"
+                />
+                <!-- Minimalist broadcast subscribe plus icon -->
+                <line x1="58" y1="38" x2="58" y2="78" stroke="#F4F5F7" stroke-width="2.5" stroke-linecap="square" />
+                <line x1="38" y1="58" x2="78" y2="58" stroke="#F4F5F7" stroke-width="2.5" stroke-linecap="square" />
+              </svg>
+            </div>
+            <div class="medallion-copy">
+              <span id="channel-name" class="channel-name" data-var-text="channel-name">点击关注 · 不迷路</span>
+              <span class="channel-sub-tag">SUBSCRIBE // + FOLLOW</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Engagement Bar -->
+        <footer id="engagement-bar" class="engagement-bar">
+          <div class="engagement-icons" aria-hidden="true">
+            <!-- Like Icon -->
+            <span class="eng-icon-pill">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                <path d="M7 10v11H3V10h4zm4 11h7.2a2 2 0 0 0 1.96-1.6l1.2-6A2 2 0 0 0 19.4 11H14V6.5A2.5 2.5 0 0 0 11.5 4L7 10v11h4z" />
+              </svg>
+            </span>
+            <!-- Favorite / Star Icon -->
+            <span class="eng-icon-pill">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+              </svg>
+            </span>
+            <!-- Share / Forward Icon -->
+            <span class="eng-icon-pill">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                <polyline points="15,14 20,9 15,4" />
+                <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+              </svg>
+            </span>
+          </div>
+
+          <p id="cta-line" class="cta-line" data-var-text="cta-line">点赞 · 收藏 · 转发给需要的朋友</p>
+
+          <div id="engagement-accent-rule" class="engagement-accent-rule"></div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        var accentRing = document.getElementById('medallion-accent-ring');
+        var ringLen = accentRing.getTotalLength();
+
+        // Initial states outside timeline
+        gsap.set('#frame-border-top, #frame-border-bottom', { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#header-row', { opacity: 0, y: -18 });
+        gsap.set('#header-dot', { scale: 0, transformOrigin: 'center center' });
+
+        gsap.set('#video-frame-left', { opacity: 0, y: 32, scale: 0.96, transformOrigin: 'center center' });
+        gsap.set('#video-frame-right', { opacity: 0, y: 32, scale: 0.96, transformOrigin: 'center center' });
+        gsap.set('#slot-left, #slot-right', { yPercent: 108, opacity: 0 });
+
+        gsap.set('#medallion-capsule', { opacity: 0, y: 24, scale: 0.94, transformOrigin: 'center center' });
+        gsap.set(accentRing, { strokeDasharray: ringLen, strokeDashoffset: ringLen });
+
+        gsap.set('#engagement-bar', { opacity: 0, y: 22 });
+        gsap.set('#engagement-accent-rule', { scaleX: 0, transformOrigin: 'right center' });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.20s - 0.72s: Architectural perimeter frame & broadcast header reveal
+        tl.fromTo(
+          '#frame-border-top, #frame-border-bottom',
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.55, ease: 'power3.inOut' },
+          0.2
+        );
+        tl.fromTo(
+          '#header-row',
+          { opacity: 0, y: -18 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
+          0.26
+        );
+        tl.fromTo(
+          '#header-dot',
+          { scale: 0 },
+          { scale: 1, duration: 0.3, ease: 'back.out(1.6)' },
+          0.38
+        );
+
+        // 0.48s - 1.32s: Dual 16:9 recessed video placeholder frames & titles
+        tl.fromTo(
+          '#video-frame-left',
+          { opacity: 0, y: 32, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: 'power3.out' },
+          0.48
+        );
+        tl.fromTo(
+          '#video-frame-right',
+          { opacity: 0, y: 32, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: 'power3.out' },
+          0.6
+        );
+        tl.fromTo(
+          '#slot-left',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.44, ease: 'power3.out' },
+          0.86
+        );
+        tl.fromTo(
+          '#slot-right',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.44, ease: 'power3.out' },
+          0.96
+        );
+
+        // 1.04s - 1.72s: Circular channel medallion & amber perimeter arc draw
+        tl.fromTo(
+          '#medallion-capsule',
+          { opacity: 0, y: 24, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: 'power3.out' },
+          1.04
+        );
+        tl.fromTo(
+          accentRing,
+          { strokeDashoffset: ringLen },
+          { strokeDashoffset: 0, duration: 0.65, ease: 'power3.inOut' },
+          1.12
+        );
+
+        // 1.38s - 2.00s: Bottom engagement bar glides cleanly into place
+        tl.fromTo(
+          '#engagement-bar',
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.52, ease: 'power3.out' },
+          1.38
+        );
+        tl.fromTo(
+          '#engagement-accent-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.4, ease: 'power3.out' },
+          1.58
+        );
+
+        // Rock-steady dead-still hold from 2.20s to 6.00s
+        tl.to({}, { duration: 0.01 }, 5.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['comm-dual-video-endscreen'] = tl;
+      })();
+    </script>
+  </body>
+</html>

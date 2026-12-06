@@ -1,0 +1,39 @@
+{
+  "name": "comm-dual-video-endscreen",
+  "type": "hyperframes:block",
+  "title": "双视频推荐互动片尾 (Editorial Broadcast Dual-Video End-Screen)",
+  "description": "Clean editorial broadcast end-screen on deep matte graphite with a hairline grid, two exact 740x416 16:9 recessed video placeholder frames, a circular channel subscribe medallion, and a bottom engagement bar.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "commerce",
+    "endscreen",
+    "outro",
+    "dual-video",
+    "broadcast",
+    "youtube",
+    "bilibili",
+    "subscribe"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-dual-video-endscreen.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
