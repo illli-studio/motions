@@ -1,0 +1,40 @@
+{
+  "name": "vert-quote-poster",
+  "type": "hyperframes:block",
+  "title": "竖屏杂志风金句海报",
+  "description": "Kinfolk / Monocle inspired 9:16 vertical typography poster on raw linen (#F4EFE6) with a bold terracotta spine rule, oversized sculptural quotation mark, masked line-by-line Chinese aphorism reveal, and crisp author folio.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 5.2,
+  "tags": [
+    "vertical",
+    "9x16",
+    "quote",
+    "poster",
+    "editorial",
+    "typography",
+    "kinfolk",
+    "monocle",
+    "shorts"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-quote-poster.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

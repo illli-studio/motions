@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部栏目眉标","default":"DAILY NOTE // 每日金句"},
+    {"id":"quote-line-1","type":"string","label":"金句第一行","default":"真正的效率，"},
+    {"id":"quote-line-2","type":"string","label":"金句第二行","default":"不是做得更快，"},
+    {"id":"quote-line-3","type":"string","label":"金句第三行","default":"而是不再重复造轮子。"},
+    {"id":"author","type":"string","label":"底部档案署名","default":"CREATOR ARCHIVE · 2026"},
+    {"id":"color-accent","type":"color","label":"赤陶强调色","default":"#B84A27"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏杂志风金句海报 · Vertical Quote Poster</title>
+  <style>
+    :root {
+      --color-accent: #B84A27;
+      --linen-bg: #F4EFE6;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-rule: rgba(28, 25, 23, 0.16);
+      --ink-rule-soft: rgba(28, 25, 23, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--linen-bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--linen-bg);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+
+    /* Subtle editorial page margin frame inside safe zones (top: 160px, bottom: 240px) */
+    .poster-frame {
+      position: absolute;
+      top: 160px;
+      bottom: 240px;
+      left: 84px;
+      right: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Bold terracotta vertical spine rule along the editorial left axis */
+    .spine-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 8px;
+      background: var(--color-accent);
+      transform-origin: top center;
+    }
+
+    /* Secondary fine archival hairlines */
+    .top-rule {
+      position: absolute;
+      top: 0;
+      left: 44px;
+      right: 0;
+      height: 2px;
+      background: var(--ink-rule);
+      transform-origin: left center;
+    }
+
+    .poster-content {
+      position: relative;
+      height: 100%;
+      padding-left: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top kicker folio */
+    .kicker-row {
+      padding-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .kicker-square {
+      width: 14px;
+      height: 14px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .edition-mark {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+    }
+
+    /* Center sculptural quote stage */
+    .quote-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      padding: 40px 0;
+    }
+
+    .quote-glyph-wrap {
+      overflow: hidden;
+      height: 170px;
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .quote-glyph {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 260px;
+      font-weight: 800;
+      line-height: 0.82;
+      color: var(--color-accent);
+      opacity: 0.88;
+      user-select: none;
+    }
+
+    .quote-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .quote-line-mask {
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
+
+    .quote-line {
+      display: block;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .quote-line-accent {
+      position: relative;
+      display: inline-block;
+    }
+
+    .quote-underline {
+      margin-top: 22px;
+      width: 180px;
+      height: 8px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    /* Bottom archival author folio */
+    .footer-block {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-bottom: 8px;
+    }
+
+    .footer-rule {
+      width: 100%;
+      height: 2px;
+      background: var(--ink-rule);
+      transform-origin: left center;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .author-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .author-dash {
+      width: 36px;
+      height: 4px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .author-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .folio-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-quote-poster"
+    data-start="0"
+    data-duration="5.2"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="quote-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.2"
+      data-track-index="0"
+    >
+      <div class="poster-frame">
+        <div id="spine-rule" class="spine-rule"></div>
+        <div id="top-rule" class="top-rule"></div>
+
+        <div class="poster-content">
+          <!-- TOP KICKER -->
+          <header id="kicker-row" class="kicker-row">
+            <div class="kicker-pill">
+              <span class="kicker-square"></span>
+              <span id="kicker-text" data-var-text="kicker">DAILY NOTE // 每日金句</span>
+            </div>
+            <span class="edition-mark">VOL. 04</span>
+          </header>
+
+          <!-- CENTER SCULPTURAL QUOTE -->
+          <main class="quote-stage">
+            <div class="quote-glyph-wrap">
+              <div id="quote-glyph" class="quote-glyph">“</div>
+            </div>
+
+            <div class="quote-lines">
+              <div class="quote-line-mask">
+                <span id="quote-line-1" class="quote-line" data-var-text="quote-line-1">真正的效率，</span>
+              </div>
+              <div class="quote-line-mask">
+                <span id="quote-line-2" class="quote-line" data-var-text="quote-line-2">不是做得更快，</span>
+              </div>
+              <div class="quote-line-mask">
+                <span id="quote-line-3" class="quote-line quote-line-accent" data-var-text="quote-line-3">而是不再重复造轮子。</span>
+              </div>
+            </div>
+
+            <div id="quote-underline" class="quote-underline"></div>
+          </main>
+
+          <!-- BOTTOM AUTHOR FOLIO -->
+          <footer class="footer-block">
+            <div id="footer-rule" class="footer-rule"></div>
+            <div id="footer-row" class="footer-row">
+              <div class="author-wrap">
+                <span class="author-dash"></span>
+                <span id="author-text" class="author-text" data-var-text="author">CREATOR ARCHIVE · 2026</span>
+              </div>
+              <span class="folio-badge">9:16 FOLIO</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-quote-poster";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#spine-rule", { scaleY: 0 });
+      gsap.set("#top-rule", { scaleX: 0 });
+      gsap.set("#kicker-row", { opacity: 0, y: 20 });
+      gsap.set("#quote-glyph", { yPercent: 110, opacity: 0 });
+      gsap.set("#quote-line-1", { yPercent: 112, opacity: 0 });
+      gsap.set("#quote-line-2", { yPercent: 112, opacity: 0 });
+      gsap.set("#quote-line-3", { yPercent: 112, opacity: 0 });
+      gsap.set("#quote-underline", { scaleX: 0 });
+      gsap.set("#footer-rule", { scaleX: 0 });
+      gsap.set("#footer-row", { opacity: 0, y: 22 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.12 - 1.05s: Terracotta vertical spine & editorial top hairline draw in
+      tl.fromTo(
+        "#spine-rule",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.9, ease: "power3.out", immediateRender: false },
+        0.12
+      );
+      tl.fromTo(
+        "#top-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.65, ease: "power3.out", immediateRender: false },
+        0.18
+      );
+      tl.fromTo(
+        "#kicker-row",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", immediateRender: false },
+        0.24
+      );
+
+      // 0.32 - 0.96s: Oversized sculptural quotation mark rises
+      tl.fromTo(
+        "#quote-glyph",
+        { yPercent: 110, opacity: 0 },
+        { yPercent: 0, opacity: 0.88, duration: 0.64, ease: "power4.out", immediateRender: false },
+        0.32
+      );
+
+      // 0.45 - 2.40s: Multi-line Chinese aphorism reveals line-by-line from masked baselines
+      tl.fromTo(
+        "#quote-line-1",
+        { yPercent: 112, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.68, ease: "power4.out", immediateRender: false },
+        0.48
+      );
+      tl.fromTo(
+        "#quote-line-2",
+        { yPercent: 112, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.68, ease: "power4.out", immediateRender: false },
+        1.04
+      );
+      tl.fromTo(
+        "#quote-line-3",
+        { yPercent: 112, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.72, ease: "power4.out", immediateRender: false },
+        1.64
+      );
+
+      // 2.24 - 2.74s: Terracotta accent underline sweeps beneath final clause
+      tl.fromTo(
+        "#quote-underline",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false },
+        2.24
+      );
+
+      // 2.45 - 3.18s: Crisp archival rule & author folio settle at bottom
+      tl.fromTo(
+        "#footer-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.55, ease: "power3.out", immediateRender: false },
+        2.45
+      );
+      tl.fromTo(
+        "#footer-row",
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out", immediateRender: false },
+        2.68
+      );
+
+      // Editorial hold 3.20 - 5.20s
+      tl.to({}, { duration: 0.01 }, 5.19);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
