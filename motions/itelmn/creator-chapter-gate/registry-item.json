@@ -1,0 +1,38 @@
+{
+  "name": "creator-chapter-gate",
+  "type": "hyperframes:block",
+  "title": "电影感章节切换门 (Cinema Architectural Chapter Gate)",
+  "description": "Refined dark cinema studio chapter transition gate with matte-charcoal architectural panels, a brushed champagne-gold seam flash, and an editorial chapter title lockup.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4,
+  "tags": [
+    "creator",
+    "chapter",
+    "transition",
+    "gate",
+    "cinema",
+    "editorial",
+    "title-card"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-chapter-gate.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

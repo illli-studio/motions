@@ -1,0 +1,421 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"chapter-num","type":"string","label":"Chapter Number","default":"CH. 02"},
+    {"id":"chapter-title","type":"string","label":"Chapter Title","default":"核心原理解析"},
+    {"id":"chapter-sub","type":"string","label":"Chapter Subtitle","default":"为什么 90% 的人第一步就做错了"},
+    {"id":"color-accent","type":"color","label":"Champagne Gold Accent","default":"#E5C07B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>creator-chapter-gate</title>
+    <style>
+      :root {
+        --color-accent: #e5c07b;
+        --color-charcoal: #121318;
+        --color-chamber: #0d0e12;
+        --color-white: #f8fafc;
+        --color-muted: #a6adbb;
+        --color-seam-dim: rgba(229, 192, 123, 0.22);
+        --color-rule-dim: rgba(229, 192, 123, 0.16);
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-chamber);
+        font-family: var(--font-sans);
+        color: var(--color-white);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-chamber);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--color-chamber);
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Inner Studio Chamber (revealed behind gates) */
+      .chamber-layer {
+        position: absolute;
+        inset: 0;
+        background: var(--color-chamber);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cinema-frame-top,
+      .cinema-frame-bottom {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        height: 1px;
+        background: var(--color-rule-dim);
+      }
+
+      .cinema-frame-top {
+        top: 84px;
+      }
+
+      .cinema-frame-bottom {
+        bottom: 84px;
+      }
+
+      .chapter-lockup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 28px;
+        max-width: 1520px;
+        padding: 0 80px;
+      }
+
+      .chapter-num-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .chapter-tick {
+        width: 36px;
+        height: 1px;
+        background: var(--color-accent);
+        opacity: 0.7;
+      }
+
+      .chapter-num {
+        font-family: var(--font-mono);
+        font-size: 42px;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-accent);
+        line-height: 1.1;
+      }
+
+      .title-mask {
+        overflow: hidden;
+        padding: 8px 0 12px 0;
+      }
+
+      .chapter-title {
+        font-size: 82px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: 0.05em;
+        color: var(--color-white);
+      }
+
+      .gold-rule {
+        width: 240px;
+        height: 2px;
+        background: var(--color-accent);
+      }
+
+      .chapter-sub {
+        font-size: 34px;
+        font-weight: 400;
+        line-height: 1.4;
+        letter-spacing: 0.03em;
+        color: var(--color-muted);
+      }
+
+      /* Precision Architectural Gate Panels */
+      .gate-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        background-color: var(--color-charcoal);
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 1px,
+          transparent 1px,
+          transparent 64px
+        );
+        z-index: 10;
+        overflow: hidden;
+      }
+
+      .gate-left {
+        left: 0;
+        border-right: 1px solid var(--color-seam-dim);
+      }
+
+      .gate-right {
+        right: 0;
+        border-left: 1px solid var(--color-seam-dim);
+      }
+
+      .gate-inset-line {
+        position: absolute;
+        top: 84px;
+        bottom: 84px;
+        width: 1px;
+        background: rgba(248, 250, 252, 0.06);
+      }
+
+      .gate-left .gate-inset-line {
+        right: 48px;
+      }
+
+      .gate-right .gate-inset-line {
+        left: 48px;
+      }
+
+      .gate-corner-mark {
+        position: absolute;
+        top: 84px;
+        width: 24px;
+        height: 24px;
+        border-top: 2px solid var(--color-seam-dim);
+      }
+
+      .gate-left .gate-corner-mark {
+        left: 96px;
+        border-left: 2px solid var(--color-seam-dim);
+      }
+
+      .gate-right .gate-corner-mark {
+        right: 96px;
+        border-right: 2px solid var(--color-seam-dim);
+      }
+
+      /* Central Vertical Champagne Gold Seam */
+      .gate-seam-wrap {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 15;
+      }
+
+      .gate-seam {
+        width: 2px;
+        height: 100%;
+        background: var(--color-accent);
+      }
+
+      .gate-seam-flash {
+        position: absolute;
+        width: 4px;
+        height: 100%;
+        background: #fff6e0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-chapter-gate"
+      data-start="0"
+      data-duration="4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="4"></div>
+      <div id="scene-stage" class="scene-stage">
+        <!-- Studio Chamber & Chapter Lockup -->
+        <div class="chamber-layer">
+          <div id="frame-top" class="cinema-frame-top"></div>
+          <div id="frame-bottom" class="cinema-frame-bottom"></div>
+
+          <div class="chapter-lockup">
+            <div id="chapter-num-wrap" class="chapter-num-wrap">
+              <span class="chapter-tick"></span>
+              <span id="chapter-num" class="chapter-num" data-var-text="chapter-num">CH. 02</span>
+              <span class="chapter-tick"></span>
+            </div>
+
+            <div class="title-mask">
+              <h1 id="chapter-title" class="chapter-title" data-var-text="chapter-title">核心原理解析</h1>
+            </div>
+
+            <div id="gold-rule" class="gold-rule"></div>
+
+            <p id="chapter-sub" class="chapter-sub" data-var-text="chapter-sub">为什么 90% 的人第一步就做错了</p>
+          </div>
+        </div>
+
+        <!-- Precision Matte-Charcoal Gate Panels -->
+        <div id="gate-left" class="gate-panel gate-left">
+          <div class="gate-inset-line"></div>
+          <div class="gate-corner-mark"></div>
+        </div>
+        <div id="gate-right" class="gate-panel gate-right">
+          <div class="gate-inset-line"></div>
+          <div class="gate-corner-mark"></div>
+        </div>
+
+        <!-- Central Vertical Champagne Gold Seam -->
+        <div class="gate-seam-wrap">
+          <div id="gate-seam" class="gate-seam"></div>
+          <div id="gate-seam-flash" class="gate-seam-flash"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside timeline: Frame 0 shows precision closed gates + thin gold seam
+        gsap.set('#gate-left', { xPercent: 0 });
+        gsap.set('#gate-right', { xPercent: 0 });
+        gsap.set('#gate-seam', { opacity: 0.55, scaleY: 1, transformOrigin: 'center center' });
+        gsap.set('#gate-seam-flash', { opacity: 0, scaleY: 0.18, transformOrigin: 'center center' });
+
+        gsap.set('#frame-top', { scaleX: 0.78, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#frame-bottom', { scaleX: 0.78, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#chapter-num-wrap', { y: 24, opacity: 0 });
+        gsap.set('#chapter-title', { yPercent: 105, opacity: 0 });
+        gsap.set('#gold-rule', { scaleX: 0, transformOrigin: 'center center' });
+        gsap.set('#chapter-sub', { y: 22, opacity: 0 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.35s: Crisp brushed-gold seam flash
+        tl.fromTo(
+          '#gate-seam',
+          { opacity: 0.55 },
+          { opacity: 1, duration: 0.14, ease: 'power2.out' },
+          0.35
+        );
+        tl.fromTo(
+          '#gate-seam-flash',
+          { opacity: 0, scaleY: 0.18 },
+          { opacity: 0.95, scaleY: 1, duration: 0.14, ease: 'power3.out' },
+          0.35
+        );
+        tl.fromTo(
+          '#gate-seam-flash',
+          { opacity: 0.95 },
+          { opacity: 0, duration: 0.1, ease: 'power2.in', immediateRender: false },
+          0.5
+        );
+        tl.fromTo(
+          '#gate-seam',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.08, ease: 'power2.in', immediateRender: false },
+          0.5
+        );
+
+        // 0.48s - 1.40s: Precision gate panels slide smoothly apart
+        tl.fromTo(
+          '#gate-left',
+          { xPercent: 0 },
+          { xPercent: -100, duration: 0.92, ease: 'power4.inOut' },
+          0.48
+        );
+        tl.fromTo(
+          '#gate-right',
+          { xPercent: 0 },
+          { xPercent: 100, duration: 0.92, ease: 'power4.inOut' },
+          0.48
+        );
+
+        // 0.86s - 1.60s: Editorial chapter lockup reveal (finishes cleanly at 1.60s)
+        tl.fromTo(
+          '#frame-top',
+          { scaleX: 0.78, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.86
+        );
+        tl.fromTo(
+          '#frame-bottom',
+          { scaleX: 0.78, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.86
+        );
+        tl.fromTo(
+          '#chapter-num-wrap',
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          0.88
+        );
+        tl.fromTo(
+          '#chapter-title',
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power4.out' },
+          0.96
+        );
+        tl.fromTo(
+          '#gold-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.42, ease: 'power3.inOut' },
+          1.12
+        );
+        tl.fromTo(
+          '#chapter-sub',
+          { y: 22, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          1.18
+        );
+
+        // Dead-still hold from 1.60s to 3.40s
+
+        // 3.40s - 4.00s: Precision gates glide smoothly shut
+        tl.fromTo(
+          '#gate-left',
+          { xPercent: -100 },
+          { xPercent: 0, duration: 0.52, ease: 'power4.inOut', immediateRender: false },
+          3.4
+        );
+        tl.fromTo(
+          '#gate-right',
+          { xPercent: 100 },
+          { xPercent: 0, duration: 0.52, ease: 'power4.inOut', immediateRender: false },
+          3.4
+        );
+        tl.fromTo(
+          '#gate-seam',
+          { opacity: 0 },
+          { opacity: 0.55, duration: 0.12, ease: 'power2.out', immediateRender: false },
+          3.86
+        );
+
+        // Ensure timeline spans full 4.0s duration
+        tl.to({}, { duration: 0.01 }, 3.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['creator-chapter-gate'] = tl;
+      })();
+    </script>
+  </body>
+</html>
