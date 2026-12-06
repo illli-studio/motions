@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-split-word-reveal",
+  "type": "hyperframes:block",
+  "title": "建筑级中缝裂字揭示",
+  "description": "High-contrast architectural minimalism on deep graphite canvas where a monumental 156px headline cleanly splits vertically along a precision seam to reveal an electric-terracotta punchline strip.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.8,
+  "tags": [
+    "kinetic",
+    "typography",
+    "split",
+    "reveal",
+    "architectural",
+    "minimal",
+    "dark"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-split-word-reveal.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"outer-word","type":"string","label":"表层分裂大字","default":"代码即剪辑"},
+    {"id":"hidden-reveal","type":"string","label":"中缝揭示金句","default":"100% 可编辑 · 零门槛出片"},
+    {"id":"kicker","type":"string","label":"顶部技术眉标","default":"NEXT-GEN MOTION WORKFLOW"},
+    {"id":"footer-tag","type":"string","label":"底部架构标注","default":"EDITABLE STUDIO BLOCK"},
+    {"id":"color-accent","type":"color","label":"电光陶土强调色","default":"#EA580C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>建筑级中缝裂字揭示 · Split Word Reveal</title>
+  <style>
+    :root {
+      --color-accent: #EA580C;
+      --bg-graphite: #111315;
+      --bg-recess: #0A0B0D;
+      --ink-hero: #F8FAFC;
+      --ink-muted: #94A3B8;
+      --hairline: rgba(248, 250, 252, 0.14);
+      --crop-stroke: rgba(248, 250, 252, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-graphite);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(17, 19, 21, 0) 64%),
+        var(--bg-graphite);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Technical architectural crop marks */
+    .crop-mark {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      pointer-events: none;
+    }
+
+    .crop-tl {
+      top: 64px;
+      left: 84px;
+      border-top: 2px solid var(--crop-stroke);
+      border-left: 2px solid var(--crop-stroke);
+    }
+
+    .crop-tr {
+      top: 64px;
+      right: 84px;
+      border-top: 2px solid var(--crop-stroke);
+      border-right: 2px solid var(--crop-stroke);
+    }
+
+    .crop-bl {
+      bottom: 64px;
+      left: 84px;
+      border-bottom: 2px solid var(--crop-stroke);
+      border-left: 2px solid var(--crop-stroke);
+    }
+
+    .crop-br {
+      bottom: 64px;
+      right: 84px;
+      border-bottom: 2px solid var(--crop-stroke);
+      border-right: 2px solid var(--crop-stroke);
+    }
+
+    /* Top & bottom architectural framing hairlines */
+    .frame-line {
+      position: absolute;
+      left: 144px;
+      right: 144px;
+      height: 1px;
+      background: var(--hairline);
+      pointer-events: none;
+    }
+
+    .frame-line-top {
+      top: 152px;
+      transform-origin: left center;
+    }
+
+    .frame-line-bottom {
+      bottom: 152px;
+      transform-origin: right center;
+    }
+
+    /* Top metadata kicker */
+    .meta-top {
+      position: absolute;
+      top: 94px;
+      left: 144px;
+      right: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .meta-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Bottom metadata footer */
+    .meta-bottom {
+      position: absolute;
+      bottom: 94px;
+      left: 144px;
+      right: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .footer-rule {
+      width: 36px;
+      height: 2px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .footer-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Core split-word architectural stage */
+    .split-stage {
+      position: relative;
+      width: 1640px;
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Recessed cavity & electric-terracotta reveal strip */
+    .reveal-aperture {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 1480px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .reveal-strip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 12px 24px rgba(0, 0, 0, 0.28),
+        inset 0 -12px 24px rgba(0, 0, 0, 0.28);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .strip-bracket {
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      width: 14px;
+      border-top: 2px solid rgba(248, 250, 252, 0.65);
+      border-bottom: 2px solid rgba(248, 250, 252, 0.65);
+    }
+
+    .strip-bracket-left {
+      left: 28px;
+      border-left: 2px solid rgba(248, 250, 252, 0.65);
+    }
+
+    .strip-bracket-right {
+      right: 28px;
+      border-right: 2px solid rgba(248, 250, 252, 0.65);
+    }
+
+    .reveal-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.08em;
+      color: var(--ink-hero);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* Precision horizontal laser seam */
+    .precision-seam {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 1520px;
+      height: 3px;
+      background: var(--color-accent);
+      z-index: 4;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    /* Split monumental headline halves */
+    .word-half {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1560px;
+      height: 204px;
+      margin-left: -780px;
+      margin-top: -102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-graphite);
+      z-index: 3;
+      will-change: transform, opacity;
+    }
+
+    .word-half-top {
+      clip-path: inset(0% 0% 50% 0%);
+    }
+
+    .word-half-bottom {
+      clip-path: inset(50% 0% 0% 0%);
+    }
+
+    .hero-word {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 156px;
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: 0.08em;
+      color: var(--ink-hero);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* Crisp inner edge highlight along the cut lips */
+    .cut-edge-top {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 50%;
+      height: 2px;
+      background: rgba(248, 250, 252, 0.24);
+      transform: translateY(-2px);
+    }
+
+    .cut-edge-bottom {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 50%;
+      height: 2px;
+      background: rgba(248, 250, 252, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="kinetic-split-word-reveal"
+    data-start="0"
+    data-duration="4.8"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="split-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="4.8"
+      data-track-index="0"
+    >
+      <!-- Technical architectural crop marks -->
+      <div id="crop-tl" class="crop-mark crop-tl"></div>
+      <div id="crop-tr" class="crop-mark crop-tr"></div>
+      <div id="crop-bl" class="crop-mark crop-bl"></div>
+      <div id="crop-br" class="crop-mark crop-br"></div>
+
+      <!-- Horizontal architectural framing lines -->
+      <div id="frame-line-top" class="frame-line frame-line-top"></div>
+      <div id="frame-line-bottom" class="frame-line frame-line-bottom"></div>
+
+      <!-- Top technical metadata -->
+      <div id="meta-top" class="meta-top">
+        <div id="meta-dot" class="meta-dot"></div>
+        <span id="kicker-text" class="kicker-text" data-var-text="kicker">NEXT-GEN MOTION WORKFLOW</span>
+      </div>
+
+      <!-- Center split-word stage -->
+      <div class="split-stage">
+        <!-- Recessed electric-terracotta strip -->
+        <div class="reveal-aperture">
+          <div id="reveal-strip" class="reveal-strip">
+            <div class="strip-bracket strip-bracket-left"></div>
+            <div class="strip-bracket strip-bracket-right"></div>
+            <div id="reveal-text" class="reveal-text" data-var-text="hidden-reveal">100% 可编辑 · 零门槛出片</div>
+          </div>
+        </div>
+
+        <!-- Top half of monumental headline -->
+        <div id="word-half-top" class="word-half word-half-top">
+          <span class="hero-word" data-var-text="outer-word">代码即剪辑</span>
+          <div id="cut-edge-top" class="cut-edge-top"></div>
+        </div>
+
+        <!-- Bottom half of monumental headline -->
+        <div id="word-half-bottom" class="word-half word-half-bottom">
+          <span class="hero-word" data-var-text="outer-word">代码即剪辑</span>
+          <div id="cut-edge-bottom" class="cut-edge-bottom"></div>
+        </div>
+
+        <!-- Precision horizontal laser seam -->
+        <div id="precision-seam" class="precision-seam"></div>
+      </div>
+
+      <!-- Bottom technical metadata -->
+      <div id="meta-bottom" class="meta-bottom">
+        <div class="footer-rule"></div>
+        <span id="footer-text" class="footer-text" data-var-text="footer-tag">EDITABLE STUDIO BLOCK</span>
+        <div class="footer-rule"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "kinetic-split-word-reveal";
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#crop-tl", "#crop-tr", "#crop-bl", "#crop-br"], { opacity: 0, scale: 0.7 });
+      gsap.set(["#frame-line-top", "#frame-line-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set("#meta-top", { opacity: 0, y: -16 });
+      gsap.set("#meta-bottom", { opacity: 0, y: 16 });
+
+      gsap.set(["#word-half-top", "#word-half-bottom"], { opacity: 0, scale: 0.94, y: 0 });
+      gsap.set(["#cut-edge-top", "#cut-edge-bottom"], { opacity: 0 });
+      gsap.set("#precision-seam", { scaleX: 0, opacity: 0 });
+
+      gsap.set("#reveal-strip", { scaleY: 0, opacity: 0 });
+      gsap.set("#reveal-text", { opacity: 0, y: 20, scale: 0.96 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Crop marks, framing hairlines & monumental headline lock together at center
+      tl.fromTo(
+        ["#crop-tl", "#crop-tr", "#crop-bl", "#crop-br"],
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.38, ease: "power3.out", stagger: 0.03 },
+        0.0
+      );
+      tl.fromTo(
+        "#frame-line-top",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.05
+      );
+      tl.fromTo(
+        "#frame-line-bottom",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        ["#word-half-top", "#word-half-bottom"],
+        { opacity: 0, scale: 0.94, y: 0 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#meta-top",
+        { opacity: 0, y: -16 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        0.22
+      );
+
+      // 0.72 - 1.10s: Precision electric-terracotta horizontal seam slices across center
+      tl.fromTo(
+        "#precision-seam",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.36, ease: "power3.inOut" },
+        0.72
+      );
+
+      // 1.10 - 2.00s: Top half lifts up, bottom half drops down along precision seam
+      tl.fromTo(
+        "#word-half-top",
+        { y: 0 },
+        { y: -96, duration: 0.9, ease: "power4.inOut", immediateRender: false },
+        1.1
+      );
+      tl.fromTo(
+        "#word-half-bottom",
+        { y: 0 },
+        { y: 96, duration: 0.9, ease: "power4.inOut", immediateRender: false },
+        1.1
+      );
+      tl.fromTo(
+        ["#cut-edge-top", "#cut-edge-bottom"],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" },
+        1.15
+      );
+      tl.fromTo(
+        "#precision-seam",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false },
+        1.15
+      );
+
+      // 1.14 - 2.02s: Recessed electric-terracotta strip expands from center
+      tl.fromTo(
+        "#reveal-strip",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.86, ease: "power4.inOut" },
+        1.14
+      );
+
+      // 1.48 - 2.20s: Punchline locks into recessed terracotta cavity
+      tl.fromTo(
+        "#reveal-text",
+        { opacity: 0, y: 20, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.72, ease: "power3.out" },
+        1.48
+      );
+
+      // 2.05 - 2.55s: Bottom technical metadata arrives
+      tl.fromTo(
+        "#meta-bottom",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+        2.05
+      );
+
+      // 2.60 - 4.80s: Clean architectural hold
+      tl.to({}, { duration: 0.01 }, 4.79);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
