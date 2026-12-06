@@ -1,0 +1,39 @@
+{
+  "name": "comm-luxury-spec-tag",
+  "type": "hyperframes:block",
+  "title": "工业奢侈品参数规格卡",
+  "description": "Aesop and Leica inspired industrial specification sheet on matte obsidian with warm champagne drafting hairlines, corner registration ticks, geometric precision vector emblem, animated SVG callout brackets, three horizontal spec rows, and an engraved edition price plate.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "commerce",
+    "luxury",
+    "spec",
+    "industrial",
+    "leica",
+    "aesop",
+    "product",
+    "brand"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-luxury-spec-tag.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
