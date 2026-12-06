@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"prompt-text","type":"string","label":"左侧输入提示词","default":"Build an executive SaaS revenue cockpit with ARR velocity, net retention telemetry, and Swiss editorial precision."},
+    {"id":"output-title","type":"string","label":"成品主标题","default":"Q4 REVENUE COCKPIT"},
+    {"id":"output-sub","type":"string","label":"成品副标题","default":"LIVE ARTIFACT · 3 MODULES"},
+    {"id":"speed-badge","type":"string","label":"生成速度印章","default":"GENERATED IN 1.4s"},
+    {"id":"color-copper","type":"color","label":"铜色能量主色","default":"#D97706"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt 到成品的双屏生成引擎 · AI Prompt to Output</title>
+  <style>
+    :root {
+      --parchment: #F4EFE6;
+      --parchment-deep: #EAE2D3;
+      --parchment-card: #FAF7F1;
+      --ink: #181715;
+      --ink-muted: #57534E;
+      --ink-rule: rgba(24, 23, 21, 0.16);
+      --obsidian: #141518;
+      --obsidian-panel: #1B1D22;
+      --obsidian-elevated: #22252B;
+      --obsidian-rule: rgba(244, 239, 230, 0.14);
+      --light-ink: #F4EFE6;
+      --light-muted: #A8A29E;
+      --copper: #D97706;
+      --copper-soft: rgba(217, 119, 6, 0.14);
+      --mint: #34D399;
+      --mint-surface: #0D261F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--obsidian);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* ================= LEFT PANE: WARM CLAY PARCHMENT ================= */
+    .pane-left {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 958px;
+      height: 1080px;
+      background-color: var(--parchment);
+      background-image:
+        linear-gradient(to right, rgba(24, 23, 21, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 23, 21, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      padding: 48px 56px 48px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .pane-header-dark {
+      border-bottom: 2px solid rgba(244, 239, 230, 0.22);
+    }
+
+    .eyebrow-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .eyebrow-marker {
+      width: 14px;
+      height: 36px;
+      background: var(--copper);
+      flex-shrink: 0;
+    }
+
+    .eyebrow-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .eyebrow-title-dark {
+      color: var(--light-ink);
+    }
+
+    .header-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .header-meta-dark {
+      color: var(--light-muted);
+    }
+
+    /* Editorial Prompt Editor */
+    .editor-shell {
+      position: relative;
+      flex: 1;
+      margin: 34px 0 30px;
+      background: var(--parchment-card);
+      border: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-chrome {
+      height: 64px;
+      padding: 0 28px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--parchment-deep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-file-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .editor-token-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--copper);
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      padding: 36px 32px 32px 0;
+      gap: 28px;
+    }
+
+    .editor-gutter {
+      width: 78px;
+      border-right: 1px solid var(--ink-rule);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-right: 18px;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      line-height: 1.48;
+      color: rgba(24, 23, 21, 0.36);
+      user-select: none;
+    }
+
+    .editor-text-area {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.52;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .prompt-caret {
+      display: inline-block;
+      width: 18px;
+      height: 38px;
+      background: var(--copper);
+      vertical-align: -5px;
+      margin-left: 4px;
+    }
+
+    /* Editorial Constraint Strip */
+    .spec-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .spec-pill {
+      border: 2px solid var(--ink);
+      background: var(--parchment-card);
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .spec-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .spec-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .left-footer {
+      border-top: 2px solid var(--ink);
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-square {
+      width: 18px;
+      height: 18px;
+      background: var(--ink);
+    }
+
+    .status-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dispatch-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--copper);
+    }
+
+    /* ================= CENTER COPPER ENERGY SEAM ================= */
+    .energy-seam {
+      position: absolute;
+      left: 958px;
+      top: 0;
+      width: 4px;
+      height: 1080px;
+      background: #2C2A27;
+      z-index: 10;
+    }
+
+    .seam-copper-line {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 1080px;
+      background: var(--copper);
+      transform-origin: top center;
+    }
+
+    .seam-pulse-head {
+      position: absolute;
+      left: -14px;
+      top: 0;
+      width: 32px;
+      height: 120px;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .seam-diamond {
+      position: absolute;
+      left: 944px;
+      top: 524px;
+      width: 32px;
+      height: 32px;
+      background: var(--obsidian);
+      border: 3px solid var(--copper);
+      transform: rotate(45deg);
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seam-diamond-core {
+      width: 10px;
+      height: 10px;
+      background: var(--copper);
+    }
+
+    /* ================= RIGHT PANE: MATTE OBSIDIAN OUTPUT ================= */
+    .pane-right {
+      position: absolute;
+      left: 962px;
+      top: 0;
+      width: 958px;
+      height: 1080px;
+      background-color: var(--obsidian);
+      background-image:
+        linear-gradient(to right, rgba(244, 239, 230, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 239, 230, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      padding: 48px 60px 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    /* Synthesized Artifact Frame */
+    .artifact-canvas {
+      position: relative;
+      flex: 1;
+      margin: 34px 0 30px;
+      background: var(--obsidian-panel);
+      border: 2px solid rgba(244, 239, 230, 0.24);
+      padding: 36px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Top Copper Rule on Artifact */
+    .artifact-top-rule {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 6px;
+      background: var(--copper);
+      transform-origin: left center;
+    }
+
+    .artifact-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--obsidian-rule);
+    }
+
+    .artifact-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--light-ink);
+      line-height: 1.08;
+    }
+
+    .artifact-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--light-muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* Live KPI Grid inside Output */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin: 24px 0;
+    }
+
+    .kpi-card {
+      background: var(--obsidian-elevated);
+      border: 1px solid var(--obsidian-rule);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--light-muted);
+    }
+
+    .kpi-delta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--mint);
+    }
+
+    .kpi-delta-copper {
+      color: var(--copper);
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 54px;
+      font-weight: 800;
+      color: var(--light-ink);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    /* Geometric Chart Module */
+    .chart-module {
+      flex: 1;
+      background: #16181D;
+      border: 1px solid var(--obsidian-rule);
+      padding: 22px 26px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--light-ink);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: var(--light-muted);
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-right: 8px;
+      vertical-align: -2px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 228px;
+      display: block;
+    }
+
+    /* Right Footer with Mint Stamp */
+    .right-footer {
+      border-top: 2px solid rgba(244, 239, 230, 0.22);
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .artifact-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--light-muted);
+    }
+
+    .mint-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 26px;
+      background: var(--mint-surface);
+      border: 2px solid var(--mint);
+      color: var(--mint);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .mint-check {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-prompt-to-output"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="stage-clip" class="clip" data-start="0" data-duration="6">
+      <!-- LEFT PANE: WARM CLAY PARCHMENT PROMPT EDITOR -->
+      <section class="pane-left" id="pane-left">
+        <header class="pane-header" id="left-header">
+          <div class="eyebrow-group">
+            <div class="eyebrow-marker"></div>
+            <div class="eyebrow-title">PROMPT // INPUT</div>
+          </div>
+          <div class="header-meta">STAGE 01</div>
+        </header>
+
+        <div class="editor-shell" id="editor-shell">
+          <div class="editor-chrome">
+            <div class="editor-file-label">brief.prompt</div>
+            <div class="editor-token-badge" id="token-counter">000 TOKENS</div>
+          </div>
+          <div class="editor-body">
+            <div class="editor-gutter" aria-hidden="true">
+              <span>01</span>
+              <span>02</span>
+              <span>03</span>
+              <span>04</span>
+              <span>05</span>
+              <span>06</span>
+            </div>
+            <div class="editor-text-area">
+              <span id="typed-prompt"></span><span class="prompt-caret" id="prompt-caret"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="spec-strip" id="spec-strip">
+          <div class="spec-pill">
+            <span class="spec-k">GRID</span>
+            <span class="spec-v">1920×1080</span>
+          </div>
+          <div class="spec-pill">
+            <span class="spec-k">MODE</span>
+            <span class="spec-v">SYNTHESIS</span>
+          </div>
+        </div>
+
+        <footer class="left-footer" id="left-footer">
+          <div class="status-group">
+            <div class="status-square" id="left-status-dot"></div>
+            <div class="status-label" id="left-status-text">COMPOSING PROMPT</div>
+          </div>
+          <div class="dispatch-arrow" id="dispatch-arrow">DISPATCH →</div>
+        </footer>
+      </section>
+
+      <!-- CENTER COPPER VERTICAL ENERGY SEAM -->
+      <div class="energy-seam" aria-hidden="true">
+        <div class="seam-copper-line" id="seam-copper-line"></div>
+        <svg class="seam-pulse-head" id="seam-pulse-head" viewBox="0 0 32 120" fill="none">
+          <rect x="13" y="0" width="6" height="120" fill="var(--copper)" />
+          <polygon points="16,120 4,94 28,94" fill="var(--copper)" />
+          <rect x="6" y="42" width="20" height="4" fill="#F4EFE6" />
+        </svg>
+      </div>
+      <div class="seam-diamond" id="seam-diamond" aria-hidden="true">
+        <div class="seam-diamond-core"></div>
+      </div>
+
+      <!-- RIGHT PANE: MATTE OBSIDIAN ARTIFACT CANVAS -->
+      <section class="pane-right" id="pane-right">
+        <header class="pane-header pane-header-dark" id="right-header">
+          <div class="eyebrow-group">
+            <div class="eyebrow-marker"></div>
+            <div class="eyebrow-title eyebrow-title-dark">SYNTHESIS // OUTPUT</div>
+          </div>
+          <div class="header-meta header-meta-dark" id="right-stage-meta">STANDBY</div>
+        </header>
+
+        <div class="artifact-canvas" id="artifact-canvas">
+          <div class="artifact-top-rule" id="artifact-top-rule"></div>
+
+          <div class="artifact-head" id="artifact-head">
+            <div class="artifact-title" id="output-title-el">Q4 REVENUE COCKPIT</div>
+            <div class="artifact-sub" id="output-sub-el">LIVE ARTIFACT · 3 MODULES</div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card" id="kpi-card-1">
+              <div class="kpi-label-row">
+                <span class="kpi-label">ARR</span>
+                <span class="kpi-delta">+38.4%</span>
+              </div>
+              <div class="kpi-value" id="kpi-arr">$0.00M</div>
+            </div>
+            <div class="kpi-card" id="kpi-card-2">
+              <div class="kpi-label-row">
+                <span class="kpi-label">NRR</span>
+                <span class="kpi-delta kpi-delta-copper">TOP 5%</span>
+              </div>
+              <div class="kpi-value" id="kpi-nrr">0%</div>
+            </div>
+          </div>
+
+          <div class="chart-module" id="chart-module">
+            <div class="chart-header">
+              <div class="chart-title">QUARTERLY VELOCITY</div>
+              <div class="chart-legend">
+                <span><span class="legend-swatch" style="background: var(--copper);"></span>Q4</span>
+                <span><span class="legend-swatch" style="background: var(--mint);"></span>TREND</span>
+              </div>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 710 228" fill="none">
+              <!-- Crisp architectural baseline & horizontal rules -->
+              <line x1="0" y1="36" x2="710" y2="36" stroke="rgba(244,239,230,0.10)" stroke-width="1" />
+              <line x1="0" y1="96" x2="710" y2="96" stroke="rgba(244,239,230,0.10)" stroke-width="1" />
+              <line x1="0" y1="156" x2="710" y2="156" stroke="rgba(244,239,230,0.10)" stroke-width="1" />
+              <line x1="0" y1="216" x2="710" y2="216" stroke="rgba(244,239,230,0.28)" stroke-width="2" />
+
+              <!-- Geometric Bars -->
+              <rect class="chart-bar" id="bar-1" x="28"  y="148" width="68" height="68"  fill="#2E323B" />
+              <rect class="chart-bar" id="bar-2" x="128" y="128" width="68" height="88"  fill="#383D47" />
+              <rect class="chart-bar" id="bar-3" x="228" y="106" width="68" height="110" fill="#434955" />
+              <rect class="chart-bar" id="bar-4" x="328" y="88"  width="68" height="128" fill="#505766" />
+              <rect class="chart-bar" id="bar-5" x="428" y="64"  width="68" height="152" fill="#636B7C" />
+              <rect class="chart-bar" id="bar-6" x="528" y="42"  width="68" height="174" fill="var(--copper)" />
+              <rect class="chart-bar" id="bar-7" x="628" y="20"  width="68" height="196" fill="var(--copper)" />
+
+              <!-- Mint Trend Polyline -->
+              <path
+                id="trend-line"
+                d="M 62 140 L 162 120 L 262 98 L 362 80 L 462 56 L 562 34 L 662 12"
+                stroke="#34D399"
+                stroke-width="4"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+              />
+              <!-- Crisp square nodes on trendline -->
+              <rect class="trend-node" x="56"  y="134" width="12" height="12" fill="#34D399" />
+              <rect class="trend-node" x="256" y="92"  width="12" height="12" fill="#34D399" />
+              <rect class="trend-node" x="456" y="50"  width="12" height="12" fill="#34D399" />
+              <rect class="trend-node" x="656" y="6"   width="12" height="12" fill="#34D399" />
+            </svg>
+          </div>
+        </div>
+
+        <footer class="right-footer" id="right-footer">
+          <div class="artifact-ver">BUILD · 0x4A9F</div>
+          <div class="mint-stamp" id="mint-stamp">
+            <svg class="mint-check" viewBox="0 0 28 28" fill="none">
+              <path d="M5 14.5L11.2 20.5L23 8" stroke="#34D399" stroke-width="3.5" stroke-linecap="square" />
+            </svg>
+            <span id="speed-badge-el">GENERATED IN 1.4s</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-prompt-to-output";
+      const vars = (window.__hfVariables && window.__hfVariables[compId]) || window.__hfVariables || {};
+
+      const promptText =
+        typeof vars["prompt-text"] === "string" && vars["prompt-text"].trim()
+          ? vars["prompt-text"].trim()
+          : "Build an executive SaaS revenue cockpit with ARR velocity, net retention telemetry, and Swiss editorial precision.";
+      const outputTitle =
+        typeof vars["output-title"] === "string" && vars["output-title"].trim()
+          ? vars["output-title"].trim()
+          : "Q4 REVENUE COCKPIT";
+      const outputSub =
+        typeof vars["output-sub"] === "string" && vars["output-sub"].trim()
+          ? vars["output-sub"].trim()
+          : "LIVE ARTIFACT · 3 MODULES";
+      const speedBadge =
+        typeof vars["speed-badge"] === "string" && vars["speed-badge"].trim()
+          ? vars["speed-badge"].trim()
+          : "GENERATED IN 1.4s";
+      const colorCopper =
+        typeof vars["color-copper"] === "string" && vars["color-copper"].trim()
+          ? vars["color-copper"].trim()
+          : "#D97706";
+
+      document.documentElement.style.setProperty("--copper", colorCopper);
+      document.getElementById("output-title-el").textContent = outputTitle;
+      document.getElementById("output-sub-el").textContent = outputSub;
+      document.getElementById("speed-badge-el").textContent = speedBadge;
+
+      const typedEl = document.getElementById("typed-prompt");
+      const tokenEl = document.getElementById("token-counter");
+      const leftStatusText = document.getElementById("left-status-text");
+      const leftStatusDot = document.getElementById("left-status-dot");
+      const rightStageMeta = document.getElementById("right-stage-meta");
+      const kpiArrEl = document.getElementById("kpi-arr");
+      const kpiNrrEl = document.getElementById("kpi-nrr");
+
+      const trendLine = document.getElementById("trend-line");
+      const trendLen = Math.ceil(trendLine.getTotalLength());
+      const bars = gsap.utils.toArray(".chart-bar");
+      const trendNodes = gsap.utils.toArray(".trend-node");
+
+      // Deterministic initial state via gsap.set
+      gsap.set("#editor-shell", { opacity: 0, y: 18 });
+      gsap.set("#spec-strip", { opacity: 0, y: 14 });
+      gsap.set("#dispatch-arrow", { opacity: 0.25, x: -8 });
+      gsap.set("#seam-copper-line", { scaleY: 0, transformOrigin: "top center" });
+      gsap.set("#seam-pulse-head", { y: -130, opacity: 0 });
+      gsap.set("#seam-diamond", { scale: 0.72, opacity: 0.35 });
+      gsap.set("#artifact-canvas", { opacity: 0, x: 28 });
+      gsap.set("#artifact-top-rule", { scaleX: 0, transformOrigin: "left center" });
+      gsap.set("#artifact-head", { opacity: 0, y: 14 });
+      gsap.set(["#kpi-card-1", "#kpi-card-2"], { opacity: 0, y: 18 });
+      gsap.set("#chart-module", { opacity: 0, y: 20 });
+      gsap.set(bars, { scaleY: 0, transformOrigin: "bottom center" });
+      gsap.set(trendLine, { strokeDasharray: trendLen, strokeDashoffset: trendLen });
+      gsap.set(trendNodes, { opacity: 0, scale: 0, transformOrigin: "center center" });
+      gsap.set("#mint-stamp", { opacity: 0, scale: 1.18, y: 8 });
+
+      const typingState = { progress: 0 };
+      const phaseState = { step: 0 };
+      const kpiState = { arr: 0, nrr: 0 };
+
+      const totalTokens = Math.max(12, Math.round(promptText.length / 4.2));
+
+      function renderTyping() {
+        const count = Math.floor(typingState.progress * promptText.length);
+        typedEl.textContent = promptText.slice(0, count);
+        const tok = Math.floor(typingState.progress * totalTokens);
+        tokenEl.textContent = String(tok).padStart(3, "0") + " TOKENS";
+      }
+
+      function renderPhase() {
+        const s = Math.round(phaseState.step);
+        if (s === 0) {
+          leftStatusText.textContent = "COMPOSING PROMPT";
+          leftStatusDot.style.backgroundColor = "#181715";
+          rightStageMeta.textContent = "STANDBY";
+        } else if (s === 1) {
+          leftStatusText.textContent = "DISPATCHING SPEC";
+          leftStatusDot.style.backgroundColor = colorCopper;
+          rightStageMeta.textContent = "SYNTHESIZING";
+        } else {
+          leftStatusText.textContent = "ARTIFACT LOCKED";
+          leftStatusDot.style.backgroundColor = "#34D399";
+          rightStageMeta.textContent = "COMPLETE";
+        }
+      }
+
+      function renderKpis() {
+        kpiArrEl.textContent = "$" + kpiState.arr.toFixed(2) + "M";
+        kpiNrrEl.textContent = Math.round(kpiState.nrr) + "%";
+      }
+
+      renderTyping();
+      renderPhase();
+      renderKpis();
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s -> 0.25s: Editorial editor & spec strip lock cleanly
+      tl.fromTo(
+        "#editor-shell",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#spec-strip",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" },
+        0.08
+      );
+
+      // 0.20s -> 1.90s: Deterministic character-by-character prompt typing
+      tl.fromTo(
+        typingState,
+        { progress: 0 },
+        { progress: 1, duration: 1.7, ease: "none", onUpdate: renderTyping },
+        0.2
+      );
+
+      // Subtle deterministic caret blink while typing & resting
+      tl.fromTo(
+        "#prompt-caret",
+        { opacity: 1 },
+        { opacity: 0.15, duration: 0.22, repeat: 8, yoyo: true, ease: "steps(1)" },
+        0.2
+      );
+
+      // 1.92s: Dispatch arrow locks bright
+      tl.fromTo(
+        "#dispatch-arrow",
+        { opacity: 0.25, x: -8 },
+        { opacity: 1, x: 0, duration: 0.2, ease: "power2.out" },
+        1.9
+      );
+      tl.fromTo(
+        phaseState,
+        { step: 0 },
+        { step: 1, duration: 0.04, ease: "none", onUpdate: renderPhase },
+        1.98
+      );
+
+      // 2.00s -> 2.50s: Copper seam pulse sweeps cleanly top-to-bottom
+      tl.fromTo(
+        "#seam-pulse-head",
+        { y: -130 },
+        { y: 1090, duration: 0.5, ease: "power2.inOut" },
+        2.0
+      );
+      tl.fromTo(
+        "#seam-pulse-head",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.08, ease: "none" },
+        2.0
+      );
+      tl.fromTo(
+        "#seam-pulse-head",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.12, ease: "none", immediateRender: false },
+        2.44
+      );
+      tl.fromTo(
+        "#seam-copper-line",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.5, ease: "power2.inOut" },
+        2.0
+      );
+      tl.fromTo(
+        "#seam-diamond",
+        { scale: 0.72, opacity: 0.35 },
+        { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(2)" },
+        2.22
+      );
+
+      // 2.40s -> 4.00s: Right output stage assembles geometric UI + live metrics + mint stamp
+      tl.fromTo(
+        "#artifact-canvas",
+        { opacity: 0, x: 28 },
+        { opacity: 1, x: 0, duration: 0.38, ease: "power3.out" },
+        2.4
+      );
+      tl.fromTo(
+        "#artifact-top-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, ease: "power3.out" },
+        2.5
+      );
+      tl.fromTo(
+        "#artifact-head",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" },
+        2.56
+      );
+      tl.fromTo(
+        ["#kpi-card-1", "#kpi-card-2"],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.34, stagger: 0.1, ease: "power3.out" },
+        2.72
+      );
+      tl.fromTo(
+        kpiState,
+        { arr: 0, nrr: 0 },
+        { arr: 4.82, nrr: 128, duration: 0.84, ease: "power2.out", onUpdate: renderKpis },
+        2.78
+      );
+      tl.fromTo(
+        "#chart-module",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+        2.92
+      );
+      tl.fromTo(
+        bars,
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.42, stagger: 0.05, ease: "power3.out" },
+        3.05
+      );
+      tl.fromTo(
+        trendLine,
+        { strokeDashoffset: trendLen },
+        { strokeDashoffset: 0, duration: 0.56, ease: "power2.inOut" },
+        3.22
+      );
+      tl.fromTo(
+        trendNodes,
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.22, stagger: 0.06, ease: "back.out(2)" },
+        3.44
+      );
+
+      // Mint stamp snaps in at 3.62s -> 4.00s
+      tl.fromTo(
+        "#mint-stamp",
+        { opacity: 0, scale: 1.18, y: 8 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(1.8)" },
+        3.62
+      );
+      tl.fromTo(
+        phaseState,
+        { step: 1 },
+        { step: 2, duration: 0.04, ease: "none", immediateRender: false, onUpdate: renderPhase },
+        3.72
+      );
+
+      // Hold steady 4.20s -> 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

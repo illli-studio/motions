@@ -1,0 +1,39 @@
+{
+  "name": "ai-prompt-to-output",
+  "type": "hyperframes:block",
+  "title": "Prompt 到成品的双屏生成引擎",
+  "description": "Anthropic warm editorial split-screen AI synthesis showcase: warm clay parchment monospace prompt editor on the left types deterministically, triggers a crisp copper vertical energy seam sweep, and assembles a matte obsidian geometric dashboard artifact with live metrics and a mint GENERATED IN 1.4s stamp on the right.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "ai",
+    "prompt",
+    "synthesis",
+    "editorial",
+    "split-screen",
+    "workflow",
+    "dashboard",
+    "artifact"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-prompt-to-output.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
