@@ -1,0 +1,38 @@
+{
+  "name": "dataviz-swiss-bar-race",
+  "type": "hyperframes:block",
+  "title": "瑞士国际主义动态排行榜竞赛",
+  "description": "Josef Müller-Brockmann Swiss poster animated 6-bar horizontal ranking race on warm newsprint with 2px black structural rules, cropped 2026 watermark, live tabular score counters, and real-time rank overtaking in Vermilion red.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "bar-race",
+    "ranking",
+    "leaderboard",
+    "swiss",
+    "editorial",
+    "benchmark"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-swiss-bar-race.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
