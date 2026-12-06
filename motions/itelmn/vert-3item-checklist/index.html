@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"清单主标题","default":"新手必看 · 3 个避坑点"},
+    {"id":"item-1","type":"string","label":"清单项 01","default":"别再逐帧手调，优先用可复用模板"},
+    {"id":"item-2","type":"string","label":"清单项 02","default":"文字字号保持清晰，留出上下安全区"},
+    {"id":"item-3","type":"string","label":"清单项 03","default":"导出前核对帧率，确保流畅不卡顿"},
+    {"id":"color-accent","type":"color","label":"森林绿强调色","default":"#047857"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, initial-scale=1.0" />
+    <title>Vertical 3-Item Editorial Checklist</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f6f3eb;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #181715;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        --accent: var(--color-accent, #047857);
+        background-color: #f6f3eb;
+        background-image:
+          radial-gradient(rgba(24, 23, 21, 0.07) 1.5px, transparent 1.5px),
+          linear-gradient(180deg, #f9f6ef 0%, #f6f3eb 55%, #f0ece1 100%);
+        background-size: 36px 36px, 100% 100%;
+        background-position: 18px 18px, 0 0;
+      }
+
+      .stage-clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Archival notebook subtle outer guide lines */
+      .notebook-guides {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .guide-v-left {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 68px;
+        width: 1px;
+        background: rgba(24, 23, 21, 0.1);
+      }
+
+      .guide-v-right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 68px;
+        width: 1px;
+        background: rgba(24, 23, 21, 0.1);
+      }
+
+      /* Safe-zone archival layout: top >= 160px, bottom >= 240px */
+      .canvas-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 184px 68px 264px 68px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Editorial header block */
+      .header-block {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .header-top-rule {
+        width: 100%;
+        height: 2px;
+        background: #181715;
+        transform-origin: left center;
+      }
+
+      .header-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .meta-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #57534e;
+      }
+
+      .meta-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        padding: 6px 18px;
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        background: rgba(4, 120, 87, 0.07);
+      }
+
+      .main-title {
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: 74px;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: #181715;
+      }
+
+      .header-bottom-rule {
+        position: relative;
+        width: 100%;
+        height: 4px;
+        background: #181715;
+        overflow: hidden;
+      }
+
+      .header-accent-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 34%;
+        background: var(--accent);
+        transform-origin: left center;
+      }
+
+      /* 3 generous full-width stacked editorial rows */
+      .rows-stack {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: center;
+        margin: 28px 0;
+      }
+
+      .check-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 48px 10px;
+        border-bottom: 2px solid #181715;
+      }
+
+      .check-row:first-child {
+        border-top: 2px solid #181715;
+      }
+
+      .row-index-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        width: 92px;
+        flex-shrink: 0;
+      }
+
+      .row-index {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: #181715;
+      }
+
+      .row-index-bar {
+        width: 44px;
+        height: 4px;
+        margin-top: 12px;
+        background: #181715;
+        transform-origin: left center;
+      }
+
+      .row-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .row-text {
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1.38;
+        letter-spacing: -0.01em;
+        color: #181715;
+      }
+
+      /* Archival tactile checkbox */
+      .check-slot {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .check-ring {
+        position: absolute;
+        inset: -8px;
+        border-radius: 22px;
+        border: 3px solid var(--accent);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .check-box {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        border-radius: 16px;
+        border: 2px solid #181715;
+        background: #efece2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .check-box-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--accent);
+        border-radius: 13px;
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      .check-svg {
+        position: relative;
+        z-index: 2;
+        width: 52px;
+        height: 52px;
+      }
+
+      .check-path {
+        fill: none;
+        stroke: #f6f3eb;
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 64;
+        stroke-dashoffset: 64;
+      }
+
+      /* Footer stamp */
+      .footer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 24px;
+        border-top: 2px solid #181715;
+      }
+
+      .footer-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+      }
+
+      .footer-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .footer-note {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 28px;
+        font-weight: 600;
+        color: #57534e;
+        letter-spacing: 0.05em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="vert-3item-checklist"
+      data-start="0"
+      data-duration="5.5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="stage-clip"
+        class="clip stage-clip"
+        data-start="0"
+        data-duration="5.5"
+        data-track-index="0"
+      >
+        <div class="notebook-guides">
+          <div class="guide-v-left"></div>
+          <div class="guide-v-right"></div>
+        </div>
+
+        <div class="canvas-inner">
+          <header class="header-block">
+            <div class="header-top-rule" id="header-top-rule"></div>
+
+            <div class="header-meta" id="header-meta">
+              <span class="meta-tag">ARCHIVAL NOTES // 01-03</span>
+              <span class="meta-count">03 CHECKS</span>
+            </div>
+
+            <h1 class="main-title" id="main-title" data-var-text="title">新手必看 · 3 个避坑点</h1>
+
+            <div class="header-bottom-rule" id="header-bottom-rule">
+              <div class="header-accent-bar" id="header-accent-bar"></div>
+            </div>
+          </header>
+
+          <section class="rows-stack">
+            <article class="check-row" id="row-1">
+              <div class="row-index-col">
+                <span class="row-index" id="idx-1">01</span>
+                <div class="row-index-bar" id="bar-1"></div>
+              </div>
+              <div class="row-body">
+                <p class="row-text" data-var-text="item-1">别再逐帧手调，优先用可复用模板</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-1"></div>
+                <div class="check-box" id="box-1">
+                  <div class="check-box-fill" id="fill-1"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-1" d="M10 25 L20 35 L38 14" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="check-row" id="row-2">
+              <div class="row-index-col">
+                <span class="row-index" id="idx-2">02</span>
+                <div class="row-index-bar" id="bar-2"></div>
+              </div>
+              <div class="row-body">
+                <p class="row-text" data-var-text="item-2">文字字号保持清晰，留出上下安全区</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-2"></div>
+                <div class="check-box" id="box-2">
+                  <div class="check-box-fill" id="fill-2"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-2" d="M10 25 L20 35 L38 14" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="check-row" id="row-3">
+              <div class="row-index-col">
+                <span class="row-index" id="idx-3">03</span>
+                <div class="row-index-bar" id="bar-3"></div>
+              </div>
+              <div class="row-body">
+                <p class="row-text" data-var-text="item-3">导出前核对帧率，确保流畅不卡顿</p>
+              </div>
+              <div class="check-slot">
+                <div class="check-ring" id="ring-3"></div>
+                <div class="check-box" id="box-3">
+                  <div class="check-box-fill" id="fill-3"></div>
+                  <svg class="check-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <path class="check-path" id="check-3" d="M10 25 L20 35 L38 14" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <footer class="footer-bar" id="footer-bar">
+            <div class="footer-status" id="footer-status">
+              <span class="footer-dot"></span>
+              <span>3/3 VERIFIED</span>
+            </div>
+            <span class="footer-note">EDITION 9:16</span>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        const root = document.getElementById('root');
+        const accentColor = getComputedStyle(root).getPropertyValue('--accent').trim() || '#047857';
+
+        // Initial states outside timeline (determinism-safe)
+        gsap.set('#header-top-rule', { scaleX: 0 });
+        gsap.set('#header-meta', { opacity: 0, y: 18 });
+        gsap.set('#main-title', { opacity: 0, y: 32 });
+        gsap.set('#header-bottom-rule', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#header-accent-bar', { scaleX: 0 });
+
+        for (let i = 1; i <= 3; i++) {
+          gsap.set('#row-' + i, { opacity: 0, x: -52, y: 12 });
+          gsap.set('#bar-' + i, { scaleX: 0 });
+          gsap.set('#box-' + i, { scale: 1 });
+          gsap.set('#fill-' + i, { scale: 0, opacity: 0 });
+          gsap.set('#ring-' + i, { scale: 0.8, opacity: 0 });
+          gsap.set('#check-' + i, { strokeDashoffset: 64 });
+        }
+
+        gsap.set('#footer-bar', { opacity: 0, y: 20 });
+
+        const tl = gsap.timeline({ paused: true });
+
+        // 0.06s - 0.45s: Editorial header & structural rules land cleanly
+        tl.fromTo(
+          '#header-top-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.34, ease: 'power3.out' },
+          0.06
+        );
+        tl.fromTo(
+          '#header-meta',
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out' },
+          0.1
+        );
+        tl.fromTo(
+          '#main-title',
+          { opacity: 0, y: 32 },
+          { opacity: 1, y: 0, duration: 0.42, ease: 'power4.out' },
+          0.14
+        );
+        tl.fromTo(
+          '#header-bottom-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.38, ease: 'power3.out' },
+          0.2
+        );
+        tl.fromTo(
+          '#header-accent-bar',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.34, ease: 'power3.out' },
+          0.3
+        );
+
+        // 0.5s - 3.1s: Sequential editorial row slide-in & emerald checkmark confirmation
+        const rowTimings = [
+          { slideAt: 0.5, checkAt: 0.92 },
+          { slideAt: 1.32, checkAt: 1.76 },
+          { slideAt: 2.16, checkAt: 2.62 }
+        ];
+
+        rowTimings.forEach(function (timing, idx) {
+          const n = idx + 1;
+
+          // Row slides in cleanly
+          tl.fromTo(
+            '#row-' + n,
+            { opacity: 0, x: -52, y: 12 },
+            { opacity: 1, x: 0, y: 0, duration: 0.44, ease: 'power4.out' },
+            timing.slideAt
+          );
+          tl.fromTo(
+            '#bar-' + n,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.3, ease: 'power3.out' },
+            timing.slideAt + 0.14
+          );
+
+          // Check off with forest emerald fill, tactile pop, and crisp SVG stroke
+          tl.fromTo(
+            '#fill-' + n,
+            { scale: 0.2, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2.1)' },
+            timing.checkAt
+          );
+          tl.fromTo(
+            '#box-' + n,
+            { scale: 1, borderColor: '#181715' },
+            { scale: 1.12, borderColor: accentColor, duration: 0.15, ease: 'power2.out', immediateRender: false },
+            timing.checkAt
+          );
+          tl.fromTo(
+            '#box-' + n,
+            { scale: 1.12 },
+            { scale: 1, duration: 0.24, ease: 'back.out(2)', immediateRender: false },
+            timing.checkAt + 0.15
+          );
+          tl.fromTo(
+            '#ring-' + n,
+            { scale: 0.84, opacity: 0.72 },
+            { scale: 1.28, opacity: 0, duration: 0.42, ease: 'power2.out' },
+            timing.checkAt + 0.04
+          );
+          tl.fromTo(
+            '#check-' + n,
+            { strokeDashoffset: 64 },
+            { strokeDashoffset: 0, duration: 0.32, ease: 'power2.out' },
+            timing.checkAt + 0.08
+          );
+          tl.fromTo(
+            '#idx-' + n,
+            { color: '#181715' },
+            { color: accentColor, duration: 0.24, ease: 'power2.out', immediateRender: false },
+            timing.checkAt + 0.04
+          );
+          tl.fromTo(
+            '#bar-' + n,
+            { backgroundColor: '#181715' },
+            { backgroundColor: accentColor, duration: 0.24, ease: 'power2.out', immediateRender: false },
+            timing.checkAt + 0.04
+          );
+        });
+
+        // 3.05s - 3.38s: Footer verification stamp lands before 3.4s hold
+        tl.fromTo(
+          '#footer-bar',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out' },
+          3.05
+        );
+
+        // Hold rock-steady 3.4s - 5.5s
+        tl.to({}, { duration: 0.01 }, 5.49);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['vert-3item-checklist'] = tl;
+      })();
+    </script>
+  </body>
+</html>

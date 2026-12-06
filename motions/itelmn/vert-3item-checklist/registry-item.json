@@ -1,0 +1,39 @@
+{
+  "name": "vert-3item-checklist",
+  "type": "hyperframes:block",
+  "title": "竖屏三要点手账勾选清单",
+  "description": "Warm archival Muji editorial notebook 9:16 checklist on cream paper with crisp 2px charcoal structural rules and 3 stacked rows that slide in and check off sequentially with forest emerald SVG checkmarks.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 5.5,
+  "tags": [
+    "vertical",
+    "9:16",
+    "checklist",
+    "editorial",
+    "notebook",
+    "muji",
+    "douyin",
+    "xiaohongshu"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-3item-checklist.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
