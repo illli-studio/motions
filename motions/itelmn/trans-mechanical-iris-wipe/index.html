@@ -1,0 +1,515 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"label","type":"string","label":"Center Stamp Label","default":"SCENE CUT"},
+    {"id":"aperture-text","type":"string","label":"Aperture Range Text","default":"f/1.4 — f/16"},
+    {"id":"color-accent","type":"color","label":"Focal Index Amber Accent","default":"#F59E0B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-mechanical-iris-wipe</title>
+    <style>
+      :root {
+        --color-accent: #f59e0b;
+        --color-gunmetal: #18181b;
+        --color-gunmetal-deep: #111114;
+        --color-steel-rim: #63636e;
+        --color-white: #f4f4f5;
+        --color-muted: #a1a1aa;
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font-sans);
+        color: var(--color-white);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .iris-stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      .iris-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: block;
+      }
+
+      /* Engraved Center Stamp Lockup */
+      .stamp-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .stamp-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 36px 56px;
+        position: relative;
+      }
+
+      .stamp-top-rule {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .stamp-rule-line {
+        width: 96px;
+        height: 2px;
+        background: rgba(244, 244, 245, 0.28);
+      }
+
+      .stamp-diamond {
+        width: 12px;
+        height: 12px;
+        background: var(--color-accent);
+        transform: rotate(45deg);
+      }
+
+      .stamp-label-mask {
+        overflow: hidden;
+        padding: 4px 0;
+      }
+
+      .stamp-label {
+        font-family: var(--font-sans);
+        font-size: 68px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        line-height: 1.05;
+        color: var(--color-white);
+        text-transform: uppercase;
+        padding-left: 0.22em;
+      }
+
+      .stamp-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+        padding: 10px 26px;
+        border: 1px solid rgba(245, 158, 11, 0.42);
+        background: rgba(17, 17, 20, 0.78);
+      }
+
+      .stamp-slash {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 600;
+        color: var(--color-muted);
+        letter-spacing: 0.08em;
+      }
+
+      .stamp-aperture {
+        font-family: var(--font-mono);
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--color-accent);
+        letter-spacing: 0.14em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stamp-flash-ring {
+        position: absolute;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        border: 3px solid var(--color-accent);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-mechanical-iris-wipe"
+      data-start="0"
+      data-duration="2.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip" data-start="0" data-duration="2.5" style="position:absolute;inset:0;pointer-events:none;"></div>
+      <div id="iris-stage" class="iris-stage">
+        <svg
+          class="iris-svg"
+          viewBox="0 0 1920 1080"
+          width="1920"
+          height="1080"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <!-- Matte Anodized Gunmetal Blade Gradient -->
+            <linearGradient id="blade-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#222228" />
+              <stop offset="48%" stop-color="#18181B" />
+              <stop offset="100%" stop-color="#101013" />
+            </linearGradient>
+
+            <!-- Brushed Steel Leading Edge Rim -->
+            <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.85" />
+              <stop offset="55%" stop-color="#52525B" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#27272A" stop-opacity="0.35" />
+            </linearGradient>
+
+            <!-- Reusable Precision Leica Aperture Blade Geometry -->
+            <g id="leica-blade-shape">
+              <!-- Main matte gunmetal body -->
+              <path
+                d="M -28 -16 Q 520 -114 1260 -178 L 1460 -158 L 1590 540 L 920 1130 L 220 830 L -28 16 Z"
+                fill="url(#blade-grad)"
+                stroke="#0B0B0E"
+                stroke-width="2"
+              />
+              <!-- Subtle machined radial bevel groove -->
+              <path
+                d="M 110 86 Q 620 26 1340 42"
+                fill="none"
+                stroke="rgba(244, 244, 245, 0.055)"
+                stroke-width="2"
+              />
+              <path
+                d="M 180 260 Q 700 220 1320 290"
+                fill="none"
+                stroke="rgba(244, 244, 245, 0.035)"
+                stroke-width="1.5"
+              />
+              <!-- Brushed steel leading cutting edge hairline -->
+              <path
+                d="M -26 -15 Q 520 -113 1260 -177"
+                fill="none"
+                stroke="url(#rim-grad)"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <!-- Secondary micro chamfer highlight -->
+              <path
+                d="M -18 -7 Q 522 -102 1252 -164"
+                fill="none"
+                stroke="rgba(244, 244, 245, 0.16)"
+                stroke-width="1"
+              />
+            </g>
+          </defs>
+
+          <!-- Center Seal Disc (fades in only at full closure peak for zero-seam safety) -->
+          <rect id="peak-seal" x="0" y="0" width="1920" height="1080" fill="#18181B" opacity="0" />
+
+          <!-- 8 Interlocking Precision Leica M-Mount Aperture Blades -->
+          <g id="iris-blades-group" transform="translate(960, 540)">
+            <g transform="rotate(0)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(45)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(90)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(135)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(180)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(225)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(270)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(315)">
+              <g transform="translate(1260, 0)">
+                <g class="iris-blade" transform="rotate(-78)">
+                  <g transform="translate(-1260, 0)"><use href="#leica-blade-shape" /></g>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- Amber Focal-Length Index Ring & Lens Barrel Reticle -->
+          <g id="index-ring-container" transform="translate(960, 540)" opacity="0">
+            <!-- Outer matte barrel hairline -->
+            <circle cx="0" cy="0" r="446" fill="none" stroke="rgba(244, 244, 245, 0.14)" stroke-width="1.5" />
+            <circle cx="0" cy="0" r="392" fill="none" stroke="rgba(245, 158, 11, 0.34)" stroke-width="1.5" />
+
+            <!-- Rotating focal-length tick ring -->
+            <g id="index-ring-rot" transform="rotate(-56)">
+              <!-- Amber segmented calibration arcs -->
+              <circle
+                cx="0"
+                cy="0"
+                r="418"
+                fill="none"
+                stroke="var(--color-accent)"
+                stroke-width="3"
+                stroke-dasharray="148 82 42 56 184 96"
+                stroke-linecap="butt"
+              />
+              <!-- Precision f-stop detent ticks (generated deterministically via JS) -->
+              <g id="index-ticks"></g>
+            </g>
+
+            <!-- Fixed Cardinal Index Markers (12, 3, 6, 9 o'clock) -->
+            <polygon points="0,-378 -10,-358 10,-358" fill="var(--color-accent)" />
+            <polygon points="0,378 -10,358 10,358" fill="rgba(244, 244, 245, 0.55)" />
+            <line x1="-478" y1="0" x2="-452" y2="0" stroke="var(--color-accent)" stroke-width="3" />
+            <line x1="452" y1="0" x2="478" y2="0" stroke="var(--color-accent)" stroke-width="3" />
+
+            <!-- Inner Optical Crosshair Hairlines -->
+            <line x1="-290" y1="0" x2="-240" y2="0" stroke="rgba(244, 244, 245, 0.25)" stroke-width="1.5" />
+            <line x1="240" y1="0" x2="290" y2="0" stroke="rgba(244, 244, 245, 0.25)" stroke-width="1.5" />
+          </g>
+        </svg>
+
+        <!-- Engraved Center Stamp (SCENE CUT // f/1.4 — f/16) -->
+        <div class="stamp-layer">
+          <div id="stamp-flash-ring" class="stamp-flash-ring"></div>
+          <div id="stamp-card" class="stamp-card">
+            <div id="stamp-top-rule" class="stamp-top-rule">
+              <span class="stamp-rule-line"></span>
+              <span class="stamp-diamond"></span>
+              <span class="stamp-rule-line"></span>
+            </div>
+
+            <div class="stamp-label-mask">
+              <div id="stamp-label" class="stamp-label" data-var-text="label">SCENE CUT</div>
+            </div>
+
+            <div id="stamp-meta" class="stamp-meta">
+              <span class="stamp-slash">//</span>
+              <span id="stamp-aperture" class="stamp-aperture" data-var-text="aperture-text">f/1.4 — f/16</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Populate 72 precision lens barrel tick marks deterministically
+        var ticksGroup = document.getElementById('index-ticks');
+        var svgNS = 'http://www.w3.org/2000/svg';
+        for (var i = 0; i < 72; i++) {
+          var angle = i * 5;
+          var isMajor = i % 9 === 0;
+          var isMid = i % 3 === 0 && !isMajor;
+          var rOuter = 442;
+          var rInner = isMajor ? 400 : isMid ? 416 : 428;
+          var rad = (angle * Math.PI) / 180;
+          var line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', (Math.cos(rad) * rInner).toFixed(2));
+          line.setAttribute('y1', (Math.sin(rad) * rInner).toFixed(2));
+          line.setAttribute('x2', (Math.cos(rad) * rOuter).toFixed(2));
+          line.setAttribute('y2', (Math.sin(rad) * rOuter).toFixed(2));
+          line.setAttribute(
+            'stroke',
+            isMajor ? 'var(--color-accent)' : 'rgba(244, 244, 245, 0.36)'
+          );
+          line.setAttribute('stroke-width', isMajor ? '3' : isMid ? '1.8' : '1.1');
+          ticksGroup.appendChild(line);
+        }
+
+        // Initial states outside timeline (Frame 0: Iris completely open)
+        gsap.set('.iris-blade', { attr: { transform: 'rotate(-78)' } });
+        gsap.set('#peak-seal', { opacity: 0 });
+        gsap.set('#index-ring-container', { opacity: 0 });
+        gsap.set('#index-ring-rot', { attr: { transform: 'rotate(-56)' } });
+        gsap.set('#stamp-card', { opacity: 0, scale: 0.94, transformOrigin: 'center center' });
+        gsap.set('#stamp-label', { yPercent: 105, opacity: 0 });
+        gsap.set('#stamp-meta', { y: 18, opacity: 0 });
+        gsap.set('#stamp-top-rule', { scaleX: 0.2, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#stamp-flash-ring', { opacity: 0, scale: 0.72, transformOrigin: 'center center' });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.05s - 1.20s: 8 precision aperture blades mechanically iris closed
+        tl.fromTo(
+          '.iris-blade',
+          { attr: { transform: 'rotate(-78)' } },
+          {
+            attr: { transform: 'rotate(0)' },
+            duration: 1.15,
+            ease: 'power4.inOut'
+          },
+          0.05
+        );
+
+        // Amber focal-length index ring sweeps in and dials to f/16 lock
+        tl.fromTo(
+          '#index-ring-container',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.55, ease: 'power2.out' },
+          0.42
+        );
+        tl.fromTo(
+          '#index-ring-rot',
+          { attr: { transform: 'rotate(-56)' } },
+          { attr: { transform: 'rotate(0)' }, duration: 0.85, ease: 'power3.inOut' },
+          0.35
+        );
+
+        // Micro backing seal at full closure peak (1.12s - 1.56s)
+        tl.fromTo(
+          '#peak-seal',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.08, ease: 'none' },
+          1.12
+        );
+        tl.fromTo(
+          '#peak-seal',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.08, ease: 'none', immediateRender: false },
+          1.54
+        );
+
+        // 1.00s - 1.50s: Engraved center stamp flashes crisply at full-closure peak
+        tl.fromTo(
+          '#stamp-flash-ring',
+          { opacity: 0, scale: 0.72 },
+          { opacity: 0.9, scale: 1.04, duration: 0.16, ease: 'power3.out' },
+          1.0
+        );
+        tl.fromTo(
+          '#stamp-flash-ring',
+          { opacity: 0.9, scale: 1.04 },
+          { opacity: 0, scale: 1.22, duration: 0.24, ease: 'power2.out', immediateRender: false },
+          1.16
+        );
+
+        tl.fromTo(
+          '#stamp-card',
+          { opacity: 0, scale: 0.94 },
+          { opacity: 1, scale: 1, duration: 0.16, ease: 'power3.out' },
+          1.0
+        );
+        tl.fromTo(
+          '#stamp-top-rule',
+          { scaleX: 0.2, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.18, ease: 'power3.out' },
+          1.02
+        );
+        tl.fromTo(
+          '#stamp-label',
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.18, ease: 'power4.out' },
+          1.02
+        );
+        tl.fromTo(
+          '#stamp-meta',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.18, ease: 'power3.out' },
+          1.06
+        );
+
+        // Crisp exit of center stamp (1.36s - 1.50s)
+        tl.fromTo(
+          '#stamp-card',
+          { opacity: 1, scale: 1 },
+          { opacity: 0, scale: 1.04, duration: 0.14, ease: 'power2.in', immediateRender: false },
+          1.36
+        );
+
+        // 1.55s - 2.45s: 8 aperture blades smoothly iris back open + index ring unwinds
+        tl.fromTo(
+          '#index-ring-rot',
+          { attr: { transform: 'rotate(0)' } },
+          {
+            attr: { transform: 'rotate(56)' },
+            duration: 0.72,
+            ease: 'power3.inOut',
+            immediateRender: false
+          },
+          1.52
+        );
+        tl.fromTo(
+          '#index-ring-container',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.42, ease: 'power2.in', immediateRender: false },
+          1.62
+        );
+        tl.fromTo(
+          '.iris-blade',
+          { attr: { transform: 'rotate(0)' } },
+          {
+            attr: { transform: 'rotate(-78)' },
+            duration: 0.9,
+            ease: 'power4.inOut',
+            immediateRender: false
+          },
+          1.55
+        );
+
+        // Ensure timeline spans full 2.5s duration
+        tl.to({}, { duration: 0.01 }, 2.49);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-mechanical-iris-wipe'] = tl;
+      })();
+    </script>
+  </body>
+</html>

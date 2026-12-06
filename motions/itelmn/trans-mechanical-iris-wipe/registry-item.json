@@ -1,0 +1,39 @@
+{
+  "name": "trans-mechanical-iris-wipe",
+  "type": "hyperframes:block",
+  "title": "机械光圈转场 (Leica M-Mount Mechanical Iris Wipe)",
+  "description": "Leica M-Mount precision 8-blade matte gunmetal SVG aperture wipe with brushed steel rim hairlines, rotating amber focal-length index ring, and crisp engraved center cut stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.5,
+  "tags": [
+    "transition",
+    "iris",
+    "aperture",
+    "wipe",
+    "mechanical",
+    "leica",
+    "cinema",
+    "camera"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-mechanical-iris-wipe.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
