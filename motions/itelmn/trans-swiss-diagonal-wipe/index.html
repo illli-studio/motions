@@ -1,0 +1,422 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"stamp-text","type":"string","label":"Chapter Stamp Headline","default":"NEXT SCENE"},
+    {"id":"sub-tag","type":"string","label":"Chapter Sub Tag","default":"02 · 深度拆解"},
+    {"id":"color-primary","type":"color","label":"Bauhaus Vermilion Primary","default":"#E63946"},
+    {"id":"color-secondary","type":"color","label":"Prussian Blue Secondary","default":"#1D3557"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-swiss-diagonal-wipe</title>
+    <style>
+      :root {
+        --color-primary: #e63946;
+        --color-secondary: #1d3557;
+        --color-bone: #f4f1ea;
+        --color-ink: #111111;
+        --color-grid-line: rgba(244, 241, 234, 0.12);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font-sans);
+        color: var(--color-bone);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .wipe-stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Rotated Architectural Slab Rig (-22deg Swiss Diagonal) */
+      .slab-rig {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 2880px;
+        height: 2480px;
+        transform: translate(-50%, -50%) rotate(-22deg);
+        transform-origin: center center;
+        pointer-events: none;
+      }
+
+      .diag-slab {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        will-change: transform;
+      }
+
+      .slab-prussian {
+        background: var(--color-secondary);
+      }
+
+      .slab-vermilion {
+        background: var(--color-primary);
+      }
+
+      .slab-bone {
+        background: var(--color-bone);
+      }
+
+      .slab-ink {
+        background: var(--color-ink);
+        border-left: 14px solid var(--color-primary);
+        border-right: 14px solid var(--color-bone);
+      }
+
+      /* Subtle Bauhaus Architectural Diagonal Grid inside the Ink Slab */
+      .ink-grid-accent-a {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 18%;
+        width: 2px;
+        background: rgba(244, 241, 234, 0.09);
+      }
+
+      .ink-grid-accent-b {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 18%;
+        width: 2px;
+        background: rgba(244, 241, 234, 0.09);
+      }
+
+      .ink-corner-block {
+        position: absolute;
+        top: 26%;
+        left: 18%;
+        width: 36px;
+        height: 160px;
+        background: var(--color-primary);
+      }
+
+      .ink-corner-block-alt {
+        position: absolute;
+        bottom: 26%;
+        right: 18%;
+        width: 36px;
+        height: 160px;
+        background: var(--color-secondary);
+      }
+
+      /* Horizontal 0-deg Swiss International Typographic Stamp Layer */
+      .stamp-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 96px 140px;
+        pointer-events: none;
+      }
+
+      .swiss-grid-frame {
+        position: relative;
+        width: 100%;
+        max-width: 1520px;
+        display: flex;
+        align-items: stretch;
+        gap: 44px;
+      }
+
+      .swiss-pillar {
+        width: 14px;
+        background: var(--color-primary);
+        flex-shrink: 0;
+      }
+
+      .swiss-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .swiss-tag-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .swiss-tag-square {
+        width: 22px;
+        height: 22px;
+        background: var(--color-primary);
+        flex-shrink: 0;
+      }
+
+      .swiss-sub-tag {
+        font-family: var(--font-mono);
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--color-bone);
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .swiss-headline-mask {
+        overflow: hidden;
+        padding: 4px 0 8px 0;
+      }
+
+      .swiss-headline {
+        font-family: var(--font-sans);
+        font-size: 128px;
+        font-weight: 900;
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+        color: var(--color-bone);
+        text-transform: uppercase;
+      }
+
+      .swiss-rule-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .swiss-rule-primary {
+        width: 180px;
+        height: 8px;
+        background: var(--color-primary);
+      }
+
+      .swiss-rule-secondary {
+        width: 96px;
+        height: 8px;
+        background: var(--color-secondary);
+      }
+
+      .swiss-rule-hairline {
+        flex: 1;
+        height: 2px;
+        background: rgba(244, 241, 234, 0.28);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-swiss-diagonal-wipe"
+      data-start="0"
+      data-duration="2.4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip" data-start="0" data-duration="2.4" style="position:absolute;inset:0;pointer-events:none;"></div>
+      <div id="wipe-stage" class="wipe-stage">
+        <!-- 4 Full-Bleed Angled Bauhaus Architectural Slabs -->
+        <div class="slab-rig">
+          <div id="slab-prussian" class="diag-slab slab-prussian"></div>
+          <div id="slab-vermilion" class="diag-slab slab-vermilion"></div>
+          <div id="slab-bone" class="diag-slab slab-bone"></div>
+          <div id="slab-ink" class="diag-slab slab-ink">
+            <div class="ink-grid-accent-a"></div>
+            <div class="ink-grid-accent-b"></div>
+            <div class="ink-corner-block"></div>
+            <div class="ink-corner-block-alt"></div>
+          </div>
+        </div>
+
+        <!-- Kinetic Swiss Chapter Stamp (Full-Coverage Peak 0.95s - 1.45s) -->
+        <div class="stamp-overlay">
+          <div id="swiss-grid-frame" class="swiss-grid-frame">
+            <div id="swiss-pillar" class="swiss-pillar"></div>
+
+            <div class="swiss-content">
+              <div id="swiss-tag-row" class="swiss-tag-row">
+                <span class="swiss-tag-square"></span>
+                <span id="sub-tag" class="swiss-sub-tag" data-var-text="sub-tag">02 · 深度拆解</span>
+              </div>
+
+              <div class="swiss-headline-mask">
+                <h1 id="stamp-text" class="swiss-headline" data-var-text="stamp-text">NEXT SCENE</h1>
+              </div>
+
+              <div id="swiss-rule-row" class="swiss-rule-row">
+                <span class="swiss-rule-primary"></span>
+                <span class="swiss-rule-secondary"></span>
+                <span class="swiss-rule-hairline"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside timeline (Frame 0: Slabs parked cleanly off-screen left)
+        gsap.set('#slab-prussian', { xPercent: -104 });
+        gsap.set('#slab-vermilion', { xPercent: -104 });
+        gsap.set('#slab-bone', { xPercent: -104 });
+        gsap.set('#slab-ink', { xPercent: -104 });
+
+        gsap.set('#swiss-grid-frame', { opacity: 0 });
+        gsap.set('#swiss-pillar', { scaleY: 0, transformOrigin: 'top center' });
+        gsap.set('#swiss-tag-row', { x: -36, opacity: 0 });
+        gsap.set('#stamp-text', { yPercent: 108, opacity: 0 });
+        gsap.set('#swiss-rule-row', { scaleX: 0, transformOrigin: 'left center' });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.05s - 1.05s: 4 angled architectural color slabs sweep diagonally across
+        tl.fromTo(
+          '#slab-prussian',
+          { xPercent: -104 },
+          { xPercent: 0, duration: 0.72, ease: 'power4.inOut' },
+          0.05
+        );
+        tl.fromTo(
+          '#slab-vermilion',
+          { xPercent: -104 },
+          { xPercent: 0, duration: 0.72, ease: 'power4.inOut' },
+          0.14
+        );
+        tl.fromTo(
+          '#slab-bone',
+          { xPercent: -104 },
+          { xPercent: 0, duration: 0.72, ease: 'power4.inOut' },
+          0.23
+        );
+        tl.fromTo(
+          '#slab-ink',
+          { xPercent: -104 },
+          { xPercent: 0, duration: 0.73, ease: 'power4.inOut' },
+          0.32
+        );
+
+        // 0.95s - 1.45s: Kinetic Swiss chapter stamp at full-coverage peak
+        tl.fromTo(
+          '#swiss-grid-frame',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.08, ease: 'none' },
+          0.92
+        );
+        tl.fromTo(
+          '#swiss-pillar',
+          { scaleY: 0 },
+          { scaleY: 1, duration: 0.2, ease: 'power4.out' },
+          0.93
+        );
+        tl.fromTo(
+          '#swiss-tag-row',
+          { x: -36, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.22, ease: 'power3.out' },
+          0.95
+        );
+        tl.fromTo(
+          '#stamp-text',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.24, ease: 'power4.out' },
+          0.96
+        );
+        tl.fromTo(
+          '#swiss-rule-row',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.22, ease: 'power3.out' },
+          1.0
+        );
+
+        // Crisp exit of chapter stamp right as ink slab begins sweeping out
+        tl.fromTo(
+          '#stamp-text',
+          { yPercent: 0, opacity: 1 },
+          { yPercent: -108, opacity: 0, duration: 0.16, ease: 'power3.in', immediateRender: false },
+          1.34
+        );
+        tl.fromTo(
+          '#swiss-tag-row',
+          { x: 0, opacity: 1 },
+          { x: 32, opacity: 0, duration: 0.14, ease: 'power2.in', immediateRender: false },
+          1.34
+        );
+        tl.fromTo(
+          '#swiss-pillar',
+          { scaleY: 1 },
+          { scaleY: 0, duration: 0.14, ease: 'power3.in', immediateRender: false },
+          1.36
+        );
+        tl.fromTo(
+          '#swiss-rule-row',
+          { scaleX: 1 },
+          { scaleX: 0, duration: 0.14, ease: 'power3.in', immediateRender: false },
+          1.35
+        );
+        tl.fromTo(
+          '#swiss-grid-frame',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.06, ease: 'none', immediateRender: false },
+          1.46
+        );
+
+        // 1.45s - 2.35s: 4 slabs sweep cleanly out in reverse z-order, flashing all 4 Bauhaus bands
+        tl.fromTo(
+          '#slab-ink',
+          { xPercent: 0 },
+          { xPercent: 104, duration: 0.66, ease: 'power4.inOut', immediateRender: false },
+          1.45
+        );
+        tl.fromTo(
+          '#slab-bone',
+          { xPercent: 0 },
+          { xPercent: 104, duration: 0.66, ease: 'power4.inOut', immediateRender: false },
+          1.53
+        );
+        tl.fromTo(
+          '#slab-vermilion',
+          { xPercent: 0 },
+          { xPercent: 104, duration: 0.66, ease: 'power4.inOut', immediateRender: false },
+          1.61
+        );
+        tl.fromTo(
+          '#slab-prussian',
+          { xPercent: 0 },
+          { xPercent: 104, duration: 0.66, ease: 'power4.inOut', immediateRender: false },
+          1.69
+        );
+
+        // Ensure timeline spans full 2.4s duration
+        tl.to({}, { duration: 0.01 }, 2.39);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-swiss-diagonal-wipe'] = tl;
+      })();
+    </script>
+  </body>
+</html>

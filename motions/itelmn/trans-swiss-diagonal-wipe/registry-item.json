@@ -1,0 +1,39 @@
+{
+  "name": "trans-swiss-diagonal-wipe",
+  "type": "hyperframes:block",
+  "title": "瑞士包豪斯斜切转场 (Swiss Bauhaus Diagonal Wipe)",
+  "description": "Swiss Bauhaus architectural diagonal wipe with 4 staggered full-bleed color slabs (ink, bone, vermilion, Prussian blue) and a bold kinetic chapter stamp at the full-coverage peak.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.4,
+  "tags": [
+    "transition",
+    "wipe",
+    "swiss",
+    "bauhaus",
+    "diagonal",
+    "chapter",
+    "graphic",
+    "geometric"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-swiss-diagonal-wipe.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
