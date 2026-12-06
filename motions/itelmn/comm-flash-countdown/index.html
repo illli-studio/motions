@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"badge-text","type":"string","label":"顶部限时徽章","default":"LIMITED DROP // 限时倒计时"},
+    {"id":"headline","type":"string","label":"活动主标题","default":"早鸟特惠 · 仅剩最后名额"},
+    {"id":"subline","type":"string","label":"活动副标题","default":"包含 100 套全套源文件与持续更新权益"},
+    {"id":"color-accent","type":"color","label":"强调色","default":"#DC2626"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博朗机械翻页倒计时器 · Mechanical Split-Flap Countdown</title>
+  <style>
+    :root {
+      --cream-bg: #F2EFE9;
+      --cream-panel: #E8E3D9;
+      --cream-bezel: #DDD7CB;
+      --charcoal: #161616;
+      --charcoal-top: #1E1E1E;
+      --charcoal-bottom: #141414;
+      --ink-dark: #161616;
+      --ink-muted: #4A4640;
+      --ivory: #F7F5F0;
+      --accent: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--cream-bg);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(rgba(22, 22, 22, 0.085) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+    }
+
+    /* Main Braun / Teenage Engineering Hardware Chassis */
+    .chassis-frame {
+      position: absolute;
+      left: 68px;
+      top: 56px;
+      width: 1784px;
+      height: 968px;
+      background: var(--cream-bg);
+      border: 3px solid var(--charcoal);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    /* Vermilion LIMITED DROP Header Strip */
+    .header-strip {
+      width: 100%;
+      height: 88px;
+      background: var(--accent);
+      border-bottom: 3px solid var(--charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 44px;
+      color: var(--ivory);
+    }
+
+    .header-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .live-led {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ivory);
+      flex-shrink: 0;
+    }
+
+    .badge-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    .strip-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+    }
+
+    /* Main Content Stage */
+    .chassis-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 64px 20px;
+      gap: 42px;
+    }
+
+    /* Campaign Headline & Subline */
+    .copy-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .headline {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 68px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--ink-dark);
+    }
+
+    .subline {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--ink-muted);
+    }
+
+    /* Recessed Matte Mechanical Bezel */
+    .timer-bezel {
+      position: relative;
+      background: var(--cream-panel);
+      border: 3px solid var(--charcoal);
+      padding: 40px 54px 32px;
+      box-shadow: inset 0 6px 0 rgba(22, 22, 22, 0.08);
+      display: flex;
+      align-items: flex-start;
+      gap: 32px;
+    }
+
+    .digit-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .digit-pair {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .unit-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+    }
+
+    /* Individual Split-Flap Housing */
+    .flap-housing {
+      position: relative;
+      width: 174px;
+      height: 236px;
+      background: var(--charcoal);
+      border-radius: 14px;
+      border: 2px solid #0B0B0B;
+      box-shadow:
+        0 10px 0 rgba(22, 22, 22, 0.16),
+        inset 0 2px 0 rgba(255, 255, 255, 0.08);
+      perspective: 900px;
+      overflow: hidden;
+    }
+
+    .flap-half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flap-top {
+      top: 0;
+      background: linear-gradient(180deg, #232323 0%, #191919 100%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+      transform-origin: center bottom;
+    }
+
+    .flap-bottom {
+      bottom: 0;
+      background: linear-gradient(180deg, #141414 0%, #1A1A1A 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      transform-origin: center top;
+    }
+
+    .flap-num {
+      position: absolute;
+      left: 0;
+      width: 174px;
+      height: 236px;
+      line-height: 236px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 152px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ivory);
+      user-select: none;
+    }
+
+    .flap-top .flap-num {
+      top: 0;
+    }
+
+    .flap-bottom .flap-num {
+      top: -118px;
+    }
+
+    /* Center Mechanical Split Slot & Side Hinge Pins */
+    .flap-hinge {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 4px;
+      margin-top: -2px;
+      background: #0A0A0A;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .flap-hinge::before,
+    .flap-hinge::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      width: 10px;
+      height: 16px;
+      background: #3A3A3A;
+      border-radius: 2px;
+    }
+
+    .flap-hinge::before { left: 4px; }
+    .flap-hinge::after { right: 4px; }
+
+    /* Mechanical Colon Separators */
+    .colon-stack {
+      height: 236px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      padding: 0 4px;
+    }
+
+    .colon-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--accent);
+      border: 2px solid var(--charcoal);
+    }
+
+    /* Bottom Industrial Telemetry & Tick Bar */
+    .footer-bar {
+      width: 100%;
+      height: 86px;
+      border-top: 3px solid var(--charcoal);
+      background: var(--cream-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 44px;
+    }
+
+    .footer-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-dark);
+    }
+
+    .tick-meter {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tick-seg {
+      width: 48px;
+      height: 18px;
+      border: 2px solid var(--charcoal);
+      background: var(--cream-bg);
+    }
+
+    .tick-seg-active {
+      background: var(--accent);
+    }
+
+    /* Corner Chassis Screws */
+    .screw {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--charcoal);
+      background: var(--cream-bezel);
+      z-index: 6;
+    }
+
+    .screw-tl { left: 16px; top: 16px; }
+    .screw-tr { right: 16px; top: 16px; }
+    .screw-bl { left: 16px; bottom: 16px; }
+    .screw-br { right: 16px; bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-flash-countdown"
+    data-start="0"
+    data-duration="5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="countdown-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5"
+      data-track-index="0"
+    >
+      <div id="chassis-frame" class="chassis-frame">
+        <!-- Vermilion LIMITED DROP Header Strip -->
+        <div id="header-strip" class="header-strip">
+          <div class="header-strip-left">
+            <span id="live-led" class="live-led"></span>
+            <span id="badge-text" class="badge-text" data-var-text="badge-text">LIMITED DROP // 限时倒计时</span>
+          </div>
+          <span class="strip-meta">MODEL TE-09 · SYNC</span>
+        </div>
+
+        <!-- Center Stage: Copy + Split-Flap Timer Bezel -->
+        <div class="chassis-body">
+          <div id="copy-block" class="copy-block">
+            <h1 id="headline" class="headline" data-var-text="headline">早鸟特惠 · 仅剩最后名额</h1>
+            <p id="subline" class="subline" data-var-text="subline">包含 100 套全套源文件与持续更新权益</p>
+          </div>
+
+          <div id="timer-bezel" class="timer-bezel">
+            <span class="screw screw-tl"></span>
+            <span class="screw screw-tr"></span>
+            <span class="screw screw-bl"></span>
+            <span class="screw screw-br"></span>
+
+            <!-- HOURS: 00 -->
+            <div class="digit-group" id="group-hours">
+              <div class="digit-pair">
+                <div class="flap-housing">
+                  <div class="flap-half flap-top"><span class="flap-num">0</span></div>
+                  <div class="flap-half flap-bottom"><span class="flap-num">0</span></div>
+                  <div class="flap-hinge"></div>
+                </div>
+                <div class="flap-housing">
+                  <div class="flap-half flap-top"><span class="flap-num">0</span></div>
+                  <div class="flap-half flap-bottom"><span class="flap-num">0</span></div>
+                  <div class="flap-hinge"></div>
+                </div>
+              </div>
+              <span class="unit-label">HOURS</span>
+            </div>
+
+            <!-- Colon 1 -->
+            <div class="colon-stack" id="colon-1">
+              <span class="colon-dot"></span>
+              <span class="colon-dot"></span>
+            </div>
+
+            <!-- MINUTES: 14 -->
+            <div class="digit-group" id="group-mins">
+              <div class="digit-pair">
+                <div class="flap-housing">
+                  <div class="flap-half flap-top"><span class="flap-num">1</span></div>
+                  <div class="flap-half flap-bottom"><span class="flap-num">1</span></div>
+                  <div class="flap-hinge"></div>
+                </div>
+                <div class="flap-housing">
+                  <div class="flap-half flap-top"><span class="flap-num">4</span></div>
+                  <div class="flap-half flap-bottom"><span class="flap-num">4</span></div>
+                  <div class="flap-hinge"></div>
+                </div>
+              </div>
+              <span class="unit-label">MINS</span>
+            </div>
+
+            <!-- Colon 2 -->
+            <div class="colon-stack" id="colon-2">
+              <span class="colon-dot"></span>
+              <span class="colon-dot"></span>
+            </div>
+
+            <!-- SECONDS: 59 -> 58 -> 57 -> 56 -> 55 -->
+            <div class="digit-group" id="group-secs">
+              <div class="digit-pair">
+                <!-- Static Tens Digit: 5 -->
+                <div class="flap-housing">
+                  <div class="flap-half flap-top"><span class="flap-num">5</span></div>
+                  <div class="flap-half flap-bottom"><span class="flap-num">5</span></div>
+                  <div class="flap-hinge"></div>
+                </div>
+
+                <!-- Dynamic Mechanical Split-Flap Units Digit: 9 -> 8 -> 7 -> 6 -> 5 -->
+                <div class="flap-housing" id="sec-units-housing">
+                  <!-- Upper Halves (stacked high-to-low so folding reveals next digit underneath) -->
+                  <div class="flap-half flap-top" id="u-top-5" style="z-index: 11;"><span class="flap-num">5</span></div>
+                  <div class="flap-half flap-top" id="u-top-6" style="z-index: 12;"><span class="flap-num">6</span></div>
+                  <div class="flap-half flap-top" id="u-top-7" style="z-index: 13;"><span class="flap-num">7</span></div>
+                  <div class="flap-half flap-top" id="u-top-8" style="z-index: 14;"><span class="flap-num">8</span></div>
+                  <div class="flap-half flap-top" id="u-top-9" style="z-index: 15;"><span class="flap-num">9</span></div>
+
+                  <!-- Lower Halves (stacked low-to-high so incoming flap covers previous digit) -->
+                  <div class="flap-half flap-bottom" id="u-bot-9" style="z-index: 11;"><span class="flap-num">9</span></div>
+                  <div class="flap-half flap-bottom" id="u-bot-8" style="z-index: 12;"><span class="flap-num">8</span></div>
+                  <div class="flap-half flap-bottom" id="u-bot-7" style="z-index: 13;"><span class="flap-num">7</span></div>
+                  <div class="flap-half flap-bottom" id="u-bot-6" style="z-index: 14;"><span class="flap-num">6</span></div>
+                  <div class="flap-half flap-bottom" id="u-bot-5" style="z-index: 15;"><span class="flap-num">5</span></div>
+
+                  <div class="flap-hinge"></div>
+                </div>
+              </div>
+              <span class="unit-label">SECS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Mechanical Telemetry Bar -->
+        <div id="footer-bar" class="footer-bar">
+          <span class="footer-mono">FLASH WINDOW · ACTIVE</span>
+          <div class="tick-meter">
+            <span class="tick-seg tick-seg-active" id="seg-1"></span>
+            <span class="tick-seg" id="seg-2"></span>
+            <span class="tick-seg" id="seg-3"></span>
+            <span class="tick-seg" id="seg-4"></span>
+            <span class="tick-seg" id="seg-5"></span>
+          </div>
+          <span class="footer-mono">PULSE 1.00 HZ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-flash-countdown";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["badge-text"]) {
+        document.getElementById("badge-text").textContent = vars["badge-text"];
+      }
+      if (vars["headline"]) {
+        document.getElementById("headline").textContent = vars["headline"];
+      }
+      if (vars["subline"]) {
+        document.getElementById("subline").textContent = vars["subline"];
+      }
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--accent", vars["color-accent"]);
+      }
+
+      const accentColor = vars["color-accent"] || "#DC2626";
+
+      // Deterministic initial state outside timeline
+      gsap.set("#chassis-frame", { opacity: 0, y: 24 });
+      gsap.set("#header-strip", { opacity: 0 });
+      gsap.set("#headline", { opacity: 0, y: 20 });
+      gsap.set("#subline", { opacity: 0, y: 14 });
+      gsap.set("#timer-bezel", { opacity: 0, scale: 0.96 });
+      gsap.set(["#group-hours", "#group-mins", "#group-secs"], { opacity: 0, y: 18 });
+      gsap.set(["#colon-1", "#colon-2"], { opacity: 0, scale: 0.8 });
+      gsap.set("#footer-bar", { opacity: 0, y: 12 });
+
+      // Prepare split-flap initial rotations for 9 -> 8 -> 7 -> 6 -> 5
+      gsap.set(["#u-top-9", "#u-top-8", "#u-top-7", "#u-top-6", "#u-top-5"], {
+        rotationX: 0,
+        opacity: 1
+      });
+      gsap.set(["#u-bot-8", "#u-bot-7", "#u-bot-6", "#u-bot-5"], {
+        rotationX: 90,
+        opacity: 0
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.15s - 0.82s: Crisp Braun / TE hardware assembly entrance
+      tl.fromTo("#chassis-frame", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.15);
+      tl.fromTo("#header-strip", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.22);
+      tl.fromTo("#headline", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+      tl.fromTo("#subline", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, 0.4);
+      tl.fromTo("#timer-bezel", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.42, ease: "power3.out" }, 0.44);
+      tl.fromTo(
+        ["#group-hours", "#group-mins", "#group-secs"],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.36, stagger: 0.08, ease: "power3.out" },
+        0.52
+      );
+      tl.fromTo(
+        ["#colon-1", "#colon-2"],
+        { opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, duration: 0.28, stagger: 0.08, ease: "back.out(2)" },
+        0.64
+      );
+      tl.fromTo("#footer-bar", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 0.68);
+
+      // Deterministic 1-second split-flap ticks: 59 -> 58 -> 57 -> 56 -> 55
+      const ticks = [
+        { fromTop: "#u-top-9", toBot: "#u-bot-8", seg: "#seg-2", t: 1.0 },
+        { fromTop: "#u-top-8", toBot: "#u-bot-7", seg: "#seg-3", t: 2.0 },
+        { fromTop: "#u-top-7", toBot: "#u-bot-6", seg: "#seg-4", t: 3.0 },
+        { fromTop: "#u-top-6", toBot: "#u-bot-5", seg: "#seg-5", t: 4.0 }
+      ];
+
+      ticks.forEach(({ fromTop, toBot, seg, t }) => {
+        // Upper flap folds down 0deg -> -90deg
+        tl.fromTo(
+          fromTop,
+          { rotationX: 0, opacity: 1 },
+          { rotationX: -90, duration: 0.14, ease: "power2.in", immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          fromTop,
+          { opacity: 1 },
+          { opacity: 0, duration: 0.02, ease: "none", immediateRender: false },
+          t + 0.13
+        );
+
+        // Lower flap reveals and snaps 90deg -> 0deg
+        tl.fromTo(
+          toBot,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.02, ease: "none", immediateRender: false },
+          t + 0.13
+        );
+        tl.fromTo(
+          toBot,
+          { rotationX: 90 },
+          { rotationX: 0, duration: 0.16, ease: "power2.out", immediateRender: false },
+          t + 0.14
+        );
+
+        // Mechanical colon pulse + LED blink + footer segment latch
+        tl.fromTo(
+          ["#colon-1", "#colon-2"],
+          { scale: 1 },
+          { scale: 0.82, duration: 0.08, ease: "power2.in", immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          ["#colon-1", "#colon-2"],
+          { scale: 0.82 },
+          { scale: 1, duration: 0.16, ease: "back.out(2)", immediateRender: false },
+          t + 0.08
+        );
+        tl.fromTo(
+          "#live-led",
+          { opacity: 1 },
+          { opacity: 0.28, duration: 0.09, ease: "none", immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          "#live-led",
+          { opacity: 0.28 },
+          { opacity: 1, duration: 0.14, ease: "power2.out", immediateRender: false },
+          t + 0.09
+        );
+        tl.fromTo(
+          seg,
+          { backgroundColor: "#F2EFE9" },
+          { backgroundColor: accentColor, duration: 0.16, ease: "power2.out", immediateRender: false },
+          t + 0.14
+        );
+      });
+
+      // Clean lock-in through 4.8s -> 5.0s
+      tl.to({}, { duration: 0.01 }, 4.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

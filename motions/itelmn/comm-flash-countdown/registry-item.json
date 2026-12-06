@@ -1,0 +1,39 @@
+{
+  "name": "comm-flash-countdown",
+  "type": "hyperframes:block",
+  "title": "博朗机械翻页倒计时器",
+  "description": "Braun and Teenage Engineering inspired mechanical split-flap countdown timer on warm industrial cream with vermilion LIMITED DROP header strip, bold campaign headline, recessed matte charcoal split-flap digit housings ticking deterministically from 00:14:59 to 00:14:55, and tactile hardware telemetry bar.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "commerce",
+    "countdown",
+    "timer",
+    "split-flap",
+    "braun",
+    "industrial",
+    "promo",
+    "flash-sale"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-flash-countdown.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
