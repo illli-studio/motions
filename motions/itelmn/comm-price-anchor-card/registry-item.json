@@ -1,0 +1,38 @@
+{
+  "name": "comm-price-anchor-card",
+  "type": "hyperframes:block",
+  "title": "价格锚点对比冲击卡",
+  "description": "High-contrast Swiss pricing comparison on deep slate: muted legacy cost card slashed by an animated crimson SVG strikethrough, followed by a spotlighted ivory and emerald architectural plate with SAVE 100% badge and customizable variables.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "commerce",
+    "pricing",
+    "comparison",
+    "anchor",
+    "conversion",
+    "swiss",
+    "card"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-price-anchor-card.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

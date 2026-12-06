@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"old-label","type":"string","label":"传统方案名称","default":"传统外包定制"},
+    {"id":"old-price","type":"string","label":"传统方案价格","default":"¥8,000"},
+    {"id":"new-label","type":"string","label":"主推方案名称","default":"开源模板库"},
+    {"id":"new-price","type":"string","label":"主推方案价格","default":"¥0"},
+    {"id":"save-badge","type":"string","label":"节省优势徽章","default":"立省 100% · 永久开源"},
+    {"id":"color-accent","type":"color","label":"主题强调色","default":"#10B981"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>价格锚点对比冲击卡 · Price Anchor Card</title>
+  <style>
+    :root {
+      --color-accent: #10B981;
+      --bg-slate: #0F1419;
+      --card-muted-bg: #161D24;
+      --card-muted-border: rgba(255, 255, 255, 0.12);
+      --card-ivory: #F8F7F2;
+      --ink-dark: #0F172A;
+      --ink-body: #334155;
+      --ink-light: #E2E8F0;
+      --ink-muted: #8B98A5;
+      --crimson: #EF4444;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --rule-light: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-slate);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-slate);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 68px 104px 64px;
+      background:
+        radial-gradient(circle at 74% 48%, rgba(16, 185, 129, 0.14) 0%, rgba(15, 20, 25, 0) 52%),
+        linear-gradient(180deg, #111820 0%, #0F1419 100%);
+    }
+
+    /* Subtle Swiss architectural grid lines */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 160px 160px;
+      opacity: 0.7;
+    }
+
+    .top-bar,
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .bottom-bar {
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-light);
+    }
+
+    .mono-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .mono-accent {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+
+    /* Main two-column architectural comparison */
+    .comparison-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 44px;
+      align-items: center;
+      padding: 36px 0;
+    }
+
+    /* Left Muted Legacy Card */
+    .legacy-card {
+      position: relative;
+      height: 700px;
+      padding: 54px 56px;
+      background: var(--card-muted-bg);
+      border: 1px solid var(--card-muted-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: center center;
+    }
+
+    .legacy-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.28);
+    }
+
+    .card-kicker-muted {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .legacy-title {
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #CBD5E1;
+      letter-spacing: -0.01em;
+    }
+
+    .legacy-price-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 28px 0 32px;
+      padding: 12px 18px 12px 0;
+    }
+
+    .legacy-price {
+      font-size: 118px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: #94A3B8;
+    }
+
+    .legacy-unit {
+      font-size: 36px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    .strike-svg {
+      position: absolute;
+      left: -18px;
+      top: -12px;
+      width: calc(100% + 44px);
+      height: calc(100% + 24px);
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .legacy-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 28px;
+    }
+
+    .legacy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .legacy-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #8B98A5;
+    }
+
+    .icon-cross {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      color: var(--crimson);
+    }
+
+    /* Right Spotlighted Ivory & Emerald Architectural Plate */
+    .hero-plate {
+      position: relative;
+      height: 740px;
+      padding: 58px 64px 54px;
+      background: var(--card-ivory);
+      border: 2px solid var(--color-accent);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: center center;
+    }
+
+    .hero-top-band {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .hero-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 24px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      border-radius: 4px;
+    }
+
+    .hero-title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.16;
+      color: var(--ink-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 22px;
+      margin: 22px 0 26px;
+    }
+
+    .hero-price {
+      font-size: 152px;
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-accent);
+    }
+
+    .hero-price-unit {
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-divider {
+      width: 100%;
+      height: 2px;
+      background: rgba(15, 23, 42, 0.12);
+      margin-bottom: 28px;
+      transform-origin: left center;
+    }
+
+    .hero-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-dark);
+    }
+
+    .icon-check-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-accent-rail {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .hero-accent-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-price-anchor-card"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="price-anchor-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div class="bg-grid"></div>
+
+      <header id="top-bar" class="top-bar">
+        <span class="mono-meta">COST COMPARISON // 01</span>
+        <span class="mono-meta mono-accent">SAVE 100%</span>
+      </header>
+
+      <main class="comparison-stage">
+        <!-- Left Muted Traditional Cost Column -->
+        <section id="legacy-card" class="legacy-card">
+          <div>
+            <div class="card-kicker-muted">LEGACY WORKFLOW</div>
+            <h2 id="legacy-title" class="legacy-title" data-var-text="old-label">传统外包定制</h2>
+
+            <div id="legacy-price-wrap" class="legacy-price-wrap">
+              <span id="legacy-price" class="legacy-price" data-var-text="old-price">¥8,000</span>
+              <span class="legacy-unit">/ 条</span>
+
+              <svg class="strike-svg" viewBox="0 0 560 150" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  id="strike-main"
+                  d="M 10 118 L 548 26"
+                  fill="none"
+                  stroke="#EF4444"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="strike-echo"
+                  d="M 28 134 L 530 46"
+                  fill="none"
+                  stroke="#EF4444"
+                  stroke-opacity="0.45"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="legacy-divider"></div>
+            <ul class="legacy-list">
+              <li class="legacy-item" id="legacy-item-1">
+                <svg class="icon-cross" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M7 7L21 21M21 7L7 21" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <span>外包排期沟通 5–10 个工作日</span>
+              </li>
+              <li class="legacy-item" id="legacy-item-2">
+                <svg class="icon-cross" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M7 7L21 21M21 7L7 21" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <span>每次改字配色需二次付费返工</span>
+              </li>
+              <li class="legacy-item" id="legacy-item-3">
+                <svg class="icon-cross" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M7 7L21 21M21 7L7 21" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <span>商业授权按单条成片另行计费</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Right Spotlighted Ivory & Emerald Architectural Plate -->
+        <section id="hero-plate" class="hero-plate">
+          <div id="hero-top-band" class="hero-top-band"></div>
+
+          <div>
+            <div class="hero-head-row">
+              <span class="hero-kicker">OPEN STUDIO EDITION</span>
+              <span id="save-badge" class="save-badge" data-var-text="save-badge">立省 100% · 永久开源</span>
+            </div>
+
+            <h1 id="hero-title" class="hero-title" data-var-text="new-label">开源模板库</h1>
+
+            <div id="hero-price-row" class="hero-price-row">
+              <span id="hero-price" class="hero-price" data-var-text="new-price">¥0</span>
+              <span class="hero-price-unit">免费用</span>
+            </div>
+          </div>
+
+          <div>
+            <div id="hero-divider" class="hero-divider"></div>
+            <ul class="hero-list">
+              <li class="hero-item" id="hero-item-1">
+                <span class="icon-check-wrap">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>100+ 工业级动效开箱即用</span>
+              </li>
+              <li class="hero-item" id="hero-item-2">
+                <span class="icon-check-wrap">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>变量面板 10 秒改字换色</span>
+              </li>
+              <li class="hero-item" id="hero-item-3">
+                <span class="icon-check-wrap">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>1080P 无水印自由商用导出</span>
+              </li>
+            </ul>
+
+            <div class="hero-accent-rail">
+              <div id="hero-accent-fill" class="hero-accent-fill"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="bottom-bar" class="bottom-bar">
+        <span class="mono-meta">VALUE BENCHMARK · 1920×1080</span>
+        <span class="mono-meta">ZERO COST · FULL CONTROL</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-price-anchor-card";
+
+      const strikeMain = document.getElementById("strike-main");
+      const strikeEcho = document.getElementById("strike-echo");
+      const mainLen = strikeMain.getTotalLength();
+      const echoLen = strikeEcho.getTotalLength();
+
+      // Deterministic initial states outside the timeline
+      gsap.set("#top-bar", { opacity: 0, y: -16 });
+      gsap.set("#bottom-bar", { opacity: 0, y: 16 });
+      gsap.set("#legacy-card", { opacity: 0, y: 36, scale: 0.98 });
+      gsap.set(["#legacy-item-1", "#legacy-item-2", "#legacy-item-3"], { opacity: 0, x: -18 });
+      gsap.set(strikeMain, { strokeDasharray: mainLen, strokeDashoffset: mainLen });
+      gsap.set(strikeEcho, { strokeDasharray: echoLen, strokeDashoffset: echoLen });
+
+      gsap.set("#hero-plate", { opacity: 0, y: 48, scale: 1.07 });
+      gsap.set("#hero-top-band", { scaleX: 0 });
+      gsap.set("#hero-title", { opacity: 0, y: 20 });
+      gsap.set("#hero-price-row", { opacity: 0, y: 28, scale: 0.92 });
+      gsap.set("#save-badge", { opacity: 0, scale: 0.72, y: -10 });
+      gsap.set("#hero-divider", { scaleX: 0 });
+      gsap.set(["#hero-item-1", "#hero-item-2", "#hero-item-3"], { opacity: 0, x: 24 });
+      gsap.set("#hero-accent-fill", { scaleX: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Architectural frame bars enter
+      tl.fromTo(
+        "#top-bar",
+        { opacity: 0, y: -16 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+        0.0
+      );
+      tl.fromTo(
+        "#bottom-bar",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+        0.06
+      );
+
+      // 0.18 - 0.88s: Left muted traditional cost card enters
+      tl.fromTo(
+        "#legacy-card",
+        { opacity: 0, y: 36, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "power3.out", immediateRender: false },
+        0.18
+      );
+      tl.fromTo(
+        ["#legacy-item-1", "#legacy-item-2", "#legacy-item-3"],
+        { opacity: 0, x: -18 },
+        { opacity: 1, x: 0, duration: 0.36, stagger: 0.09, ease: "power2.out", immediateRender: false },
+        0.44
+      );
+
+      // 1.00 - 1.50s: Animated crimson SVG strikethrough slashes across old price
+      tl.fromTo(
+        strikeMain,
+        { strokeDashoffset: mainLen },
+        { strokeDashoffset: 0, duration: 0.44, ease: "power3.inOut", immediateRender: false },
+        1.0
+      );
+      tl.fromTo(
+        strikeEcho,
+        { strokeDashoffset: echoLen },
+        { strokeDashoffset: 0, duration: 0.38, ease: "power3.inOut", immediateRender: false },
+        1.12
+      );
+
+      // 1.48 - 1.92s: Left legacy card recedes to create visual hierarchy
+      tl.fromTo(
+        "#legacy-card",
+        { opacity: 1, scale: 1 },
+        { opacity: 0.56, scale: 0.965, duration: 0.44, ease: "power2.out", immediateRender: false },
+        1.48
+      );
+
+      // 1.50 - 2.50s: Right spotlighted ivory & emerald plate slams forward
+      tl.fromTo(
+        "#hero-plate",
+        { opacity: 0, y: 48, scale: 1.07 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power4.out", immediateRender: false },
+        1.5
+      );
+      tl.fromTo(
+        "#hero-top-band",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.46, ease: "power3.inOut", immediateRender: false },
+        1.64
+      );
+      tl.fromTo(
+        "#hero-title",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out", immediateRender: false },
+        1.76
+      );
+      tl.fromTo(
+        "#hero-price-row",
+        { opacity: 0, y: 28, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "power3.out", immediateRender: false },
+        1.86
+      );
+      tl.fromTo(
+        "#save-badge",
+        { opacity: 0, scale: 0.72, y: -10 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.44, ease: "back.out(1.8)", immediateRender: false },
+        2.06
+      );
+
+      // 2.38 - 3.18s: Divider, 3 concise inclusions, and emerald rail settle cleanly
+      tl.fromTo(
+        "#hero-divider",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.4, ease: "power3.out", immediateRender: false },
+        2.36
+      );
+      tl.fromTo(
+        ["#hero-item-1", "#hero-item-2", "#hero-item-3"],
+        { opacity: 0, x: 24 },
+        { opacity: 1, x: 0, duration: 0.4, stagger: 0.12, ease: "power3.out", immediateRender: false },
+        2.46
+      );
+      tl.fromTo(
+        "#hero-accent-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.46, ease: "power3.inOut", immediateRender: false },
+        2.72
+      );
+
+      // 3.20 - 5.50s: Crisp hold; anchor total duration to 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
