@@ -1,0 +1,38 @@
+{
+  "name": "comm-founder-signature-card",
+  "type": "hyperframes:block",
+  "title": "主理人手写签名致谢卡",
+  "description": "Archival letterpress thank-you outro card on warm cotton ivory with charcoal ink, forest green accents, calm editorial typography, real-time SVG calligraphic signature reveal, and archival date stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "commerce",
+    "outro",
+    "signature",
+    "letterpress",
+    "thank-you",
+    "editorial",
+    "archival"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-founder-signature-card.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

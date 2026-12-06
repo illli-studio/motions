@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"thanks-line","type":"string","label":"主致谢标题","default":"感谢看到最后"},
+    {"id":"sub-message","type":"string","label":"副致谢寄语","default":"愿这 100 套开源模板，帮你省下 100 小时剪辑时间"},
+    {"id":"founder-title","type":"string","label":"主理人抬头","default":"INDEPENDENT CREATOR // 主理人致谢"},
+    {"id":"date-stamp","type":"string","label":"典藏年份印章","default":"2026 EDITION"},
+    {"id":"color-accent","type":"color","label":"森林绿强调色","default":"#14532D"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>主理人手写签名致谢卡 · Founder Signature Card</title>
+  <style>
+    :root {
+      --color-accent: #14532D;
+      --bg-ivory: #FAF7F0;
+      --surface-card: #FCF9F4;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --rule-outer: #D9D0BE;
+      --rule-inner: #E7E0D2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-ivory);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-ivory);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle cotton paper vignette via radial gradient (no external assets) */
+    .paper-tone {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(235, 227, 210, 0.25) 100%);
+      pointer-events: none;
+    }
+
+    /* Archival Letterpress Double-Rule Frame */
+    .outer-rule {
+      position: absolute;
+      background: var(--rule-outer);
+      pointer-events: none;
+    }
+
+    .outer-top {
+      top: 64px;
+      left: 64px;
+      right: 64px;
+      height: 2px;
+      transform-origin: left center;
+    }
+
+    .outer-bottom {
+      bottom: 64px;
+      left: 64px;
+      right: 64px;
+      height: 2px;
+      transform-origin: right center;
+    }
+
+    .outer-left {
+      top: 64px;
+      bottom: 64px;
+      left: 64px;
+      width: 2px;
+      transform-origin: center top;
+    }
+
+    .outer-right {
+      top: 64px;
+      bottom: 64px;
+      right: 64px;
+      width: 2px;
+      transform-origin: center bottom;
+    }
+
+    .inner-frame {
+      position: absolute;
+      inset: 78px;
+      border: 1px solid var(--rule-inner);
+      pointer-events: none;
+    }
+
+    /* Forest green archival corner brackets */
+    .corner-bracket {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--color-accent);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .cb-tl {
+      top: 64px;
+      left: 64px;
+      border-width: 3px 0 0 3px;
+    }
+
+    .cb-tr {
+      top: 64px;
+      right: 64px;
+      border-width: 3px 3px 0 0;
+    }
+
+    .cb-bl {
+      bottom: 64px;
+      left: 64px;
+      border-width: 0 0 3px 3px;
+    }
+
+    .cb-br {
+      bottom: 64px;
+      right: 64px;
+      border-width: 0 3px 3px 0;
+    }
+
+    /* Archival Letterpress Layout */
+    .letterpress-sheet {
+      position: relative;
+      z-index: 2;
+      width: 1520px;
+      height: 820px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 36px;
+    }
+
+    /* Top Folio Bar */
+    .folio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 26px;
+      border-bottom: 1.5px solid var(--rule-outer);
+    }
+
+    .founder-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+
+    .edition-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--color-accent);
+      border: 2px solid var(--color-accent);
+      border-radius: 6px;
+      padding: 6px 20px;
+      text-transform: uppercase;
+    }
+
+    /* Editorial Centerpiece */
+    .editorial-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px 12px;
+    }
+
+    .ornament-bar {
+      width: 84px;
+      height: 4px;
+      background: var(--color-accent);
+      border-radius: 2px;
+      margin-bottom: 36px;
+      transform-origin: center center;
+    }
+
+    .thanks-line {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 96px;
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      margin-bottom: 28px;
+    }
+
+    .sub-message {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+      color: var(--ink-secondary);
+      max-width: 1240px;
+      margin-bottom: 34px;
+    }
+
+    /* Expressive Calligraphic Signature Stage */
+    .signature-stage {
+      position: relative;
+      width: 620px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .signature-svg {
+      width: 600px;
+      height: 160px;
+      overflow: visible;
+    }
+
+    /* Bottom Archival Colophon */
+    .colophon-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 26px;
+      border-top: 1.5px solid var(--rule-outer);
+    }
+
+    .colophon-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .archival-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .seal-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-founder-signature-card"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="signature-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="paper-tone" class="paper-tone"></div>
+
+      <!-- Archival Double-Rule Frame -->
+      <div id="outer-top" class="outer-rule outer-top"></div>
+      <div id="outer-bottom" class="outer-rule outer-bottom"></div>
+      <div id="outer-left" class="outer-rule outer-left"></div>
+      <div id="outer-right" class="outer-rule outer-right"></div>
+      <div id="inner-frame" class="inner-frame"></div>
+
+      <div class="corner-bracket cb-tl"></div>
+      <div class="corner-bracket cb-tr"></div>
+      <div class="corner-bracket cb-bl"></div>
+      <div class="corner-bracket cb-br"></div>
+
+      <div class="letterpress-sheet">
+        <!-- Top Folio -->
+        <div id="folio-header" class="folio-header">
+          <span id="founder-title" class="founder-title" data-var-text="founder-title">INDEPENDENT CREATOR // 主理人致谢</span>
+          <span id="edition-pill" class="edition-pill" data-var-text="date-stamp">2026 EDITION</span>
+        </div>
+
+        <!-- Calm Editorial Centerpiece -->
+        <div class="editorial-body">
+          <div id="ornament-bar" class="ornament-bar"></div>
+          <h1 id="thanks-line" class="thanks-line" data-var-text="thanks-line">感谢看到最后</h1>
+          <p id="sub-message" class="sub-message" data-var-text="sub-message">愿这 100 套开源模板，帮你省下 100 小时剪辑时间</p>
+
+          <!-- Expressive SVG Calligraphic Signature -->
+          <div class="signature-stage">
+            <svg class="signature-svg" viewBox="0 0 600 160" fill="none" aria-hidden="true">
+              <!-- Primary fluid calligraphic ink stroke -->
+              <path
+                id="sig-stroke-main"
+                d="M 52 106 C 74 44, 118 18, 134 28 C 148 38, 96 108, 114 116 C 132 124, 168 62, 192 64 C 208 66, 178 106, 198 108 C 218 110, 250 56, 272 58 C 288 60, 266 104, 286 104 C 312 104, 344 36, 364 34 C 380 32, 346 106, 372 106 C 396 106, 424 66, 448 68 C 466 70, 444 102, 468 102 C 492 102, 522 72, 548 62"
+                stroke="#1C1917"
+                stroke-width="4.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Secondary calligraphic crossbar & expressive loop -->
+              <path
+                id="sig-stroke-cross"
+                d="M 78 72 C 128 60, 178 52, 224 48"
+                stroke="#1C1917"
+                stroke-width="3.2"
+                stroke-linecap="round"
+              />
+              <!-- Forest-green archival flourish underline -->
+              <path
+                id="sig-stroke-flourish"
+                d="M 104 134 C 218 122, 356 118, 514 128 C 470 134, 412 138, 358 142"
+                stroke="var(--color-accent)"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Terminal ink dot -->
+              <circle
+                id="sig-dot"
+                cx="562"
+                cy="96"
+                r="4.2"
+                fill="var(--color-accent)"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bottom Archival Colophon -->
+        <div id="colophon-footer" class="colophon-footer">
+          <span class="colophon-role">INDEPENDENT CREATOR · 2026</span>
+          <span class="archival-seal">
+            <span class="seal-dot"></span>
+            <span>ARCHIVAL LETTERPRESS</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-founder-signature-card";
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : {};
+
+      if (typeof vars["color-accent"] === "string" && vars["color-accent"].trim()) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"].trim());
+      }
+
+      const mainPath = document.getElementById("sig-stroke-main");
+      const crossPath = document.getElementById("sig-stroke-cross");
+      const flourishPath = document.getElementById("sig-stroke-flourish");
+
+      const mainLen = mainPath ? mainPath.getTotalLength() : 1200;
+      const crossLen = crossPath ? crossPath.getTotalLength() : 200;
+      const flourishLen = flourishPath ? flourishPath.getTotalLength() : 600;
+
+      // Initial deterministic states outside timeline
+      gsap.set("#paper-tone", { opacity: 0 });
+      gsap.set(["#outer-top", "#outer-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set(["#outer-left", "#outer-right"], { scaleY: 0, opacity: 0 });
+      gsap.set("#inner-frame", { opacity: 0 });
+      gsap.set(".corner-bracket", { scale: 0.4, opacity: 0 });
+
+      gsap.set("#folio-header", { opacity: 0, y: -14 });
+      gsap.set("#ornament-bar", { scaleX: 0, opacity: 0 });
+      gsap.set("#thanks-line", { opacity: 0, y: 32 });
+      gsap.set("#sub-message", { opacity: 0, y: 24 });
+
+      gsap.set("#sig-stroke-main", {
+        strokeDasharray: mainLen,
+        strokeDashoffset: mainLen
+      });
+      gsap.set("#sig-stroke-cross", {
+        strokeDasharray: crossLen,
+        strokeDashoffset: crossLen
+      });
+      gsap.set("#sig-stroke-flourish", {
+        strokeDasharray: flourishLen,
+        strokeDashoffset: flourishLen
+      });
+      gsap.set("#sig-dot", { scale: 0, opacity: 0, transformOrigin: "center center" });
+
+      gsap.set("#colophon-footer", { opacity: 0, y: 18 });
+      gsap.set("#edition-pill", { opacity: 0, scale: 1.08 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.65s: Archival double-rule frame & folio header
+      tl.fromTo(
+        "#paper-tone",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        ["#outer-top", "#outer-bottom"],
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.55, ease: "power3.out" },
+        0.02
+      );
+      tl.fromTo(
+        ["#outer-left", "#outer-right"],
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.55, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#inner-frame",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        0.2
+      );
+      tl.fromTo(
+        ".corner-bracket",
+        { scale: 0.4, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(1.8)", stagger: 0.04 },
+        0.22
+      );
+      tl.fromTo(
+        "#folio-header",
+        { opacity: 0, y: -14 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        0.25
+      );
+
+      // 0.38 - 1.50s: Calm editorial closing message & sub-message
+      tl.fromTo(
+        "#ornament-bar",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.38
+      );
+      tl.fromTo(
+        "#thanks-line",
+        { opacity: 0, y: 32 },
+        { opacity: 1, y: 0, duration: 0.62, ease: "power3.out" },
+        0.48
+      );
+      tl.fromTo(
+        "#sub-message",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+        0.92
+      );
+
+      // 1.60 - 3.00s: Expressive SVG calligraphic signature draws in real time
+      tl.fromTo(
+        "#sig-stroke-main",
+        { strokeDashoffset: mainLen },
+        { strokeDashoffset: 0, duration: 0.96, ease: "power1.inOut" },
+        1.60
+      );
+      tl.fromTo(
+        "#sig-stroke-cross",
+        { strokeDashoffset: crossLen },
+        { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" },
+        2.44
+      );
+      tl.fromTo(
+        "#sig-stroke-flourish",
+        { strokeDashoffset: flourishLen },
+        { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" },
+        2.64
+      );
+      tl.fromTo(
+        "#sig-dot",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.18, ease: "back.out(2.4)" },
+        2.86
+      );
+
+      // 2.90 - 3.30s: Archival colophon & date stamp settle
+      tl.fromTo(
+        "#colophon-footer",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        2.90
+      );
+      tl.fromTo(
+        "#edition-pill",
+        { opacity: 0, scale: 1.08 },
+        { opacity: 1, scale: 1, duration: 0.32, ease: "power3.out" },
+        2.96
+      );
+
+      // Anchor timeline duration to 5.5s for serene archival hold (3.3s - 5.5s)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
