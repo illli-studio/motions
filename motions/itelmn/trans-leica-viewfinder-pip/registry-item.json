@@ -1,0 +1,38 @@
+{
+  "name": "trans-leica-viewfinder-pip",
+  "type": "hyperframes:block",
+  "title": "旁轴光学取景器画中画边框 (Optical Rangefinder Viewfinder PIP)",
+  "description": "Matte darkroom rangefinder camera HUD framing a centered 16:9 recessed 1480x832 picture-in-picture viewport with bright-line corner L-brackets, crimson REC tally dot, optical exposure telemetry, and a crisp bottom B-roll caption bar.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "pip",
+    "viewfinder",
+    "camera",
+    "hud",
+    "frame",
+    "b-roll",
+    "darkroom"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-leica-viewfinder-pip.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

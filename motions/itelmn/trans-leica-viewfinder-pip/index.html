@@ -1,0 +1,526 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"pip-label","type":"string","label":"Camera Channel Label","default":"CAM A // 4K RAW"},
+    {"id":"camera-meta","type":"string","label":"Optical Exposure Telemetry","default":"1/60s · f/2.0 · ISO 400"},
+    {"id":"caption-text","type":"string","label":"Bottom B-Roll Caption","default":"B-ROLL · 核心界面实拍演示"},
+    {"id":"color-accent","type":"color","label":"REC Tally Accent","default":"#EF4444"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-leica-viewfinder-pip</title>
+    <style>
+      :root {
+        --color-accent: #ef4444;
+        --color-chassis: #0e1013;
+        --color-viewport: #14171c;
+        --color-ink: #f4f4f5;
+        --color-ink-muted: #9ca3af;
+        --color-line: rgba(244, 244, 245, 0.14);
+        --color-grid: rgba(244, 244, 245, 0.055);
+        --color-brightline: rgba(244, 244, 245, 0.92);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-chassis);
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-chassis);
+      }
+
+      /* Deep matte darkroom chassis ground */
+      .chassis-ground {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 55%),
+          var(--color-chassis);
+      }
+
+      /* Subtle anodized perimeter rail */
+      .chassis-perimeter {
+        position: absolute;
+        inset: 24px;
+        border: 1px solid rgba(244, 244, 245, 0.08);
+        pointer-events: none;
+      }
+
+      /* Top Optical Telemetry Bar (aligned to 1480px viewport) */
+      .hud-top-bar {
+        position: absolute;
+        top: 0;
+        left: 220px;
+        width: 1480px;
+        height: 124px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 6;
+      }
+
+      .rec-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .rec-dot-wrap {
+        position: relative;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .rec-dot-halo {
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        opacity: 0.28;
+      }
+
+      .rec-dot {
+        position: relative;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+      }
+
+      .rec-badge {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: var(--color-accent);
+      }
+
+      .hud-divider {
+        width: 2px;
+        height: 28px;
+        background: var(--color-line);
+      }
+
+      .pip-label {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--color-ink);
+        text-transform: uppercase;
+      }
+
+      .camera-meta {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink-muted);
+      }
+
+      /* Centered 16:9 Recessed PIP Viewport (1480x832) */
+      .pip-shell {
+        position: absolute;
+        left: 220px;
+        top: 124px;
+        width: 1480px;
+        height: 832px;
+        border-radius: 6px;
+        background: var(--color-viewport);
+        border: 2px solid rgba(244, 244, 245, 0.16);
+        box-shadow:
+          inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+          inset 0 24px 64px rgba(0, 0, 0, 0.55),
+          0 28px 80px rgba(0, 0, 0, 0.65);
+        overflow: hidden;
+        z-index: 4;
+      }
+
+      /* Darkroom optical grid placeholder for dropping screen recordings/footage */
+      .pip-viewport {
+        position: absolute;
+        inset: 0;
+        background-color: var(--color-viewport);
+        background-image:
+          linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: center center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Subtle rule-of-thirds optical guide lines */
+      .thirds-v-1,
+      .thirds-v-2 {
+        position: absolute;
+        top: 32px;
+        bottom: 32px;
+        width: 1px;
+        background: rgba(244, 244, 245, 0.06);
+        pointer-events: none;
+      }
+
+      .thirds-v-1 {
+        left: 33.333%;
+      }
+
+      .thirds-v-2 {
+        left: 66.666%;
+      }
+
+      .thirds-h-1,
+      .thirds-h-2 {
+        position: absolute;
+        left: 32px;
+        right: 32px;
+        height: 1px;
+        background: rgba(244, 244, 245, 0.06);
+        pointer-events: none;
+      }
+
+      .thirds-h-1 {
+        top: 33.333%;
+      }
+
+      .thirds-h-2 {
+        top: 66.666%;
+      }
+
+      /* Center rangefinder focusing patch */
+      .focus-patch {
+        position: relative;
+        width: 148px;
+        height: 92px;
+        border: 2px solid rgba(244, 244, 245, 0.24);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .focus-cross-h {
+        position: absolute;
+        width: 28px;
+        height: 2px;
+        background: rgba(244, 244, 245, 0.36);
+      }
+
+      .focus-cross-v {
+        position: absolute;
+        width: 2px;
+        height: 28px;
+        background: rgba(244, 244, 245, 0.36);
+      }
+
+      .viewport-placeholder-tag {
+        position: absolute;
+        bottom: 36px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: rgba(244, 244, 245, 0.28);
+        text-transform: uppercase;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* Bright-line optical corner L-brackets */
+      .bracket {
+        position: absolute;
+        width: 52px;
+        height: 52px;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      .bracket-tl {
+        top: 28px;
+        left: 28px;
+        border-top: 3px solid var(--color-brightline);
+        border-left: 3px solid var(--color-brightline);
+      }
+
+      .bracket-tr {
+        top: 28px;
+        right: 28px;
+        border-top: 3px solid var(--color-brightline);
+        border-right: 3px solid var(--color-brightline);
+      }
+
+      .bracket-bl {
+        bottom: 28px;
+        left: 28px;
+        border-bottom: 3px solid var(--color-brightline);
+        border-left: 3px solid var(--color-brightline);
+      }
+
+      .bracket-br {
+        bottom: 28px;
+        right: 28px;
+        border-bottom: 3px solid var(--color-brightline);
+        border-right: 3px solid var(--color-brightline);
+      }
+
+      /* Bottom Caption & Exposure Bar (aligned to 1480px viewport) */
+      .hud-bottom-bar {
+        position: absolute;
+        bottom: 0;
+        left: 220px;
+        width: 1480px;
+        height: 124px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 6;
+      }
+
+      .caption-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .caption-accent-bar {
+        width: 6px;
+        height: 36px;
+        border-radius: 2px;
+        background: var(--color-accent);
+      }
+
+      .caption-text {
+        font-family: var(--font-sans);
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--color-ink);
+        line-height: 1.2;
+      }
+
+      .exposure-meter {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink-muted);
+        letter-spacing: 0.08em;
+      }
+
+      .meter-center {
+        color: var(--color-ink);
+        font-weight: 800;
+        padding: 4px 12px;
+        border: 2px solid rgba(244, 244, 245, 0.35);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-leica-viewfinder-pip"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="chassis-ground" class="clip chassis-ground" data-start="0" data-duration="6"></div>
+      <div class="chassis-perimeter"></div>
+
+      <!-- Top Optical Telemetry Bar -->
+      <div id="hud-top-bar" class="hud-top-bar">
+        <div class="rec-group">
+          <span class="rec-dot-wrap">
+            <span id="rec-dot-halo" class="rec-dot-halo"></span>
+            <span id="rec-dot" class="rec-dot"></span>
+          </span>
+          <span class="rec-badge">REC</span>
+          <span class="hud-divider"></span>
+          <span class="pip-label" data-var-text="pip-label">CAM A // 4K RAW</span>
+        </div>
+        <div class="camera-meta" data-var-text="camera-meta">1/60s · f/2.0 · ISO 400</div>
+      </div>
+
+      <!-- Centered 16:9 Recessed PIP Viewport (1480x832) -->
+      <div id="pip-shell" class="pip-shell">
+        <div class="pip-viewport">
+          <div class="thirds-v-1"></div>
+          <div class="thirds-v-2"></div>
+          <div class="thirds-h-1"></div>
+          <div class="thirds-h-2"></div>
+
+          <div id="focus-patch" class="focus-patch">
+            <div class="focus-cross-h"></div>
+            <div class="focus-cross-v"></div>
+          </div>
+
+          <div class="viewport-placeholder-tag">16:9 VIEWPORT · 1480 × 832</div>
+        </div>
+
+        <!-- Bright-line Optical Corner L-Brackets -->
+        <div id="bracket-tl" class="bracket bracket-tl"></div>
+        <div id="bracket-tr" class="bracket bracket-tr"></div>
+        <div id="bracket-bl" class="bracket bracket-bl"></div>
+        <div id="bracket-br" class="bracket bracket-br"></div>
+      </div>
+
+      <!-- Bottom Caption Bar -->
+      <div id="hud-bottom-bar" class="hud-bottom-bar">
+        <div class="caption-group">
+          <span class="caption-accent-bar"></span>
+          <span class="caption-text" data-var-text="caption-text">B-ROLL · 核心界面实拍演示</span>
+        </div>
+        <div class="exposure-meter">
+          <span>-2</span>
+          <span>-1</span>
+          <span class="meter-center">0</span>
+          <span>+1</span>
+          <span>+2</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Deterministic initial states outside timeline
+        gsap.set('#pip-shell', { opacity: 0.35, scale: 0.96, transformOrigin: '50% 50%' });
+        gsap.set('#bracket-tl', { x: -24, y: -24, opacity: 0 });
+        gsap.set('#bracket-tr', { x: 24, y: -24, opacity: 0 });
+        gsap.set('#bracket-bl', { x: -24, y: 24, opacity: 0 });
+        gsap.set('#bracket-br', { x: 24, y: 24, opacity: 0 });
+        gsap.set('#focus-patch', { scale: 1.16, opacity: 0 });
+
+        gsap.set('#hud-top-bar', { y: -18, opacity: 0 });
+        gsap.set('#hud-bottom-bar', { y: 18, opacity: 0 });
+
+        gsap.set('#rec-dot', { opacity: 1, scale: 1 });
+        gsap.set('#rec-dot-halo', { opacity: 0.28, scale: 1 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // Phase 1 (0.2s - 1.8s): Precision optical rangefinder lock-in
+        tl.fromTo(
+          '#pip-shell',
+          { opacity: 0.35, scale: 0.96 },
+          { opacity: 1, scale: 1, duration: 0.65, ease: 'power3.out' },
+          0.2
+        );
+
+        // Bright-line corner L-brackets snap into optical registration
+        tl.fromTo(
+          '#bracket-tl',
+          { x: -24, y: -24, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.45
+        );
+        tl.fromTo(
+          '#bracket-tr',
+          { x: 24, y: -24, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.45
+        );
+        tl.fromTo(
+          '#bracket-bl',
+          { x: -24, y: 24, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.45
+        );
+        tl.fromTo(
+          '#bracket-br',
+          { x: 24, y: 24, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.45
+        );
+
+        // Top telemetry bar & bottom caption bar reveal
+        tl.fromTo(
+          '#hud-top-bar',
+          { y: -18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          0.68
+        );
+        tl.fromTo(
+          '#hud-bottom-bar',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          0.78
+        );
+
+        // Rangefinder center focus patch snaps cleanly into calibration lock
+        tl.fromTo(
+          '#focus-patch',
+          { scale: 1.16, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.48, ease: 'power2.out' },
+          0.95
+        );
+
+        // Deterministic crimson REC tally pulse during lock-in (completes by 1.8s)
+        tl.fromTo(
+          '#rec-dot',
+          { opacity: 1, scale: 1 },
+          { opacity: 0.42, scale: 0.88, duration: 0.28, ease: 'sine.inOut' },
+          1.12
+        );
+        tl.fromTo(
+          '#rec-dot',
+          { opacity: 0.42, scale: 0.88 },
+          { opacity: 1, scale: 1, duration: 0.3, ease: 'sine.inOut', immediateRender: false },
+          1.42
+        );
+        tl.fromTo(
+          '#rec-dot-halo',
+          { opacity: 0.28, scale: 1 },
+          { opacity: 0.6, scale: 1.45, duration: 0.3, ease: 'power2.out' },
+          1.42
+        );
+        tl.fromTo(
+          '#rec-dot-halo',
+          { opacity: 0.6, scale: 1.45 },
+          { opacity: 0.28, scale: 1, duration: 0.08, ease: 'power2.in', immediateRender: false },
+          1.72
+        );
+
+        // Hold rock-steady 2.0s - 6.0s for clean footage playback
+        tl.to({}, { duration: 0.01 }, 5.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-leica-viewfinder-pip'] = tl;
+      })();
+    </script>
+  </body>
+</html>
