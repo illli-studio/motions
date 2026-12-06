@@ -1,0 +1,38 @@
+{
+  "name": "social-story-progress-deck",
+  "type": "hyperframes:block",
+  "title": "多幕 Story 进度条快切卡",
+  "description": "High-contrast editorial Story progress deck featuring 4 full-bleed color-blocked chapters (obsidian, terracotta, deep forest, archival cream) unified by 4 smooth top progress bars, 92px kinetic headlines, bespoke SVG emblems, and rolling chapter indices.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "social",
+    "story",
+    "progress-bar",
+    "editorial",
+    "carousel",
+    "fast-cut",
+    "typography"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-story-progress-deck.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

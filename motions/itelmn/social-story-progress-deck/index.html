@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"slide-1","type":"string","label":"第一幕主标题","default":"第一步：先抓 3 秒黄金钩子"},
+    {"id":"slide-2","type":"string","label":"第二幕主标题","default":"第二步：高反差色块定节奏"},
+    {"id":"slide-3","type":"string","label":"第三幕主标题","default":"第三步：把观点压缩成金句"},
+    {"id":"slide-4","type":"string","label":"第四幕主标题","default":"现在就用这套模板直接出片"},
+    {"id":"account-name","type":"string","label":"账号名称","default":"@editorial.studio"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多幕 Story 进度条快切卡 · Story Progress Deck</title>
+  <style>
+    :root {
+      --bg-ch1: #111216;
+      --bg-ch2: #B84A27;
+      --bg-ch3: #14332A;
+      --bg-ch4: #F5F2EA;
+      --ink-light: #F5F2EA;
+      --ink-dark: #111216;
+      --accent-terra: #E25B32;
+      --accent-gold: #E0B86A;
+      --accent-rust: #B84A27;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-ch1);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-ch1);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Full-bleed chapter slides */
+    .chapter-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 200px 96px 150px 96px;
+    }
+
+    .chapter-1 {
+      background: var(--bg-ch1);
+      color: var(--ink-light);
+      z-index: 1;
+    }
+
+    .chapter-2 {
+      background: var(--bg-ch2);
+      color: #FAF6EE;
+      z-index: 2;
+    }
+
+    .chapter-3 {
+      background: var(--bg-ch3);
+      color: #F1EFE6;
+      z-index: 3;
+    }
+
+    .chapter-4 {
+      background: var(--bg-ch4);
+      color: var(--ink-dark);
+      z-index: 4;
+    }
+
+    /* Editorial background architectural grid lines */
+    .grid-line-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      pointer-events: none;
+    }
+
+    .grid-line-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .chapter-1 .grid-line-v,
+    .chapter-1 .grid-line-h {
+      background: rgba(245, 242, 234, 0.08);
+    }
+
+    .chapter-2 .grid-line-v,
+    .chapter-2 .grid-line-h {
+      background: rgba(17, 18, 22, 0.14);
+    }
+
+    .chapter-3 .grid-line-v,
+    .chapter-3 .grid-line-h {
+      background: rgba(224, 184, 106, 0.14);
+    }
+
+    .chapter-4 .grid-line-v,
+    .chapter-4 .grid-line-h {
+      background: rgba(17, 18, 22, 0.10);
+    }
+
+    .gl-v1 { left: 96px; }
+    .gl-v2 { left: 1260px; }
+    .gl-v3 { right: 96px; }
+    .gl-h1 { top: 186px; }
+    .gl-h2 { bottom: 138px; }
+
+    /* Oversized ghost editorial numeral */
+    .ghost-num {
+      position: absolute;
+      right: 84px;
+      bottom: 108px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 360px;
+      font-weight: 800;
+      line-height: 0.82;
+      letter-spacing: -0.06em;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .chapter-1 .ghost-num { color: rgba(245, 242, 234, 0.055); }
+    .chapter-2 .ghost-num { color: rgba(17, 18, 22, 0.11); }
+    .chapter-3 .ghost-num { color: rgba(224, 184, 106, 0.09); }
+    .chapter-4 .ghost-num { color: rgba(184, 74, 39, 0.09); }
+
+    /* Content grid inside each chapter */
+    .chapter-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 72px;
+    }
+
+    .copy-col {
+      flex: 0 0 1120px;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .kicker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .kicker-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .chapter-1 .kicker-dot { background: var(--accent-terra); }
+    .chapter-2 .kicker-dot { background: #111216; }
+    .chapter-3 .kicker-dot { background: var(--accent-gold); }
+    .chapter-4 .kicker-dot { background: var(--accent-rust); }
+
+    .kicker-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .chapter-1 .kicker-label { color: var(--accent-terra); }
+    .chapter-2 .kicker-label { color: #111216; }
+    .chapter-3 .kicker-label { color: var(--accent-gold); }
+    .chapter-4 .kicker-label { color: var(--accent-rust); }
+
+    .headline-mask {
+      overflow: hidden;
+      padding: 8px 0 14px 0;
+    }
+
+    .headline {
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      max-width: 1100px;
+    }
+
+    .accent-rule-wrap {
+      margin-top: 44px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .accent-rule {
+      width: 240px;
+      height: 6px;
+      border-radius: 3px;
+      transform-origin: left center;
+    }
+
+    .chapter-1 .accent-rule { background: var(--accent-terra); }
+    .chapter-2 .accent-rule { background: #111216; }
+    .chapter-3 .accent-rule { background: var(--accent-gold); }
+    .chapter-4 .accent-rule { background: var(--accent-rust); }
+
+    .sub-caption {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      opacity: 0.84;
+    }
+
+    /* Right column editorial SVG emblem */
+    .visual-col {
+      flex: 0 0 460px;
+      width: 460px;
+      height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .editorial-svg {
+      width: 420px;
+      height: 420px;
+      overflow: visible;
+    }
+
+    /* Persistent Story Chrome (Top Bars + Account Header + Bottom Index) */
+    .story-chrome {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .progress-bar-row {
+      position: absolute;
+      top: 46px;
+      left: 96px;
+      right: 96px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(245, 242, 234, 0.24);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: #F5F2EA;
+      transform-origin: left center;
+    }
+
+    .account-header {
+      position: absolute;
+      top: 86px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .account-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .avatar-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 2.5px solid #F5F2EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 18, 22, 0.26);
+    }
+
+    .account-name {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #F5F2EA;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 242, 234, 0.36);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #F5F2EA;
+    }
+
+    .live-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #E25B32;
+    }
+
+    /* Bottom Footer with Chapter Index 01/04 -> 04/04 */
+    .story-footer {
+      position: absolute;
+      bottom: 44px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .index-stack {
+      position: relative;
+      height: 48px;
+      width: 200px;
+      overflow: hidden;
+    }
+
+    .chapter-index-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 48px;
+      color: #F5F2EA;
+    }
+
+    .chapter-index-item.idx-dark {
+      color: #111216;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #F5F2EA;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-story-progress-deck"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="story-deck-clip"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- CHAPTER 01: Obsidian #111216 -->
+      <section id="ch-1" class="chapter-slide chapter-1">
+        <div class="grid-line-v gl-v1"></div>
+        <div class="grid-line-v gl-v2"></div>
+        <div class="grid-line-v gl-v3"></div>
+        <div class="grid-line-h gl-h1"></div>
+        <div class="grid-line-h gl-h2"></div>
+        <div id="ghost-1" class="ghost-num">01</div>
+
+        <div class="chapter-inner">
+          <div class="copy-col">
+            <div id="kicker-1" class="kicker-row">
+              <span class="kicker-dot"></span>
+              <span class="kicker-label">CHAPTER 01 · HOOK</span>
+            </div>
+            <div class="headline-mask">
+              <h1 id="head-1" class="headline" data-var-text="slide-1">第一步：先抓 3 秒黄金钩子</h1>
+            </div>
+            <div class="accent-rule-wrap">
+              <div id="rule-1" class="accent-rule"></div>
+              <span id="sub-1" class="sub-caption">高反差开场 · 瞬间停下划屏</span>
+            </div>
+          </div>
+
+          <div class="visual-col">
+            <svg id="svg-1" class="editorial-svg" viewBox="0 0 420 420" fill="none">
+              <circle cx="210" cy="210" r="186" stroke="#F5F2EA" stroke-opacity="0.18" stroke-width="2" />
+              <circle id="svg1-ring" cx="210" cy="210" r="142" stroke="#E25B32" stroke-width="4" stroke-dasharray="18 14" />
+              <line x1="210" y1="16" x2="210" y2="86" stroke="#F5F2EA" stroke-width="3" />
+              <line x1="210" y1="334" x2="210" y2="404" stroke="#F5F2EA" stroke-width="3" />
+              <line x1="16" y1="210" x2="86" y2="210" stroke="#F5F2EA" stroke-width="3" />
+              <line x1="334" y1="210" x2="404" y2="210" stroke="#F5F2EA" stroke-width="3" />
+              <rect x="164" y="164" width="92" height="92" transform="rotate(45 210 210)" stroke="#F5F2EA" stroke-width="3" />
+              <circle cx="210" cy="210" r="18" fill="#E25B32" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 02: Terracotta #B84A27 -->
+      <section id="ch-2" class="chapter-slide chapter-2">
+        <div class="grid-line-v gl-v1"></div>
+        <div class="grid-line-v gl-v2"></div>
+        <div class="grid-line-v gl-v3"></div>
+        <div class="grid-line-h gl-h1"></div>
+        <div class="grid-line-h gl-h2"></div>
+        <div id="ghost-2" class="ghost-num">02</div>
+
+        <div class="chapter-inner">
+          <div class="copy-col">
+            <div id="kicker-2" class="kicker-row">
+              <span class="kicker-dot"></span>
+              <span class="kicker-label">CHAPTER 02 · RHYTHM</span>
+            </div>
+            <div class="headline-mask">
+              <h1 id="head-2" class="headline" data-var-text="slide-2">第二步：高反差色块定节奏</h1>
+            </div>
+            <div class="accent-rule-wrap">
+              <div id="rule-2" class="accent-rule"></div>
+              <span id="sub-2" class="sub-caption">1.5 秒精准快切 · 强记忆节拍</span>
+            </div>
+          </div>
+
+          <div class="visual-col">
+            <svg id="svg-2" class="editorial-svg" viewBox="0 0 420 420" fill="none">
+              <rect x="44" y="44" width="332" height="332" stroke="#111216" stroke-width="3" stroke-opacity="0.35" />
+              <line x1="44" y1="376" x2="376" y2="44" stroke="#FAF6EE" stroke-width="4" />
+              <line x1="110" y1="376" x2="376" y2="110" stroke="#111216" stroke-width="4" />
+              <line x1="44" y1="310" x2="310" y2="44" stroke="#111216" stroke-width="4" />
+              <rect id="svg2-block" x="150" y="150" width="120" height="120" fill="#111216" />
+              <circle cx="210" cy="210" r="24" fill="#FAF6EE" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 03: Deep Forest #14332A -->
+      <section id="ch-3" class="chapter-slide chapter-3">
+        <div class="grid-line-v gl-v1"></div>
+        <div class="grid-line-v gl-v2"></div>
+        <div class="grid-line-v gl-v3"></div>
+        <div class="grid-line-h gl-h1"></div>
+        <div class="grid-line-h gl-h2"></div>
+        <div id="ghost-3" class="ghost-num">03</div>
+
+        <div class="chapter-inner">
+          <div class="copy-col">
+            <div id="kicker-3" class="kicker-row">
+              <span class="kicker-dot"></span>
+              <span class="kicker-label">CHAPTER 03 · PUNCHLINE</span>
+            </div>
+            <div class="headline-mask">
+              <h1 id="head-3" class="headline" data-var-text="slide-3">第三步：把观点压缩成金句</h1>
+            </div>
+            <div class="accent-rule-wrap">
+              <div id="rule-3" class="accent-rule"></div>
+              <span id="sub-3" class="sub-caption">92px 刊物级字重 · 一眼读透核心</span>
+            </div>
+          </div>
+
+          <div class="visual-col">
+            <svg id="svg-3" class="editorial-svg" viewBox="0 0 420 420" fill="none">
+              <polygon points="210,24 396,210 210,396 24,210" stroke="#E0B86A" stroke-width="3.5" />
+              <polygon id="svg3-inner" points="210,82 338,210 210,338 82,210" stroke="#F1EFE6" stroke-width="2.5" stroke-opacity="0.7" />
+              <circle cx="210" cy="210" r="56" stroke="#E0B86A" stroke-width="3.5" />
+              <circle cx="210" cy="210" r="14" fill="#F1EFE6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 04: Cream #F5F2EA -->
+      <section id="ch-4" class="chapter-slide chapter-4">
+        <div class="grid-line-v gl-v1"></div>
+        <div class="grid-line-v gl-v2"></div>
+        <div class="grid-line-v gl-v3"></div>
+        <div class="grid-line-h gl-h1"></div>
+        <div class="grid-line-h gl-h2"></div>
+        <div id="ghost-4" class="ghost-num">04</div>
+
+        <div class="chapter-inner">
+          <div class="copy-col">
+            <div id="kicker-4" class="kicker-row">
+              <span class="kicker-dot"></span>
+              <span class="kicker-label">CHAPTER 04 · ACTION</span>
+            </div>
+            <div class="headline-mask">
+              <h1 id="head-4" class="headline" data-var-text="slide-4">现在就用这套模板直接出片</h1>
+            </div>
+            <div class="accent-rule-wrap">
+              <div id="rule-4" class="accent-rule"></div>
+              <span id="sub-4" class="sub-caption">支持参数热替换 · 1080p 原生导出</span>
+            </div>
+          </div>
+
+          <div class="visual-col">
+            <svg id="svg-4" class="editorial-svg" viewBox="0 0 420 420" fill="none">
+              <circle cx="210" cy="210" r="180" fill="#111216" />
+              <circle cx="210" cy="210" r="156" stroke="#B84A27" stroke-width="3" stroke-dasharray="10 10" />
+              <path id="svg4-arrow" d="M138 210H276M276 210L224 158M276 210L224 262" stroke="#F5F2EA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIFIED TOP STORY CHROME & BOTTOM INDEX -->
+      <div class="story-chrome">
+        <div class="progress-bar-row">
+          <div id="track-1" class="progress-track"><div id="bar-1" class="progress-fill"></div></div>
+          <div id="track-2" class="progress-track"><div id="bar-2" class="progress-fill"></div></div>
+          <div id="track-3" class="progress-track"><div id="bar-3" class="progress-fill"></div></div>
+          <div id="track-4" class="progress-track"><div id="bar-4" class="progress-fill"></div></div>
+        </div>
+
+        <div class="account-header">
+          <div class="account-left">
+            <div id="avatar-ring" class="avatar-ring">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="4" y="4" width="20" height="20" rx="4" stroke="#E25B32" stroke-width="3" />
+                <circle cx="14" cy="14" r="4" fill="#F5F2EA" id="avatar-dot" />
+              </svg>
+            </div>
+            <span id="account-name" class="account-name" data-var-text="account-name">@editorial.studio</span>
+          </div>
+
+          <div id="live-pill" class="live-pill">
+            <span class="live-dot"></span>
+            <span>STORY DECK</span>
+          </div>
+        </div>
+
+        <div class="story-footer">
+          <div class="index-stack">
+            <div id="idx-1" class="chapter-index-item">01/04</div>
+            <div id="idx-2" class="chapter-index-item">02/04</div>
+            <div id="idx-3" class="chapter-index-item">03/04</div>
+            <div id="idx-4" class="chapter-index-item idx-dark">04/04</div>
+          </div>
+
+          <div id="footer-cue" class="footer-right">
+            <span>EDITORIAL CUT</span>
+            <svg id="cue-chevron" width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M7 14H21M21 14L15 8M21 14L15 20" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "social-story-progress-deck";
+
+      // Deterministic initial states outside timeline
+      gsap.set(["#bar-1", "#bar-2", "#bar-3", "#bar-4"], { scaleX: 0 });
+      gsap.set(["#ch-2", "#ch-3", "#ch-4"], { autoAlpha: 0, clipPath: "inset(0% 0% 0% 100%)" });
+      gsap.set("#ch-1", { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)" });
+
+      gsap.set(["#kicker-1", "#kicker-2", "#kicker-3", "#kicker-4"], { opacity: 0, x: -24 });
+      gsap.set(["#head-1", "#head-2", "#head-3", "#head-4"], { yPercent: 112, opacity: 0 });
+      gsap.set(["#rule-1", "#rule-2", "#rule-3", "#rule-4"], { scaleX: 0 });
+      gsap.set(["#sub-1", "#sub-2", "#sub-3", "#sub-4"], { opacity: 0, y: 18 });
+      gsap.set(["#ghost-1", "#ghost-2", "#ghost-3", "#ghost-4"], { opacity: 0, x: 40 });
+      gsap.set(["#svg-1", "#svg-2", "#svg-3", "#svg-4"], { opacity: 0, scale: 0.84, rotation: -12 });
+
+      gsap.set("#idx-1", { y: 0, opacity: 1 });
+      gsap.set(["#idx-2", "#idx-3", "#idx-4"], { y: 52, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 4 Story Progress Bars: exact smooth fills 0-1.5s, 1.5-3.0s, 3.0-4.5s, 4.5-6.0s
+      tl.fromTo("#bar-1", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "none" }, 0.0);
+      tl.fromTo("#bar-2", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "none", immediateRender: false }, 1.5);
+      tl.fromTo("#bar-3", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "none", immediateRender: false }, 3.0);
+      tl.fromTo("#bar-4", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "none", immediateRender: false }, 4.5);
+
+      // CHAPTER 01 (0.0s - 1.5s)
+      tl.fromTo("#kicker-1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 0.05);
+      tl.fromTo("#head-1", { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, ease: "power4.out" }, 0.08);
+      tl.fromTo("#rule-1", { scaleX: 0 }, { scaleX: 1, duration: 0.38, ease: "power3.inOut" }, 0.22);
+      tl.fromTo("#sub-1", { opacity: 0, y: 18 }, { opacity: 0.86, y: 0, duration: 0.32, ease: "power2.out" }, 0.28);
+      tl.fromTo("#ghost-1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      tl.fromTo("#svg-1", { opacity: 0, scale: 0.84, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.4)" }, 0.1);
+      tl.to("#svg1-ring", { rotation: 48, transformOrigin: "50% 50%", duration: 1.35, ease: "none" }, 0.12);
+
+      // CHAPTER 02 SNAP IN (1.5s - 3.0s)
+      tl.fromTo(
+        "#ch-2",
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 100%)" },
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.24, ease: "power4.inOut", immediateRender: false },
+        1.5
+      );
+      tl.to("#idx-1", { y: -52, opacity: 0, duration: 0.2, ease: "power3.in" }, 1.5);
+      tl.fromTo("#idx-2", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power3.out", immediateRender: false }, 1.54);
+      tl.fromTo("#kicker-2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 1.58);
+      tl.fromTo("#head-2", { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.38, ease: "power4.out", immediateRender: false }, 1.6);
+      tl.fromTo("#rule-2", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.inOut", immediateRender: false }, 1.72);
+      tl.fromTo("#sub-2", { opacity: 0, y: 18 }, { opacity: 0.9, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 1.76);
+      tl.fromTo("#ghost-2", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 1.58);
+      tl.fromTo("#svg-2", { opacity: 0, scale: 0.84, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 1.58);
+      tl.to("#svg2-block", { rotation: 90, transformOrigin: "50% 50%", duration: 1.25, ease: "power2.inOut" }, 1.68);
+      tl.fromTo("#cue-chevron", { x: 0 }, { x: 10, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 1.5);
+
+      // CHAPTER 03 SNAP IN (3.0s - 4.5s)
+      tl.fromTo(
+        "#ch-3",
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 100%)" },
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.24, ease: "power4.inOut", immediateRender: false },
+        3.0
+      );
+      tl.to("#idx-2", { y: -52, opacity: 0, duration: 0.2, ease: "power3.in" }, 3.0);
+      tl.fromTo("#idx-3", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power3.out", immediateRender: false }, 3.04);
+      tl.fromTo("#kicker-3", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 3.08);
+      tl.fromTo("#head-3", { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.38, ease: "power4.out", immediateRender: false }, 3.1);
+      tl.fromTo("#rule-3", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.inOut", immediateRender: false }, 3.22);
+      tl.fromTo("#sub-3", { opacity: 0, y: 18 }, { opacity: 0.88, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 3.26);
+      tl.fromTo("#ghost-3", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 3.08);
+      tl.fromTo("#svg-3", { opacity: 0, scale: 0.84, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 3.08);
+      tl.to("#svg3-inner", { rotation: -45, transformOrigin: "50% 50%", duration: 1.25, ease: "power2.inOut" }, 3.18);
+      tl.fromTo("#cue-chevron", { x: 0 }, { x: 10, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 3.0);
+
+      // CHAPTER 04 SNAP IN (4.5s - 6.0s) + High-Contrast Cream Chrome Inversion
+      tl.fromTo(
+        "#ch-4",
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 100%)" },
+        { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.24, ease: "power4.inOut", immediateRender: false },
+        4.5
+      );
+      // Invert persistent story chrome cleanly for light cream #F5F2EA ground
+      tl.to(["#track-1", "#track-2", "#track-3", "#track-4"], { backgroundColor: "rgba(17, 18, 22, 0.18)", duration: 0.22 }, 4.5);
+      tl.to(["#bar-1", "#bar-2", "#bar-3", "#bar-4"], { backgroundColor: "#111216", duration: 0.22 }, 4.5);
+      tl.to(["#account-name", "#footer-cue"], { color: "#111216", duration: 0.22 }, 4.5);
+      tl.to("#live-pill", { color: "#111216", borderColor: "rgba(17, 18, 22, 0.34)", duration: 0.22 }, 4.5);
+      tl.to("#avatar-ring", { borderColor: "#111216", backgroundColor: "#111216", duration: 0.22 }, 4.5);
+
+      tl.to("#idx-3", { y: -52, opacity: 0, duration: 0.2, ease: "power3.in" }, 4.5);
+      tl.fromTo("#idx-4", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power3.out", immediateRender: false }, 4.54);
+      tl.fromTo("#kicker-4", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 4.58);
+      tl.fromTo("#head-4", { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.38, ease: "power4.out", immediateRender: false }, 4.6);
+      tl.fromTo("#rule-4", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.inOut", immediateRender: false }, 4.72);
+      tl.fromTo("#sub-4", { opacity: 0, y: 18 }, { opacity: 0.88, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 4.76);
+      tl.fromTo("#ghost-4", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 4.58);
+      tl.fromTo("#svg-4", { opacity: 0, scale: 0.84, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 4.58);
+      tl.fromTo("#svg4-arrow", { x: -12 }, { x: 8, duration: 0.55, ease: "power2.out", immediateRender: false }, 4.82);
+
+      // Anchor timeline duration to exact 6.0s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
