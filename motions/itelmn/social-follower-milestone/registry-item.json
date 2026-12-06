@@ -1,0 +1,39 @@
+{
+  "name": "social-follower-milestone",
+  "type": "hyperframes:block",
+  "title": "创作者十万粉丝里程碑名片",
+  "description": "Luxury obsidian foil creator milestone plaque with brushed matte obsidian canvas, hairline champagne-gold architectural frame, verified creator lockup, monumental 190px odometer roll (99,840 to 100,000), and gold foil ribbon stamp.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "milestone",
+    "followers",
+    "creator",
+    "odometer",
+    "luxury",
+    "obsidian",
+    "gold"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-follower-milestone.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

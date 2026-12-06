@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"creator-name","type":"string","label":"创作者名称","default":"林妙视觉实验室"},
+    {"id":"handle","type":"string","label":"创作者账号","default":"@linmiao_studio"},
+    {"id":"start-num","type":"number","label":"起始粉丝数","default":99840,"min":0,"max":999999999,"step":1},
+    {"id":"end-num","type":"number","label":"里程碑粉丝数","default":100000,"min":0,"max":999999999,"step":1},
+    {"id":"badge-text","type":"string","label":"金箔丝带铭文","default":"100K MILESTONE · 感谢陪伴"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创作者十万粉丝里程碑名片 · Luxury Obsidian Foil</title>
+  <style>
+    :root {
+      --obsidian: #111318;
+      --obsidian-deep: #0A0C10;
+      --obsidian-glow: #1B202B;
+      --gold: #E5C07B;
+      --gold-bright: #FBF0D4;
+      --gold-deep: #B58C44;
+      --gold-line: rgba(229, 192, 123, 0.34);
+      --gold-muted: rgba(229, 192, 123, 0.68);
+      --ivory: #F5F1E8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--ivory);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 72% 62% at 50% 48%, var(--obsidian-glow) 0%, var(--obsidian) 58%, var(--obsidian-deep) 100%);
+    }
+
+    /* Brushed matte obsidian fine horizontal metallic texture */
+    .brushed-metal {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Ambient warm champagne halo behind the monumental odometer */
+    .ambient-halo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1180px;
+      height: 460px;
+      margin-left: -590px;
+      margin-top: -245px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(229, 192, 123, 0.22) 0%,
+        rgba(229, 192, 123, 0.07) 42%,
+        rgba(229, 192, 123, 0) 74%
+      );
+      pointer-events: none;
+    }
+
+    /* Architectural SVG champagne-gold border frame */
+    .arch-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 104px 140px 92px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Top Creator Identity Lockup */
+    .creator-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .creator-lockup-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .wing-rule {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold-line) 50%, var(--gold) 100%);
+    }
+
+    .wing-rule-right {
+      background: linear-gradient(270deg, transparent 0%, var(--gold-line) 50%, var(--gold) 100%);
+    }
+
+    .creator-identity {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 36px;
+      border: 1.5px solid var(--gold-line);
+      background: rgba(17, 19, 24, 0.72);
+    }
+
+    .creator-name {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      line-height: 1.15;
+    }
+
+    .verified-badge {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .creator-handle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--gold-muted);
+    }
+
+    /* Center Monumental Odometer Stage */
+    .odometer-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .odometer-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+      margin-bottom: 14px;
+    }
+
+    .odometer-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 48px;
+    }
+
+    .odometer-num {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 190px;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(
+        180deg,
+        var(--gold-bright) 0%,
+        var(--gold) 48%,
+        var(--gold-deep) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Foil precision progress rail beneath the odometer */
+    .foil-rail-wrap {
+      width: 920px;
+      height: 3px;
+      background: rgba(229, 192, 123, 0.16);
+      margin-top: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .foil-rail-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--gold));
+      transform-origin: left center;
+    }
+
+    /* Subtle geometric diamond glints on milestone lock-in */
+    .glint-star {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .glint-tl {
+      left: 165px;
+      top: 44px;
+    }
+
+    .glint-tr {
+      right: 175px;
+      top: 24px;
+    }
+
+    .glint-br {
+      right: 210px;
+      bottom: 58px;
+    }
+
+    /* Gold Foil Milestone Ribbon Stamp */
+    .ribbon-section {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .ribbon-wing {
+      width: 160px;
+      height: 1.5px;
+      background: var(--gold);
+      opacity: 0.65;
+    }
+
+    .ribbon-wing-left {
+      transform-origin: right center;
+      margin-right: 24px;
+    }
+
+    .ribbon-wing-right {
+      transform-origin: left center;
+      margin-left: 24px;
+    }
+
+    .milestone-ribbon {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px 58px;
+      background: linear-gradient(
+        105deg,
+        #C69D52 0%,
+        #E5C07B 32%,
+        #FAF0D7 52%,
+        #E5C07B 72%,
+        #B88E46 100%
+      );
+      color: #111318;
+      border: 1.5px solid #FAF0D7;
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(17, 19, 24, 0.9),
+        0 0 0 7.5px rgba(229, 192, 123, 0.45);
+    }
+
+    .ribbon-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #111318;
+      white-space: nowrap;
+    }
+
+    .ribbon-sheen {
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      left: -30%;
+      width: 180px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-24deg);
+      pointer-events: none;
+    }
+
+    /* Engraved Footer Metadata */
+    .engraved-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: rgba(229, 192, 123, 0.55);
+      padding: 0 12px;
+    }
+
+    .footer-dot {
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-follower-milestone"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div class="brushed-metal"></div>
+    <div class="ambient-halo" id="ambient-halo"></div>
+
+    <!-- Hairline Champagne-Gold Architectural Frame -->
+    <svg class="arch-frame-svg" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
+      <!-- Outer hairline perimeter -->
+      <rect
+        id="frame-outer"
+        x="48"
+        y="48"
+        width="1824"
+        height="984"
+        stroke="#E5C07B"
+        stroke-opacity="0.34"
+        stroke-width="1.5"
+      />
+      <!-- Inner double hairline perimeter -->
+      <rect
+        id="frame-inner"
+        x="64"
+        y="64"
+        width="1792"
+        height="952"
+        stroke="#E5C07B"
+        stroke-opacity="0.18"
+        stroke-width="1"
+      />
+      <!-- Precision Gold Mitered Corner Brackets -->
+      <g id="frame-corners" stroke="#E5C07B" stroke-width="2.5">
+        <path d="M48 112V48H112" />
+        <path d="M1808 48H1872V112" />
+        <path d="M48 968V1032H112" />
+        <path d="M1808 1032H1872V968" />
+      </g>
+      <!-- Cardinal diamond registration marks -->
+      <g id="frame-diamonds" fill="#E5C07B">
+        <polygon points="960,40 968,48 960,56 952,48" />
+        <polygon points="960,1024 968,1032 960,1040 952,1032" />
+        <polygon points="40,540 48,532 56,540 48,548" />
+        <polygon points="1864,540 1872,532 1880,540 1872,548" />
+      </g>
+    </svg>
+
+    <div id="milestone-stage" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- Top Creator Lockup -->
+      <header class="creator-header">
+        <div class="creator-lockup-row">
+          <div class="wing-rule" id="wing-top-left"></div>
+          <div class="creator-identity" id="creator-identity">
+            <span class="creator-name" id="creator-name-text">林妙视觉实验室</span>
+            <span class="verified-badge" id="verified-badge" aria-label="Verified Creator">
+              <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                <path
+                  d="M19 2.5L23.2 5.6L28.4 5.3L30.2 10.2L34.7 12.8L33.8 18L36.5 22.4L33 26.2L32.8 31.4L27.7 32.7L24.5 36.8L19.5 35.3L14.5 36.8L11.3 32.7L6.2 31.4L6 26.2L2.5 22.4L5.2 18L4.3 12.8L8.8 10.2L10.6 5.3L15.8 5.6L19 2.5Z"
+                  fill="#E5C07B"
+                />
+                <path
+                  d="M13 19.2L17.2 23.4L25.8 14.8"
+                  stroke="#111318"
+                  stroke-width="3.2"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </span>
+          </div>
+          <div class="wing-rule wing-rule-right" id="wing-top-right"></div>
+        </div>
+        <div class="creator-handle" id="handle-text">@linmiao_studio</div>
+      </header>
+
+      <!-- Monumental 190px Odometer Centerpiece -->
+      <main class="odometer-stage">
+        <div class="odometer-kicker" id="odometer-kicker">TOTAL FOLLOWERS · 粉丝里程碑</div>
+        <div class="odometer-wrap" id="odometer-wrap">
+          <div class="odometer-num" id="odometer-num">99,840</div>
+        </div>
+        <div class="foil-rail-wrap" id="foil-rail-wrap">
+          <div class="foil-rail-fill" id="foil-rail-fill"></div>
+        </div>
+
+        <!-- Subtle Horology Foil Diamond Glints -->
+        <svg class="glint-star glint-tl" id="glint-1" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 0L20.5 15.5L36 18L20.5 20.5L18 36L15.5 20.5L0 18L15.5 15.5L18 0Z" fill="#FAF0D7" />
+        </svg>
+        <svg class="glint-star glint-tr" id="glint-2" width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 0L20.5 15.5L36 18L20.5 20.5L18 36L15.5 20.5L0 18L15.5 15.5L18 0Z" fill="#E5C07B" />
+        </svg>
+        <svg class="glint-star glint-br" id="glint-3" width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 0L20.5 15.5L36 18L20.5 20.5L18 36L15.5 20.5L0 18L15.5 15.5L18 0Z" fill="#FAF0D7" />
+        </svg>
+      </main>
+
+      <!-- Gold Foil Milestone Ribbon Stamp -->
+      <section class="ribbon-section">
+        <div class="ribbon-wing ribbon-wing-left" id="ribbon-wing-left"></div>
+        <div class="milestone-ribbon" id="milestone-ribbon">
+          <span class="ribbon-text" id="badge-text">100K MILESTONE · 感谢陪伴</span>
+          <div class="ribbon-sheen" id="ribbon-sheen"></div>
+        </div>
+        <div class="ribbon-wing ribbon-wing-right" id="ribbon-wing-right"></div>
+      </section>
+
+      <!-- Engraved Architectural Footer -->
+      <footer class="engraved-footer" id="engraved-footer">
+        <span>CREATOR COMMEMORATIVE EDITION</span>
+        <span class="footer-dot">◆</span>
+        <span>VERIFIED FOIL RECORD</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      var compId = "social-follower-milestone";
+      var vars = (window.__hyperframes && window.__hyperframes.variables) || {};
+
+      var creatorName = typeof vars["creator-name"] === "string" && vars["creator-name"].trim()
+        ? vars["creator-name"]
+        : "林妙视觉实验室";
+      var handle = typeof vars["handle"] === "string" && vars["handle"].trim()
+        ? vars["handle"]
+        : "@linmiao_studio";
+      var startNum = typeof vars["start-num"] === "number" && !isNaN(vars["start-num"])
+        ? vars["start-num"]
+        : Number(vars["start-num"]);
+      if (isNaN(startNum)) startNum = 99840;
+
+      var endNum = typeof vars["end-num"] === "number" && !isNaN(vars["end-num"])
+        ? vars["end-num"]
+        : Number(vars["end-num"]);
+      if (isNaN(endNum)) endNum = 100000;
+
+      var badgeText = typeof vars["badge-text"] === "string" && vars["badge-text"].trim()
+        ? vars["badge-text"]
+        : "100K MILESTONE · 感谢陪伴";
+
+      function formatFollowers(val) {
+        return Math.round(val).toLocaleString("en-US");
+      }
+
+      var odometerEl = document.getElementById("odometer-num");
+      document.getElementById("creator-name-text").textContent = creatorName;
+      document.getElementById("handle-text").textContent = handle;
+      document.getElementById("badge-text").textContent = badgeText;
+      odometerEl.textContent = formatFollowers(startNum);
+
+      var counterState = { value: startNum };
+
+      // Deterministic initial states
+      gsap.set("#frame-outer, #frame-inner", { opacity: 0 });
+      gsap.set("#frame-corners, #frame-diamonds", { opacity: 0, scale: 0.96, transformOrigin: "960px 540px" });
+      gsap.set("#ambient-halo", { opacity: 0.25, scale: 0.85 });
+      gsap.set("#wing-top-left", { scaleX: 0, transformOrigin: "right center" });
+      gsap.set("#wing-top-right", { scaleX: 0, transformOrigin: "left center" });
+      gsap.set("#creator-identity", { opacity: 0, y: -18 });
+      gsap.set("#verified-badge", { scale: 0.4, opacity: 0 });
+      gsap.set("#handle-text", { opacity: 0, y: -10 });
+      gsap.set("#odometer-kicker", { opacity: 0, y: 14 });
+      gsap.set("#odometer-wrap", { opacity: 0, y: 26, scale: 0.96 });
+      gsap.set("#foil-rail-wrap", { opacity: 0 });
+      gsap.set("#foil-rail-fill", { scaleX: 0 });
+      gsap.set("#glint-1, #glint-2, #glint-3", { opacity: 0, scale: 0, rotation: -35 });
+      gsap.set("#milestone-ribbon", { opacity: 0, scale: 1.18, y: 14 });
+      gsap.set("#ribbon-wing-left, #ribbon-wing-right", { scaleX: 0, opacity: 0 });
+      gsap.set("#ribbon-sheen", { x: -120 });
+      gsap.set("#engraved-footer", { opacity: 0, y: 12 });
+
+      var tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Architectural obsidian gold frame & creator identity reveal
+      tl.to("#frame-outer", { opacity: 1, duration: 0.48, ease: "power2.out" }, 0.0);
+      tl.to("#frame-inner", { opacity: 1, duration: 0.48, ease: "power2.out" }, 0.08);
+      tl.to("#frame-corners, #frame-diamonds", { opacity: 1, scale: 1, duration: 0.46, ease: "power3.out" }, 0.06);
+      tl.to("#ambient-halo", { opacity: 0.65, scale: 1, duration: 0.7, ease: "power2.out" }, 0.05);
+
+      tl.to("#creator-identity", { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.1);
+      tl.to("#verified-badge", { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(2.2)" }, 0.24);
+      tl.to("#wing-top-left, #wing-top-right", { scaleX: 1, duration: 0.52, ease: "power3.out" }, 0.16);
+      tl.to("#handle-text", { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 0.22);
+      tl.to("#engraved-footer", { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 0.28);
+
+      // 0.28 - 0.55s: Odometer stage enters cleanly before count begins
+      tl.to("#odometer-kicker", { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 0.26);
+      tl.to("#odometer-wrap", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 0.3);
+      tl.to("#foil-rail-wrap", { opacity: 1, duration: 0.22, ease: "power1.out" }, 0.36);
+
+      // 0.40 - 2.60s: Monumental 190px odometer rolls startNum -> endNum (power3.out)
+      tl.fromTo(
+        counterState,
+        { value: startNum },
+        {
+          value: endNum,
+          duration: 2.2,
+          ease: "power3.out",
+          immediateRender: false,
+          onUpdate: function () {
+            odometerEl.textContent = formatFollowers(counterState.value);
+          }
+        },
+        0.4
+      );
+      tl.to("#foil-rail-fill", { scaleX: 1, duration: 2.2, ease: "power3.out" }, 0.4);
+
+      // 2.58 - 2.85s: Subtle luminous foil pulse & diamond glints as 100,000 locks in
+      tl.to("#ambient-halo", { opacity: 1, scale: 1.08, duration: 0.32, ease: "power2.out" }, 2.56);
+      tl.to("#ambient-halo", { opacity: 0.78, scale: 1, duration: 0.36, ease: "power2.inOut" }, 2.88);
+      tl.fromTo(
+        "#odometer-wrap",
+        { scale: 1 },
+        { scale: 1.03, duration: 0.14, ease: "power2.out", immediateRender: false },
+        2.58
+      );
+      tl.to("#odometer-wrap", { scale: 1, duration: 0.26, ease: "power2.out" }, 2.72);
+
+      tl.fromTo(
+        "#glint-1",
+        { opacity: 0, scale: 0, rotation: -35 },
+        { opacity: 0.95, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(2)", immediateRender: false },
+        2.56
+      );
+      tl.fromTo(
+        "#glint-2",
+        { opacity: 0, scale: 0, rotation: -35 },
+        { opacity: 0.85, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(2)", immediateRender: false },
+        2.64
+      );
+      tl.fromTo(
+        "#glint-3",
+        { opacity: 0, scale: 0, rotation: -35 },
+        { opacity: 0.8, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(2)", immediateRender: false },
+        2.7
+      );
+
+      // 2.80 - 3.20s: Crisp champagne-gold milestone ribbon stamps in with metallic sheen
+      tl.to(
+        "#milestone-ribbon",
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.32,
+          ease: "power3.out"
+        },
+        2.8
+      );
+      tl.to(
+        "#ribbon-wing-left, #ribbon-wing-right",
+        {
+          scaleX: 1,
+          opacity: 0.65,
+          duration: 0.34,
+          ease: "power3.out"
+        },
+        2.86
+      );
+      tl.fromTo(
+        "#ribbon-sheen",
+        { x: -160 },
+        { x: 960, duration: 0.42, ease: "power2.inOut", immediateRender: false },
+        2.9
+      );
+
+      // 3.20 - 5.50s: Architectural hold to 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
