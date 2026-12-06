@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部引导标签","default":"GET THE SOURCE // 免费获取方式"},
+    {"id":"search-keyword","type":"string","label":"搜索关键词","default":"开源动效模板100套"},
+    {"id":"action-tip","type":"string","label":"底部行动提示","default":"评论区留言「模板」 · 免费获取全部源码"},
+    {"id":"color-accent","type":"color","label":"朱红强调色","default":"#E11D48"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜索关键词引导片尾 · Search Keyword Outro</title>
+  <style>
+    :root {
+      --color-accent: #E11D48;
+      --bg-stone: #F3EFE6;
+      --surface-card: #FAF8F3;
+      --surface-tip: #EAE3D5;
+      --ink-primary: #141413;
+      --ink-secondary: #57534E;
+      --hairline: #D6CFC0;
+      --hairline-soft: #E5DFD3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle editorial architectural dot-grid backdrop */
+    .editorial-grid {
+      position: absolute;
+      inset: 76px;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
+      background-size: 72px 72px;
+      pointer-events: none;
+    }
+
+    /* Architectural outer framing hairlines */
+    .frame-line {
+      position: absolute;
+      background: var(--hairline);
+      pointer-events: none;
+    }
+
+    .frame-top {
+      top: 76px;
+      left: 76px;
+      right: 76px;
+      height: 2px;
+      transform-origin: left center;
+    }
+
+    .frame-bottom {
+      bottom: 76px;
+      left: 76px;
+      right: 76px;
+      height: 2px;
+      transform-origin: right center;
+    }
+
+    .frame-left {
+      top: 76px;
+      bottom: 76px;
+      left: 76px;
+      width: 2px;
+      transform-origin: center top;
+    }
+
+    .frame-right {
+      top: 76px;
+      bottom: 76px;
+      right: 76px;
+      width: 2px;
+      transform-origin: center bottom;
+    }
+
+    /* Corner registration ticks */
+    .reg-mark {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--ink-primary);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .reg-tl {
+      top: 76px;
+      left: 76px;
+      border-width: 3px 0 0 3px;
+    }
+
+    .reg-tr {
+      top: 76px;
+      right: 76px;
+      border-width: 3px 3px 0 0;
+    }
+
+    .reg-bl {
+      bottom: 76px;
+      left: 76px;
+      border-width: 0 0 3px 3px;
+    }
+
+    .reg-br {
+      bottom: 76px;
+      right: 76px;
+      border-width: 0 3px 3px 0;
+    }
+
+    /* Main centered editorial column */
+    .stage-core {
+      position: relative;
+      z-index: 2;
+      width: 1420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Top kicker badge */
+    .kicker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+
+    .kicker-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Tactile Architectural Search Box */
+    .search-shell-wrap {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      margin-bottom: 44px;
+    }
+
+    .search-shadow {
+      position: absolute;
+      inset: 0;
+      transform: translate(12px, 12px);
+      background: var(--ink-primary);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--surface-card);
+      border: 3px solid var(--ink-primary);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 0 26px 0 42px;
+      gap: 28px;
+      overflow: hidden;
+    }
+
+    /* Animated SVG border trace overlay */
+    .search-trace-svg {
+      position: absolute;
+      inset: -3px;
+      width: calc(100% + 6px);
+      height: calc(100% + 6px);
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    .search-icon-wrap {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-input-field {
+      flex: 1;
+      min-width: 0;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .typed-keyword {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 58px;
+      margin-left: 6px;
+      background: var(--color-accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Vermilion tactile search/collect pill */
+    .pill-anchor {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pill-ripple {
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      border: 4px solid var(--color-accent);
+      pointer-events: none;
+    }
+
+    .search-pill {
+      position: relative;
+      height: 98px;
+      padding: 0 48px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22);
+      transform-origin: center center;
+    }
+
+    .pill-arrow {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    /* Clean instruction bar below */
+    .instruction-bar {
+      width: 100%;
+      background: var(--surface-tip);
+      border: 2px solid var(--hairline);
+      border-left: 8px solid var(--color-accent);
+      border-radius: 14px;
+      padding: 32px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .instruction-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .instruction-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      background: var(--surface-card);
+      border: 2px solid var(--color-accent);
+      border-radius: 8px;
+      padding: 8px 18px;
+      flex-shrink: 0;
+    }
+
+    .instruction-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .instruction-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Quiet architectural step rail at bottom */
+    .step-rail {
+      width: 100%;
+      margin-top: 52px;
+      padding-top: 30px;
+      border-top: 2px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .step-num {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .step-sep {
+      width: 48px;
+      height: 2px;
+      background: var(--hairline);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="comm-search-keyword-outro"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="outro-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="editorial-grid" class="editorial-grid"></div>
+
+      <!-- Outer architectural framing lines -->
+      <div id="frame-top" class="frame-line frame-top"></div>
+      <div id="frame-bottom" class="frame-line frame-bottom"></div>
+      <div id="frame-left" class="frame-line frame-left"></div>
+      <div id="frame-right" class="frame-line frame-right"></div>
+
+      <div id="reg-tl" class="reg-mark reg-tl"></div>
+      <div id="reg-tr" class="reg-mark reg-tr"></div>
+      <div id="reg-bl" class="reg-mark reg-bl"></div>
+      <div id="reg-br" class="reg-mark reg-br"></div>
+
+      <div class="stage-core">
+        <!-- Top Kicker -->
+        <div id="kicker-row" class="kicker-row">
+          <span class="kicker-dot"></span>
+          <span id="kicker-text" class="kicker-text" data-var-text="kicker">GET THE SOURCE // 免费获取方式</span>
+        </div>
+
+        <!-- Architectural Search Box -->
+        <div id="search-shell-wrap" class="search-shell-wrap">
+          <div id="search-shadow" class="search-shadow"></div>
+
+          <div id="search-box" class="search-box">
+            <div id="search-icon-wrap" class="search-icon-wrap">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                <circle cx="19" cy="19" r="13.5" stroke="#141413" stroke-width="3.2" />
+                <line x1="29.2" y1="29.2" x2="39.5" y2="39.5" stroke="#141413" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="search-input-field">
+              <span id="typed-keyword" class="typed-keyword"></span>
+              <span id="typing-cursor" class="typing-cursor"></span>
+            </div>
+
+            <div class="pill-anchor">
+              <div id="pill-ripple" class="pill-ripple"></div>
+              <div id="search-pill" class="search-pill">
+                <span id="pill-label">搜一搜</span>
+                <svg class="pill-arrow" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M5 14H23M23 14L15.5 6.5M23 14L15.5 21.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <svg class="search-trace-svg" viewBox="0 0 1426 162" preserveAspectRatio="none" aria-hidden="true">
+            <rect
+              id="search-trace-rect"
+              x="1.5"
+              y="1.5"
+              width="1423"
+              height="159"
+              rx="18"
+              ry="18"
+              fill="none"
+              stroke="var(--color-accent)"
+              stroke-width="3.5"
+            />
+          </svg>
+        </div>
+
+        <!-- Instruction Bar -->
+        <div id="instruction-bar" class="instruction-bar">
+          <div class="instruction-left">
+            <span class="instruction-tag">TIP</span>
+            <span id="action-tip" class="instruction-text" data-var-text="action-tip">评论区留言「模板」 · 免费获取全部源码</span>
+          </div>
+          <span class="instruction-status">00 / FREE</span>
+        </div>
+
+        <!-- Bottom Step Rail -->
+        <div id="step-rail" class="step-rail">
+          <div class="step-item">
+            <span class="step-num">01</span>
+            <span>站内搜索关键词</span>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step-item">
+            <span class="step-num">02</span>
+            <span>评论区按提示留言</span>
+          </div>
+          <div class="step-sep"></div>
+          <div class="step-item">
+            <span class="step-num">03</span>
+            <span>获取全部开源源码</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "comm-search-keyword-outro";
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : {};
+
+      const keywordRaw = typeof vars["search-keyword"] === "string" && vars["search-keyword"].length > 0
+        ? vars["search-keyword"]
+        : "开源动效模板100套";
+      const keywordChars = Array.from(keywordRaw);
+
+      if (typeof vars["color-accent"] === "string" && vars["color-accent"].trim()) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"].trim());
+      }
+
+      const typedEl = document.getElementById("typed-keyword");
+      const traceRect = document.getElementById("search-trace-rect");
+      const traceLen = traceRect ? traceRect.getTotalLength() : 3200;
+
+      const typeState = { chars: 0 };
+      typedEl.textContent = "";
+
+      // Initial deterministic states outside timeline
+      gsap.set("#editorial-grid", { opacity: 0 });
+      gsap.set(["#frame-top", "#frame-bottom"], { scaleX: 0, opacity: 0 });
+      gsap.set(["#frame-left", "#frame-right"], { scaleY: 0, opacity: 0 });
+      gsap.set([".reg-mark"], { scale: 0.4, opacity: 0 });
+      gsap.set("#kicker-row", { opacity: 0, y: 22 });
+
+      gsap.set("#search-box", { opacity: 0, scaleX: 0.94, y: 18 });
+      gsap.set("#search-shadow", { opacity: 0, x: 0, y: 0 });
+      gsap.set("#search-trace-rect", {
+        strokeDasharray: traceLen,
+        strokeDashoffset: traceLen,
+        opacity: 1
+      });
+      gsap.set("#search-icon-wrap", { opacity: 0, scale: 0.7 });
+      gsap.set("#typing-cursor", { opacity: 0 });
+      gsap.set("#search-pill", { opacity: 0, scale: 0.86, x: 16 });
+      gsap.set("#pill-ripple", { opacity: 0, scale: 0.92 });
+
+      gsap.set("#instruction-bar", { opacity: 0, y: 30 });
+      gsap.set("#step-rail", { opacity: 0, y: 20 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.50s: Architectural editorial frame & subtle grid
+      tl.fromTo(
+        "#editorial-grid",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        ["#frame-top", "#frame-bottom"],
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.02
+      );
+      tl.fromTo(
+        ["#frame-left", "#frame-right"],
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.06
+      );
+      tl.fromTo(
+        ".reg-mark",
+        { scale: 0.4, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.03 },
+        0.16
+      );
+      tl.fromTo(
+        "#kicker-row",
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        0.18
+      );
+
+      // 0.30 - 1.00s: Crisp architectural search box draws in
+      tl.fromTo(
+        "#search-trace-rect",
+        { strokeDashoffset: traceLen, opacity: 1 },
+        { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" },
+        0.30
+      );
+      tl.fromTo(
+        "#search-box",
+        { opacity: 0, scaleX: 0.94, y: 18 },
+        { opacity: 1, scaleX: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.38
+      );
+      tl.fromTo(
+        "#search-shadow",
+        { opacity: 0, x: 0, y: 0 },
+        { opacity: 1, x: 12, y: 12, duration: 0.38, ease: "power3.out" },
+        0.58
+      );
+      tl.fromTo(
+        "#search-trace-rect",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false },
+        0.78
+      );
+      tl.fromTo(
+        "#search-icon-wrap",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" },
+        0.64
+      );
+      tl.fromTo(
+        "#search-pill",
+        { opacity: 0, scale: 0.86, x: 16 },
+        { opacity: 1, scale: 1, x: 0, duration: 0.34, ease: "power3.out" },
+        0.66
+      );
+
+      // 1.00 - 2.45s: Deterministic cursor blink & keyword typing (1.10 - 2.40s)
+      tl.fromTo(
+        "#typing-cursor",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.08, ease: "none" },
+        0.96
+      );
+
+      tl.fromTo(
+        typeState,
+        { chars: 0 },
+        {
+          chars: keywordChars.length,
+          duration: 1.3,
+          ease: "none",
+          onUpdate: function () {
+            const count = Math.max(0, Math.min(keywordChars.length, Math.floor(typeState.chars + 0.0001)));
+            typedEl.textContent = keywordChars.slice(0, count).join("");
+          }
+        },
+        1.10
+      );
+
+      // Deterministic cursor blinks during typing & right before click
+      const blinkTimes = [1.30, 1.65, 2.00, 2.35];
+      blinkTimes.forEach(function (t) {
+        tl.fromTo(
+          "#typing-cursor",
+          { opacity: 1 },
+          { opacity: 0.15, duration: 0.06, ease: "none", immediateRender: false },
+          t
+        );
+        tl.fromTo(
+          "#typing-cursor",
+          { opacity: 0.15 },
+          { opacity: 1, duration: 0.06, ease: "none", immediateRender: false },
+          t + 0.12
+        );
+      });
+
+      // Fade cursor softly as search pill is clicked
+      tl.fromTo(
+        "#typing-cursor",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.14, ease: "power1.out", immediateRender: false },
+        2.50
+      );
+
+      // 2.50 - 2.80s: Tactile click on vermilion search/collect pill + pulse ring
+      tl.fromTo(
+        "#search-pill",
+        { scale: 1 },
+        { scale: 0.91, duration: 0.10, ease: "power2.in", immediateRender: false },
+        2.50
+      );
+      tl.fromTo(
+        "#search-pill",
+        { scale: 0.91 },
+        { scale: 1.04, duration: 0.10, ease: "power2.out", immediateRender: false },
+        2.60
+      );
+      tl.fromTo(
+        "#search-pill",
+        { scale: 1.04 },
+        { scale: 1, duration: 0.10, ease: "power2.inOut", immediateRender: false },
+        2.70
+      );
+
+      tl.fromTo(
+        "#pill-ripple",
+        { opacity: 0.7, scale: 0.95 },
+        { opacity: 0, scale: 1.28, duration: 0.42, ease: "power2.out", immediateRender: false },
+        2.56
+      );
+
+      // Brief vermilion frame flash on search box upon click
+      tl.fromTo(
+        "#search-trace-rect",
+        { opacity: 0 },
+        { opacity: 0.85, duration: 0.10, ease: "power1.out", immediateRender: false },
+        2.54
+      );
+      tl.fromTo(
+        "#search-trace-rect",
+        { opacity: 0.85 },
+        { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false },
+        2.66
+      );
+
+      // 2.75 - 3.30s: Instruction bar & step rail reveal cleanly
+      tl.fromTo(
+        "#instruction-bar",
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        2.75
+      );
+      tl.fromTo(
+        "#step-rail",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        2.90
+      );
+
+      // Anchor timeline duration to 5.5s for clean hold (3.3s - 5.5s)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
