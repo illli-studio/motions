@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"顶部仪表盘标题","default":"LLM CONTEXT METER · 128K"},
+    {"id":"max-tokens","type":"string","label":"最大上下文容量","default":"128K"},
+    {"id":"speed-val","type":"string","label":"实时吞吐速率","default":"94 TOK/S"},
+    {"id":"seg-1","type":"string","label":"内存段 1 标签","default":"SYSTEM 18K"},
+    {"id":"seg-2","type":"string","label":"内存段 2 标签","default":"DOCS 44K"},
+    {"id":"seg-3","type":"string","label":"内存段 3 标签","default":"CODE 41K"},
+    {"id":"seg-4","type":"string","label":"内存段 4 标签","default":"OUTPUT 21K"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博朗风大模型上下文吞吐仪 · AI Token Context Meter</title>
+  <style>
+    :root {
+      --braun-cream: #EFECE5;
+      --braun-recess: #E2DDD3;
+      --braun-chassis: #1A1B1E;
+      --braun-charcoal: #26272B;
+      --braun-cobalt: #1D4ED8;
+      --braun-terracotta: #C2410C;
+      --braun-emerald: #059669;
+      --ink-dark: #1A1B1E;
+      --ink-mid: #4B4A46;
+      --ink-muted: #706D65;
+      --rule-dark: rgba(26, 27, 30, 0.2);
+      --rule-strong: #1A1B1E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--braun-cream);
+      color: var(--ink-dark);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 88% 72% at 15% 18%, rgba(255, 255, 255, 0.52) 0%, rgba(239, 236, 229, 0) 64%),
+        radial-gradient(ellipse 70% 60% at 88% 86%, rgba(194, 65, 12, 0.045) 0%, rgba(239, 236, 229, 0) 62%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(26, 27, 30, 0.012) 0px,
+          rgba(26, 27, 30, 0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        var(--braun-cream);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP MACHINED #1A1B1E READOUT BAR ================= */
+    .top-bar {
+      position: relative;
+      z-index: 5;
+      height: 148px;
+      width: 100%;
+      padding: 0 72px;
+      background: linear-gradient(180deg, #222428 0%, #1A1B1E 100%);
+      border-bottom: 3px solid #0E0F11;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .braun-led {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--braun-emerald);
+      box-shadow: 0 0 0 5px rgba(5, 150, 105, 0.24), 0 0 18px rgba(5, 150, 105, 0.8);
+      flex-shrink: 0;
+    }
+
+    .bar-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #F4F1EA;
+      line-height: 1.1;
+    }
+
+    .bar-subtitle {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 500;
+      color: #A3A096;
+      letter-spacing: 0.02em;
+    }
+
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .bar-divider {
+      width: 2px;
+      height: 68px;
+      background: rgba(239, 236, 229, 0.16);
+    }
+
+    .speed-module {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 30px;
+      border-radius: 8px;
+      background: #101114;
+      border: 1.5px solid rgba(239, 236, 229, 0.14);
+    }
+
+    .speed-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: #9A978E;
+      letter-spacing: 0.05em;
+    }
+
+    .speed-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 42px;
+      font-weight: 700;
+      color: #10B981;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      min-width: 230px;
+      text-align: right;
+    }
+
+    /* ================= HERO TELEMETRY STAGE ================= */
+    .instrument-body {
+      position: relative;
+      flex: 1;
+      padding: 46px 72px 44px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .telemetry-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--rule-dark);
+    }
+
+    .counter-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .kicker-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-mid);
+      text-transform: uppercase;
+    }
+
+    .util-badge {
+      padding: 4px 16px;
+      border-radius: 4px;
+      background: var(--braun-chassis);
+      color: var(--braun-cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .giant-readout-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .giant-tokens {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 132px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .giant-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-mid);
+    }
+
+    /* Braun Precision Analog-Digital Dial */
+    .dial-cluster {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .dial-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .dial-spec-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .dial-spec-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .braun-dial-svg {
+      width: 196px;
+      height: 118px;
+      overflow: visible;
+    }
+
+    /* ================= FULL-WIDTH PRECISION GRADUATED SCALE BAR ================= */
+    .scale-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px 0;
+    }
+
+    .ruler-wrap {
+      position: relative;
+      width: 1776px;
+      height: 62px;
+    }
+
+    .ruler-svg {
+      width: 1776px;
+      height: 62px;
+      display: block;
+    }
+
+    .scale-trough {
+      position: relative;
+      width: 1776px;
+      height: 148px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(26, 27, 30, 0.045) 0px,
+          rgba(26, 27, 30, 0.045) 8px,
+          transparent 8px,
+          transparent 16px
+        ),
+        var(--braun-recess);
+      border: 2.5px solid var(--braun-chassis);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      overflow: hidden;
+      box-shadow: inset 0 3px 10px rgba(26, 27, 30, 0.14);
+    }
+
+    .mem-slot {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .slot-1 { width: 14.5%; }
+    .slot-2 { width: 34.5%; }
+    .slot-3 { width: 32.0%; }
+    .slot-4 { width: 16.5%; }
+
+    .mem-block {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      transform-origin: left center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      overflow: hidden;
+    }
+
+    .mem-block.sys { background: var(--braun-charcoal); }
+    .mem-block.docs { background: var(--braun-cobalt); }
+    .mem-block.code { background: var(--braun-terracotta); }
+    .mem-block.out { background: var(--braun-emerald); }
+
+    /* Tactile machined top bevel highlight */
+    .mem-block::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .mem-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #F7F5F0;
+      white-space: nowrap;
+    }
+
+    .mem-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: rgba(247, 245, 240, 0.78);
+      white-space: nowrap;
+    }
+
+    /* Live sliding vernier playhead cursor */
+    .vernier-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 10px;
+      width: 4px;
+      background: #1A1B1E;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .vernier-head {
+      position: absolute;
+      top: -12px;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 12px solid #C2410C;
+    }
+
+    /* ================= BOTTOM 4-COLUMN BREAKDOWN SPECS ================= */
+    .specs-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 2.5px solid var(--braun-chassis);
+      border-bottom: 2.5px solid var(--braun-chassis);
+      background: rgba(239, 236, 229, 0.7);
+    }
+
+    .spec-cell {
+      position: relative;
+      padding: 28px 30px 26px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spec-cell + .spec-cell {
+      border-left: 2px solid var(--rule-dark);
+    }
+
+    .spec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .spec-swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spec-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .spec-swatch.sys { background: var(--braun-charcoal); }
+    .spec-swatch.docs { background: var(--braun-cobalt); }
+    .spec-swatch.code { background: var(--braun-terracotta); }
+    .spec-swatch.out { background: var(--braun-emerald); }
+
+    .spec-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .spec-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-desc {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-mid);
+    }
+
+    .spec-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--braun-recess);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .spec-bar-fill {
+      height: 100%;
+      transform-origin: left center;
+    }
+
+    .spec-bar-fill.sys { width: 32%; background: var(--braun-charcoal); }
+    .spec-bar-fill.docs { width: 78%; background: var(--braun-cobalt); }
+    .spec-bar-fill.code { width: 72%; background: var(--braun-terracotta); }
+    .spec-bar-fill.out { width: 42%; background: var(--braun-emerald); }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-token-context-meter"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- TOP MACHINED #1A1B1E READOUT BAR -->
+      <header class="top-bar" id="top-bar">
+        <div class="bar-left">
+          <div class="braun-led" id="braun-led"></div>
+          <div class="bar-title-group">
+            <span class="bar-title" id="title-el">LLM CONTEXT METER · 128K</span>
+            <span class="bar-subtitle">DIETER RAMS TELEMETRY · 实时上下文窗口吞吐仪</span>
+          </div>
+        </div>
+
+        <div class="bar-right">
+          <div class="bar-divider"></div>
+          <div class="speed-module">
+            <span class="speed-label">THROUGHPUT</span>
+            <span class="speed-value" id="speed-el">0 TOK/S</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN INSTRUMENT BODY -->
+      <main class="instrument-body">
+        <!-- HERO TELEMETRY READOUT -->
+        <section class="telemetry-hero" id="telemetry-hero">
+          <div class="counter-block">
+            <div class="kicker-row">
+              <span class="kicker-tag">ACTIVE CONTEXT ALLOCATION</span>
+              <span class="util-badge" id="util-badge">0.0%</span>
+            </div>
+            <div class="giant-readout-row">
+              <span class="giant-tokens" id="tokens-el">0K</span>
+              <span class="giant-unit">TOKENS</span>
+            </div>
+          </div>
+
+          <div class="dial-cluster">
+            <div class="dial-meta">
+              <span class="dial-spec-label">WINDOW CEILING</span>
+              <span class="dial-spec-val" id="ceiling-el">128K MAX</span>
+            </div>
+            <svg class="braun-dial-svg" viewBox="0 0 200 120" aria-hidden="true">
+              <!-- Outer recessed arc -->
+              <path d="M 18 106 A 82 82 0 0 1 182 106" fill="none" stroke="#D2CCC0" stroke-width="14" stroke-linecap="butt" />
+              <!-- Active terracotta/emerald progress arc -->
+              <path
+                id="dial-arc"
+                d="M 18 106 A 82 82 0 0 1 182 106"
+                fill="none"
+                stroke="#1A1B1E"
+                stroke-width="14"
+                stroke-linecap="butt"
+                stroke-dasharray="258"
+                stroke-dashoffset="258"
+              />
+              <!-- Calibration ticks -->
+              <line x1="18" y1="106" x2="6" y2="106" stroke="#1A1B1E" stroke-width="2.5" />
+              <line x1="42" y1="48" x2="34" y2="40" stroke="#1A1B1E" stroke-width="2.5" />
+              <line x1="100" y1="24" x2="100" y2="12" stroke="#1A1B1E" stroke-width="2.5" />
+              <line x1="158" y1="48" x2="166" y2="40" stroke="#1A1B1E" stroke-width="2.5" />
+              <line x1="182" y1="106" x2="194" y2="106" stroke="#C2410C" stroke-width="3" />
+              <!-- Rotating needle -->
+              <g id="dial-needle" style="transform-origin: 100px 106px;">
+                <line x1="100" y1="106" x2="100" y2="34" stroke="#C2410C" stroke-width="4.5" stroke-linecap="round" />
+                <circle cx="100" cy="106" r="10" fill="#1A1B1E" />
+                <circle cx="100" cy="106" r="4" fill="#EFECE5" />
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- FULL-WIDTH PRECISION GRADUATED SCALE BAR -->
+        <section class="scale-section" id="scale-section">
+          <div class="ruler-wrap">
+            <svg class="ruler-svg" id="ruler-svg" viewBox="0 0 1776 62" aria-hidden="true">
+              <!-- Base hairline -->
+              <line x1="0" y1="58" x2="1776" y2="58" stroke="#1A1B1E" stroke-width="2" />
+              <!-- Major & minor ticks populated by JS for exact precision -->
+              <g id="ruler-ticks"></g>
+            </svg>
+          </div>
+
+          <div class="scale-trough" id="scale-trough">
+            <div class="vernier-cursor" id="vernier-cursor">
+              <div class="vernier-head"></div>
+            </div>
+
+            <div class="mem-slot slot-1">
+              <div class="mem-block sys" id="block-1">
+                <span class="mem-tag">SYSTEM</span>
+              </div>
+            </div>
+            <div class="mem-slot slot-2">
+              <div class="mem-block docs" id="block-2">
+                <span class="mem-tag">DOCS</span>
+                <span class="mem-pct">34%</span>
+              </div>
+            </div>
+            <div class="mem-slot slot-3">
+              <div class="mem-block code" id="block-3">
+                <span class="mem-tag">CODE</span>
+                <span class="mem-pct">32%</span>
+              </div>
+            </div>
+            <div class="mem-slot slot-4">
+              <div class="mem-block out" id="block-4">
+                <span class="mem-tag">OUTPUT</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM 4-COLUMN BREAKDOWN SPECS -->
+        <section class="specs-grid" id="specs-grid">
+          <div class="spec-cell" id="spec-1">
+            <div class="spec-header">
+              <div class="spec-swatch-group">
+                <span class="spec-swatch sys"></span>
+                <span class="spec-idx">01</span>
+              </div>
+              <span class="spec-idx">14.1%</span>
+            </div>
+            <span class="spec-title" id="seg-1-el">SYSTEM 18K</span>
+            <span class="spec-desc">系统指令 · 角色锚定</span>
+            <div class="spec-bar-track"><div class="spec-bar-fill sys" id="sbar-1"></div></div>
+          </div>
+
+          <div class="spec-cell" id="spec-2">
+            <div class="spec-header">
+              <div class="spec-swatch-group">
+                <span class="spec-swatch docs"></span>
+                <span class="spec-idx">02</span>
+              </div>
+              <span class="spec-idx">34.4%</span>
+            </div>
+            <span class="spec-title" id="seg-2-el">DOCS 44K</span>
+            <span class="spec-desc">检索文档 · 知识片段</span>
+            <div class="spec-bar-track"><div class="spec-bar-fill docs" id="sbar-2"></div></div>
+          </div>
+
+          <div class="spec-cell" id="spec-3">
+            <div class="spec-header">
+              <div class="spec-swatch-group">
+                <span class="spec-swatch code"></span>
+                <span class="spec-idx">03</span>
+              </div>
+              <span class="spec-idx">32.0%</span>
+            </div>
+            <span class="spec-title" id="seg-3-el">CODE 41K</span>
+            <span class="spec-desc">代码仓库 · AST 依赖</span>
+            <div class="spec-bar-track"><div class="spec-bar-fill code" id="sbar-3"></div></div>
+          </div>
+
+          <div class="spec-cell" id="spec-4">
+            <div class="spec-header">
+              <div class="spec-swatch-group">
+                <span class="spec-swatch out"></span>
+                <span class="spec-idx">04</span>
+              </div>
+              <span class="spec-idx">16.4%</span>
+            </div>
+            <span class="spec-title" id="seg-4-el">OUTPUT 21K</span>
+            <span class="spec-desc">推理输出 · 流式解码</span>
+            <div class="spec-bar-track"><div class="spec-bar-fill out" id="sbar-4"></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-token-context-meter";
+      const vars = (window.__HF_VARIABLES__ && typeof window.__HF_VARIABLES__ === "object")
+        ? window.__HF_VARIABLES__
+        : {};
+
+      const titleText = typeof vars["title"] === "string" && vars["title"].trim()
+        ? vars["title"].trim()
+        : "LLM CONTEXT METER · 128K";
+      const maxTokensRaw = typeof vars["max-tokens"] === "string" && vars["max-tokens"].trim()
+        ? vars["max-tokens"].trim()
+        : "128K";
+      const speedRaw = typeof vars["speed-val"] === "string" && vars["speed-val"].trim()
+        ? vars["speed-val"].trim()
+        : "94 TOK/S";
+      const seg1Text = typeof vars["seg-1"] === "string" && vars["seg-1"].trim() ? vars["seg-1"].trim() : "SYSTEM 18K";
+      const seg2Text = typeof vars["seg-2"] === "string" && vars["seg-2"].trim() ? vars["seg-2"].trim() : "DOCS 44K";
+      const seg3Text = typeof vars["seg-3"] === "string" && vars["seg-3"].trim() ? vars["seg-3"].trim() : "CODE 41K";
+      const seg4Text = typeof vars["seg-4"] === "string" && vars["seg-4"].trim() ? vars["seg-4"].trim() : "OUTPUT 21K";
+
+      document.getElementById("title-el").textContent = titleText;
+      document.getElementById("ceiling-el").textContent = maxTokensRaw + " MAX";
+      document.getElementById("seg-1-el").textContent = seg1Text;
+      document.getElementById("seg-2-el").textContent = seg2Text;
+      document.getElementById("seg-3-el").textContent = seg3Text;
+      document.getElementById("seg-4-el").textContent = seg4Text;
+
+      // Parse numeric targets while preserving user suffix
+      const tokenMatch = maxTokensRaw.match(/^([\d.]+)(.*)$/);
+      const targetTokenNum = tokenMatch ? parseFloat(tokenMatch[1]) : 128;
+      const tokenSuffix = tokenMatch ? tokenMatch[2] : "K";
+
+      const speedMatch = speedRaw.match(/^([\d.]+)(.*)$/);
+      const targetSpeedNum = speedMatch ? parseFloat(speedMatch[1]) : 94;
+      const speedSuffix = speedMatch ? speedMatch[2] : " TOK/S";
+
+      // Build precision Braun graduated ruler ticks (64 intervals)
+      const rulerGroup = document.getElementById("ruler-ticks");
+      const svgNS = "http://www.w3.org/2000/svg";
+      const totalWidth = 1776;
+      const totalSteps = 64;
+      for (let i = 0; i <= totalSteps; i++) {
+        const x = (i / totalSteps) * totalWidth;
+        const isMajor = i % 16 === 0;
+        const isMid = !isMajor && i % 4 === 0;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", x.toFixed(1));
+        line.setAttribute("x2", x.toFixed(1));
+        line.setAttribute("y1", isMajor ? "32" : isMid ? "42" : "48");
+        line.setAttribute("y2", "58");
+        line.setAttribute("stroke", isMajor ? "#1A1B1E" : "rgba(26, 27, 30, 0.45)");
+        line.setAttribute("stroke-width", isMajor ? "2.5" : "1.5");
+        rulerGroup.appendChild(line);
+
+        if (isMajor) {
+          const val = Math.round((i / totalSteps) * targetTokenNum);
+          const lbl = document.createElementNS(svgNS, "text");
+          lbl.setAttribute("x", i === 0 ? "2" : i === totalSteps ? (totalWidth - 2).toFixed(1) : x.toFixed(1));
+          lbl.setAttribute("y", "24");
+          lbl.setAttribute("text-anchor", i === 0 ? "start" : i === totalSteps ? "end" : "middle");
+          lbl.setAttribute("fill", "#1A1B1E");
+          lbl.setAttribute("font-family", "'JetBrains Mono', monospace");
+          lbl.setAttribute("font-size", "28");
+          lbl.setAttribute("font-weight", "600");
+          lbl.textContent = val + tokenSuffix;
+          rulerGroup.appendChild(lbl);
+        }
+      }
+
+      const tokensEl = document.getElementById("tokens-el");
+      const speedEl = document.getElementById("speed-el");
+      const utilBadge = document.getElementById("util-badge");
+      const dialArc = document.getElementById("dial-arc");
+
+      const liveState = {
+        tokens: 0,
+        speed: 0,
+        util: 0,
+        arcOffset: 258
+      };
+
+      // Deterministic initial state
+      gsap.set("#top-bar", { y: -148 });
+      gsap.set("#braun-led", { scale: 0, opacity: 0 });
+      gsap.set("#telemetry-hero", { opacity: 0, y: 18 });
+      gsap.set("#scale-section", { opacity: 0, y: 16 });
+      gsap.set(["#block-1", "#block-2", "#block-3", "#block-4"], { scaleX: 0 });
+      gsap.set(["#block-1 .mem-tag", "#block-2 .mem-tag", "#block-2 .mem-pct", "#block-3 .mem-tag", "#block-3 .mem-pct", "#block-4 .mem-tag"], { opacity: 0 });
+      gsap.set("#vernier-cursor", { x: 0, opacity: 0 });
+      gsap.set("#dial-needle", { rotation: -90 });
+      gsap.set(["#spec-1", "#spec-2", "#spec-3", "#spec-4"], { opacity: 0, y: 24 });
+      gsap.set(["#sbar-1", "#sbar-2", "#sbar-3", "#sbar-4"], { scaleX: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.38s: Machined top bar, hero frame & precision scale mount cleanly
+      tl.to("#top-bar", { y: 0, duration: 0.32, ease: "power3.out" }, 0.0);
+      tl.to("#braun-led", { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(2)" }, 0.22);
+      tl.to("#telemetry-hero", { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.14);
+      tl.to("#scale-section", { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.20);
+      tl.to("#vernier-cursor", { opacity: 1, duration: 0.12 }, 0.36);
+
+      // 0.40 - 2.80s: 4 context segments expand left-to-right sequentially
+      // Segment 1: SYSTEM (0.40 - 0.85s)
+      tl.to("#block-1", { scaleX: 1, duration: 0.45, ease: "power2.inOut" }, 0.40);
+      tl.to("#block-1 .mem-tag", { opacity: 1, duration: 0.18 }, 0.62);
+
+      // Segment 2: DOCS (0.85 - 1.55s)
+      tl.to("#block-2", { scaleX: 1, duration: 0.70, ease: "power2.inOut" }, 0.85);
+      tl.to(["#block-2 .mem-tag", "#block-2 .mem-pct"], { opacity: 1, duration: 0.2 }, 1.15);
+
+      // Segment 3: CODE (1.55 - 2.25s)
+      tl.to("#block-3", { scaleX: 1, duration: 0.70, ease: "power2.inOut" }, 1.55);
+      tl.to(["#block-3 .mem-tag", "#block-3 .mem-pct"], { opacity: 1, duration: 0.2 }, 1.85);
+
+      // Segment 4: OUTPUT (2.25 - 2.80s)
+      tl.to("#block-4", { scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 2.25);
+      tl.to("#block-4 .mem-tag", { opacity: 1, duration: 0.18 }, 2.52);
+
+      // Synchronized vernier cursor travel across the 97.5% filled trough
+      tl.to("#vernier-cursor", { x: 1706, duration: 2.40, ease: "none" }, 0.40);
+
+      // Synchronized giant 0 -> 128K TOKENS, 94 TOK/S, utilization & analog needle
+      tl.to(liveState, {
+        tokens: targetTokenNum,
+        speed: targetSpeedNum,
+        util: 96.9,
+        arcOffset: 8,
+        duration: 2.40,
+        ease: "power2.out",
+        onUpdate: function () {
+          tokensEl.textContent = Math.round(liveState.tokens) + tokenSuffix;
+          speedEl.textContent = Math.round(liveState.speed) + speedSuffix;
+          utilBadge.textContent = liveState.util.toFixed(1) + "%";
+          dialArc.setAttribute("stroke-dashoffset", liveState.arcOffset.toFixed(1));
+        }
+      }, 0.40);
+
+      tl.to("#dial-needle", { rotation: 84, duration: 2.40, ease: "power2.out" }, 0.40);
+
+      // Subtle tactile settle on giant readout when full window locks
+      tl.fromTo(
+        tokensEl,
+        { scale: 1.03 },
+        { scale: 1, duration: 0.18, ease: "power2.out", immediateRender: false },
+        2.80
+      );
+
+      // 3.00 - 3.50s: Bottom 4-column breakdown specs lock in cleanly
+      tl.to(["#spec-1", "#spec-2", "#spec-3", "#spec-4"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 3.00);
+
+      tl.to(["#sbar-1", "#sbar-2", "#sbar-3", "#sbar-4"], {
+        scaleX: 1,
+        duration: 0.26,
+        stagger: 0.07,
+        ease: "power2.out"
+      }, 3.16);
+
+      // 3.60 - 5.50s: Museum-steady hold
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

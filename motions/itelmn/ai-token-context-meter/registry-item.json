@@ -1,0 +1,39 @@
+{
+  "name": "ai-token-context-meter",
+  "type": "hyperframes:block",
+  "title": "博朗风大模型上下文吞吐仪",
+  "description": "Dieter Rams Scientific Instrument context-window telemetry meter on warm Braun off-white (#EFECE5) with machined #1A1B1E top readout bar, 4 color-coded segmented memory blocks (SYSTEM / DOCS / CODE / OUTPUT) expanding across a graduated scale bar with synchronized 0 to 128K TOKENS and 94 TOK/S live tabular readouts.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "ai",
+    "llm",
+    "tokens",
+    "context",
+    "braun",
+    "dieter-rams",
+    "telemetry",
+    "instrument"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-token-context-meter.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
