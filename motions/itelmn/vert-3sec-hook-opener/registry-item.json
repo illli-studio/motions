@@ -1,0 +1,39 @@
+{
+  "name": "vert-3sec-hook-opener",
+  "type": "hyperframes:block",
+  "title": "竖屏黄金3秒强钩子开场",
+  "description": "High-impact 9:16 editorial poster hook opener on deep obsidian with a signal-amber caution bar, vertical grid hairlines, and 3 giant bold Chinese hook lines slamming onto crisp beats.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 4.2,
+  "tags": [
+    "vertical",
+    "9:16",
+    "hook",
+    "opener",
+    "douyin",
+    "xiaohongshu",
+    "editorial",
+    "kinetic"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-3sec-hook-opener.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
