@@ -1,0 +1,37 @@
+{
+  "name": "creator-lower-third",
+  "type": "hyperframes:block",
+  "title": "质感人名身份条 (Lower-Third)",
+  "description": "Clean studio lower-third nameplate with cobalt accent spine, monogram badge pop, overflow-masked typography wipe, and crisp reverse-tuck exit.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "lower-third",
+    "creator",
+    "nameplate",
+    "overlay",
+    "talking-head",
+    "chinese"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-lower-third.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

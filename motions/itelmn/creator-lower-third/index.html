@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"monogram","type":"string","label":"Monogram","default":"U","maxLength":2},
+    {"id":"speaker-name","type":"string","label":"Speaker Name","default":"林深 · 独立开发者"},
+    {"id":"speaker-role","type":"string","label":"Speaker Role","default":"UI2V 开源作者 / 全栈设计师"},
+    {"id":"color-accent","type":"color","label":"Accent Color","default":"#3B82F6"},
+    {"id":"color-ground","type":"color","label":"Stage Background","default":"#0F172A"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+    <title>质感人名身份条 · Creator Lower-Third</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-ground, #0f172a);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-ground, #0f172a);
+      }
+
+      .stage-clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Subtle studio stage corner framing — visible from Frame 0 */
+      .studio-frame {
+        position: absolute;
+        inset: 64px 80px;
+        pointer-events: none;
+      }
+
+      .corner {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-color: rgba(255, 255, 255, 0.16);
+        border-style: solid;
+      }
+
+      .corner-tl {
+        top: 0;
+        left: 0;
+        border-width: 2px 0 0 2px;
+      }
+
+      .corner-tr {
+        top: 0;
+        right: 0;
+        border-width: 2px 2px 0 0;
+      }
+
+      .corner-bl {
+        bottom: 0;
+        left: 0;
+        border-width: 0 0 2px 2px;
+      }
+
+      .corner-br {
+        bottom: 0;
+        right: 0;
+        border-width: 0 2px 2px 0;
+      }
+
+      /* Lower-left title-safe anchor */
+      .lower-third-anchor {
+        position: absolute;
+        left: 160px;
+        bottom: 130px;
+        display: flex;
+        align-items: stretch;
+        height: 148px;
+      }
+
+      /* Cobalt accent spine */
+      .accent-spine {
+        position: relative;
+        width: 10px;
+        height: 148px;
+        background: var(--color-accent, #3b82f6);
+        border-radius: 5px 0 0 5px;
+        flex-shrink: 0;
+        z-index: 3;
+      }
+
+      /* Crisp white card */
+      .card-shell {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 148px;
+        padding: 0 48px 0 32px;
+        background: #ffffff;
+        border-radius: 0 18px 18px 0;
+        box-shadow:
+          0 28px 64px rgba(2, 6, 23, 0.34),
+          0 6px 18px rgba(2, 6, 23, 0.16);
+        overflow: hidden;
+        z-index: 2;
+      }
+
+      /* Top hairline accent glide */
+      .card-top-rule {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--color-accent, #3b82f6);
+        opacity: 0.28;
+      }
+
+      /* Avatar monogram badge */
+      .avatar-badge {
+        width: 84px;
+        height: 84px;
+        border-radius: 18px;
+        background: var(--color-accent, #3b82f6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+        margin-right: 28px;
+      }
+
+      .avatar-monogram {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+      }
+
+      /* Text stack with overflow-hidden wipe masks */
+      .identity-stack {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        min-width: 460px;
+      }
+
+      .mask-row {
+        overflow: hidden;
+        padding: 2px 0;
+      }
+
+      .speaker-name {
+        display: block;
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1.18;
+        color: #0f172a;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+      }
+
+      .speaker-role {
+        display: block;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: #475569;
+        letter-spacing: 0.005em;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-lower-third"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="lt-stage" class="clip stage-clip" data-start="0" data-duration="5" data-track-index="0">
+        <!-- Subtle studio framing visible at frame 0 -->
+        <div class="studio-frame" aria-hidden="true">
+          <div class="corner corner-tl"></div>
+          <div class="corner corner-tr"></div>
+          <div class="corner corner-bl"></div>
+          <div class="corner corner-br"></div>
+        </div>
+
+        <!-- Lower-Third Card in lower-left title-safe zone -->
+        <div class="lower-third-anchor">
+          <div id="lt-spine" class="accent-spine"></div>
+
+          <div id="lt-card" class="card-shell">
+            <div id="lt-top-rule" class="card-top-rule"></div>
+
+            <div id="lt-badge" class="avatar-badge">
+              <span class="avatar-monogram" data-var-text="monogram">U</span>
+            </div>
+
+            <div class="identity-stack">
+              <div class="mask-row">
+                <span id="lt-name" class="speaker-name" data-var-text="speaker-name">林深 · 独立开发者</span>
+              </div>
+              <div class="mask-row">
+                <span id="lt-role" class="speaker-role" data-var-text="speaker-role">UI2V 开源作者 / 全栈设计师</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside the timeline (no CSS transform conflicts)
+        gsap.set('#lt-spine', { scaleY: 0, transformOrigin: 'top center' });
+        gsap.set('#lt-card', { scaleX: 0, opacity: 0, transformOrigin: 'left center' });
+        gsap.set('#lt-top-rule', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#lt-badge', { scale: 0.45, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#lt-name', { yPercent: 115, opacity: 0 });
+        gsap.set('#lt-role', { yPercent: 115, opacity: 0 });
+
+        const tl = gsap.timeline({ paused: true });
+
+        // 0.15s — Vertical cobalt accent spine draws top-to-bottom
+        tl.fromTo(
+          '#lt-spine',
+          { scaleY: 0, transformOrigin: 'top center' },
+          { scaleY: 1, duration: 0.34, ease: 'power3.out' },
+          0.15
+        );
+
+        // 0.24s — White card panel unfolds cleanly from the spine
+        tl.fromTo(
+          '#lt-card',
+          { scaleX: 0, opacity: 0, transformOrigin: 'left center' },
+          { scaleX: 1, opacity: 1, duration: 0.42, ease: 'power4.out' },
+          0.24
+        );
+
+        // 0.34s — Subtle top accent hairline sweeps across
+        tl.fromTo(
+          '#lt-top-rule',
+          { scaleX: 0, transformOrigin: 'left center' },
+          { scaleX: 1, duration: 0.5, ease: 'power3.out' },
+          0.34
+        );
+
+        // 0.35s — Crisp avatar monogram badge pops in
+        tl.fromTo(
+          '#lt-badge',
+          { scale: 0.45, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.44, ease: 'back.out(1.6)' },
+          0.35
+        );
+
+        // 0.45s — Speaker name wipes cleanly out of overflow: hidden mask
+        tl.fromTo(
+          '#lt-name',
+          { yPercent: 115, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power4.out' },
+          0.45
+        );
+
+        // 0.56s — Speaker role follows cleanly out of overflow: hidden mask
+        tl.fromTo(
+          '#lt-role',
+          { yPercent: 115, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power4.out' },
+          0.56
+        );
+
+        // 1.20s – 4.20s — Rock-steady hold (3.0s)
+
+        // 4.20s – 4.85s — Clean reverse-tuck exit
+        tl.fromTo(
+          '#lt-role',
+          { yPercent: 0, opacity: 1 },
+          { yPercent: 115, opacity: 0, duration: 0.28, ease: 'power3.in', immediateRender: false },
+          4.2
+        );
+
+        tl.fromTo(
+          '#lt-name',
+          { yPercent: 0, opacity: 1 },
+          { yPercent: 115, opacity: 0, duration: 0.28, ease: 'power3.in', immediateRender: false },
+          4.25
+        );
+
+        tl.fromTo(
+          '#lt-badge',
+          { scale: 1, opacity: 1 },
+          { scale: 0.45, opacity: 0, duration: 0.28, ease: 'power3.in', immediateRender: false },
+          4.3
+        );
+
+        tl.fromTo(
+          '#lt-top-rule',
+          { scaleX: 1, transformOrigin: 'left center' },
+          { scaleX: 0, duration: 0.24, ease: 'power3.in', immediateRender: false },
+          4.34
+        );
+
+        tl.fromTo(
+          '#lt-card',
+          { scaleX: 1, opacity: 1, transformOrigin: 'left center' },
+          { scaleX: 0, opacity: 0, duration: 0.34, ease: 'power4.in', immediateRender: false },
+          4.38
+        );
+
+        tl.fromTo(
+          '#lt-spine',
+          { scaleY: 1, transformOrigin: 'bottom center' },
+          { scaleY: 0, duration: 0.27, ease: 'power3.in', immediateRender: false },
+          4.58
+        );
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['creator-lower-third'] = tl;
+      })();
+    </script>
+  </body>
+</html>
