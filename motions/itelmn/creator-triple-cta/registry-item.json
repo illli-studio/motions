@@ -1,0 +1,38 @@
+{
+  "name": "creator-triple-cta",
+  "type": "hyperframes:block",
+  "title": "一键三连点赞投币收藏引导",
+  "description": "Crisp dark studio card with an expressive 64px vector cursor clicking Like, Coin, and Favorite pills in rhythm, followed by a clean confirmation badge.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "creator",
+    "cta",
+    "like",
+    "coin",
+    "favorite",
+    "outro",
+    "bilibili"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-triple-cta.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

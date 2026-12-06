@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"cta-title","type":"string","label":"Headline","default":"觉得有用？别忘了支持一下"},
+    {"id":"cta-done","type":"string","label":"Completed Badge","default":"已三连！感谢支持"},
+    {"id":"channel-name","type":"string","label":"Channel Name","default":"@创作者工作室"},
+    {"id":"color-primary","type":"color","label":"Primary Pink","default":"#FB7299"},
+    {"id":"color-gold","type":"color","label":"Coin Gold","default":"#F59E0B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>一键三连点赞投币收藏引导 — creator-triple-cta</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #11131c;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #ffffff;
+        background: radial-gradient(ellipse 74% 66% at 50% 42%, #1d2134 0%, #11131c 70%, #0b0d14 100%);
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 64px;
+      }
+
+      .cta-card {
+        position: relative;
+        width: 1360px;
+        padding: 74px 88px 68px;
+        border-radius: 40px;
+        background: #171a27;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow:
+          0 36px 96px rgba(0, 0, 0, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .channel-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 26px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        margin-bottom: 28px;
+      }
+
+      .channel-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--color-primary, #fb7299);
+      }
+
+      .channel-text {
+        font-family: "JetBrains Mono", "Inter", system-ui, monospace;
+        font-size: 28px;
+        font-weight: 600;
+        color: #cbd5e1;
+        letter-spacing: 0.02em;
+      }
+
+      .cta-headline {
+        font-size: 60px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+        text-align: center;
+      }
+
+      .pills-stage {
+        position: relative;
+        width: 1120px;
+        height: 140px;
+        margin-top: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .action-pill {
+        position: relative;
+        width: 344px;
+        height: 136px;
+        border-radius: 30px;
+        background: #222638;
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        overflow: visible;
+      }
+
+      .pill-active-fill {
+        position: absolute;
+        inset: -2px;
+        border-radius: 30px;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .fill-like {
+        background: var(--color-primary, #fb7299);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .fill-coin {
+        background: var(--color-gold, #f59e0b);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .fill-star {
+        background: linear-gradient(135deg, #6366f1 0%, var(--color-primary, #fb7299) 100%);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .pill-ring {
+        position: absolute;
+        inset: -8px;
+        border-radius: 36px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .ring-like {
+        border: 3px solid var(--color-primary, #fb7299);
+      }
+
+      .ring-coin {
+        border: 3px solid var(--color-gold, #f59e0b);
+      }
+
+      .ring-star {
+        border: 3px solid #a855f7;
+      }
+
+      .pill-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .pill-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .pill-label {
+        font-size: 38px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.04em;
+      }
+
+      .cursor-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 64px;
+        height: 64px;
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      .done-slot {
+        margin-top: 50px;
+        height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .done-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 38px;
+        border-radius: 999px;
+        background: rgba(251, 114, 153, 0.14);
+        border: 2px solid var(--color-primary, #fb7299);
+      }
+
+      .done-text {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-triple-cta"
+      data-start="0"
+      data-duration="5.0"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="cta-stage" class="clip stage" data-start="0" data-duration="5.0" data-track-index="0">
+        <div class="cta-card" id="cta-card">
+          <div class="channel-pill" id="channel-pill">
+            <span class="channel-dot"></span>
+            <span class="channel-text" data-var-text="channel-name">@创作者工作室</span>
+          </div>
+
+          <h1 class="cta-headline" id="cta-headline" data-var-text="cta-title">觉得有用？别忘了支持一下</h1>
+
+          <div class="pills-stage">
+            <!-- Pill 1: Like (点赞) -->
+            <div class="action-pill" id="pill-like">
+              <div class="pill-ring ring-like" id="ring-like"></div>
+              <div class="pill-active-fill fill-like" id="fill-like"></div>
+              <div class="pill-content">
+                <div class="pill-icon" id="icon-like">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 10V20H4C3.45 20 3 19.55 3 19V11C3 10.45 3.45 10 4 10H7ZM9 20H17.16C17.99 20 18.72 19.47 18.99 18.69L20.9 13.09C21.33 11.83 20.39 10.5 19.06 10.5H14.5L15.32 6.41C15.51 5.45 14.95 4.5 14.01 4.24L13.38 4.06C12.92 3.93 12.43 4.13 12.19 4.55L9 10V20Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                </div>
+                <span class="pill-label">点赞</span>
+              </div>
+            </div>
+
+            <!-- Pill 2: Coin (投币) -->
+            <div class="action-pill" id="pill-coin">
+              <div class="pill-ring ring-coin" id="ring-coin"></div>
+              <div class="pill-active-fill fill-coin" id="fill-coin"></div>
+              <div class="pill-content">
+                <div class="pill-icon" id="icon-coin">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.25" stroke="#FFFFFF" stroke-width="2.3" />
+                    <path
+                      d="M8.5 8.5H15.5M12 8.5V16.5M9.2 12H14.8"
+                      stroke="#FFFFFF"
+                      stroke-width="2.3"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <span class="pill-label">投币</span>
+              </div>
+            </div>
+
+            <!-- Pill 3: Favorite (收藏) -->
+            <div class="action-pill" id="pill-star">
+              <div class="pill-ring ring-star" id="ring-star"></div>
+              <div class="pill-active-fill fill-star" id="fill-star"></div>
+              <div class="pill-content">
+                <div class="pill-icon" id="icon-star">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 2.8L14.86 8.6L21.26 9.53L16.63 14.04L17.72 20.42L12 17.41L6.28 20.42L7.37 14.04L2.74 9.53L9.14 8.6L12 2.8Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                </div>
+                <span class="pill-label">收藏</span>
+              </div>
+            </div>
+
+            <!-- 64px Expressive Vector Cursor -->
+            <div class="cursor-wrap" id="cursor">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path
+                  d="M12 8L50 30L32.5 34.5L25 52L12 8Z"
+                  fill="#0F172A"
+                  stroke="#FFFFFF"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div class="done-slot">
+            <div class="done-badge" id="done-badge">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="var(--color-primary, #FB7299)" />
+                <path
+                  d="M7.5 12.2L10.6 15.3L16.8 9.1"
+                  stroke="#FFFFFF"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="done-text" data-var-text="cta-done">已三连！感谢支持</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // Initial deterministic states set outside timeline
+      gsap.set("#cta-card", { opacity: 0, y: 28, scale: 0.97 });
+      gsap.set("#channel-pill", { opacity: 0, y: 16 });
+      gsap.set("#cta-headline", { opacity: 0, y: 20 });
+      gsap.set(["#pill-like", "#pill-coin", "#pill-star"], { opacity: 0, y: 24, scale: 0.9 });
+      gsap.set(["#fill-like", "#fill-coin", "#fill-star"], { opacity: 0 });
+      gsap.set(["#ring-like", "#ring-coin", "#ring-star"], { opacity: 0, scale: 0.94 });
+      gsap.set(["#icon-like", "#icon-coin", "#icon-star"], { scale: 1, rotation: 0 });
+      gsap.set("#cursor", { opacity: 0, x: 1060, y: 210, scale: 1, transformOrigin: "12px 8px" });
+      gsap.set("#done-badge", { opacity: 0, y: 18, scale: 0.84 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s - 0.60s: Card, headline, and 3 crisp action pills arrive cleanly
+      tl.fromTo(
+        "#cta-card",
+        { opacity: 0, y: 28, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" },
+        0
+      );
+      tl.fromTo(
+        "#channel-pill",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#cta-headline",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#pill-like",
+        { opacity: 0, y: 24, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.35)" },
+        0.16
+      );
+      tl.fromTo(
+        "#pill-coin",
+        { opacity: 0, y: 24, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.35)" },
+        0.24
+      );
+      tl.fromTo(
+        "#pill-star",
+        { opacity: 0, y: 24, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.35)" },
+        0.32
+      );
+
+      // 0.64s - 1.04s: Cursor glides in to Pill 1 (点赞)
+      tl.fromTo(
+        "#cursor",
+        { opacity: 0, x: 1060, y: 210 },
+        { opacity: 1, x: 214, y: 84, duration: 0.42, ease: "power3.inOut", immediateRender: false },
+        0.64
+      );
+
+      // 1.10s: Click Pill 1 (点赞 -> coral pink)
+      tl.fromTo(
+        "#cursor",
+        { scale: 1 },
+        { scale: 0.82, duration: 0.07, ease: "power2.in", immediateRender: false },
+        1.06
+      );
+      tl.fromTo(
+        "#cursor",
+        { scale: 0.82 },
+        { scale: 1, duration: 0.12, ease: "back.out(2)", immediateRender: false },
+        1.13
+      );
+      tl.fromTo(
+        "#pill-like",
+        { scale: 1 },
+        { scale: 0.94, duration: 0.07, ease: "power2.in", immediateRender: false },
+        1.08
+      );
+      tl.fromTo(
+        "#pill-like",
+        { scale: 0.94 },
+        { scale: 1.05, duration: 0.14, ease: "back.out(2.2)", immediateRender: false },
+        1.15
+      );
+      tl.fromTo(
+        "#pill-like",
+        { scale: 1.05 },
+        { scale: 1, duration: 0.14, ease: "power2.out", immediateRender: false },
+        1.29
+      );
+      tl.fromTo(
+        "#fill-like",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.16, ease: "power2.out", immediateRender: false },
+        1.1
+      );
+      tl.fromTo(
+        "#icon-like",
+        { scale: 1, rotation: 0 },
+        { scale: 1.22, rotation: -14, duration: 0.14, ease: "back.out(2.4)", immediateRender: false },
+        1.1
+      );
+      tl.fromTo(
+        "#icon-like",
+        { scale: 1.22, rotation: -14 },
+        { scale: 1, rotation: 0, duration: 0.18, ease: "power2.out", immediateRender: false },
+        1.24
+      );
+      tl.fromTo(
+        "#ring-like",
+        { opacity: 0.9, scale: 0.96 },
+        { opacity: 0, scale: 1.14, duration: 0.36, ease: "power2.out", immediateRender: false },
+        1.1
+      );
+
+      // 1.40s - 1.80s: Cursor glides to Pill 2 (投币)
+      tl.fromTo(
+        "#cursor",
+        { x: 214, y: 84 },
+        { x: 602, y: 84, duration: 0.4, ease: "power3.inOut", immediateRender: false },
+        1.4
+      );
+
+      // 1.85s: Click Pill 2 (投币 -> warm gold)
+      tl.fromTo(
+        "#cursor",
+        { scale: 1 },
+        { scale: 0.82, duration: 0.07, ease: "power2.in", immediateRender: false },
+        1.81
+      );
+      tl.fromTo(
+        "#cursor",
+        { scale: 0.82 },
+        { scale: 1, duration: 0.12, ease: "back.out(2)", immediateRender: false },
+        1.88
+      );
+      tl.fromTo(
+        "#pill-coin",
+        { scale: 1 },
+        { scale: 0.94, duration: 0.07, ease: "power2.in", immediateRender: false },
+        1.83
+      );
+      tl.fromTo(
+        "#pill-coin",
+        { scale: 0.94 },
+        { scale: 1.05, duration: 0.14, ease: "back.out(2.2)", immediateRender: false },
+        1.9
+      );
+      tl.fromTo(
+        "#pill-coin",
+        { scale: 1.05 },
+        { scale: 1, duration: 0.14, ease: "power2.out", immediateRender: false },
+        2.04
+      );
+      tl.fromTo(
+        "#fill-coin",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.16, ease: "power2.out", immediateRender: false },
+        1.85
+      );
+      tl.fromTo(
+        "#icon-coin",
+        { scale: 1, rotation: 0 },
+        { scale: 1.22, rotation: 18, duration: 0.14, ease: "back.out(2.4)", immediateRender: false },
+        1.85
+      );
+      tl.fromTo(
+        "#icon-coin",
+        { scale: 1.22, rotation: 18 },
+        { scale: 1, rotation: 0, duration: 0.18, ease: "power2.out", immediateRender: false },
+        1.99
+      );
+      tl.fromTo(
+        "#ring-coin",
+        { opacity: 0.9, scale: 0.96 },
+        { opacity: 0, scale: 1.14, duration: 0.36, ease: "power2.out", immediateRender: false },
+        1.85
+      );
+
+      // 2.15s - 2.55s: Cursor glides to Pill 3 (收藏)
+      tl.fromTo(
+        "#cursor",
+        { x: 602, y: 84 },
+        { x: 990, y: 84, duration: 0.4, ease: "power3.inOut", immediateRender: false },
+        2.15
+      );
+
+      // 2.60s: Click Pill 3 (收藏 -> indigo-pink)
+      tl.fromTo(
+        "#cursor",
+        { scale: 1 },
+        { scale: 0.82, duration: 0.07, ease: "power2.in", immediateRender: false },
+        2.56
+      );
+      tl.fromTo(
+        "#cursor",
+        { scale: 0.82 },
+        { scale: 1, duration: 0.12, ease: "back.out(2)", immediateRender: false },
+        2.63
+      );
+      tl.fromTo(
+        "#pill-star",
+        { scale: 1 },
+        { scale: 0.94, duration: 0.07, ease: "power2.in", immediateRender: false },
+        2.58
+      );
+      tl.fromTo(
+        "#pill-star",
+        { scale: 0.94 },
+        { scale: 1.05, duration: 0.14, ease: "back.out(2.2)", immediateRender: false },
+        2.65
+      );
+      tl.fromTo(
+        "#pill-star",
+        { scale: 1.05 },
+        { scale: 1, duration: 0.14, ease: "power2.out", immediateRender: false },
+        2.79
+      );
+      tl.fromTo(
+        "#fill-star",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.16, ease: "power2.out", immediateRender: false },
+        2.6
+      );
+      tl.fromTo(
+        "#icon-star",
+        { scale: 1, rotation: 0 },
+        { scale: 1.24, rotation: -16, duration: 0.14, ease: "back.out(2.4)", immediateRender: false },
+        2.6
+      );
+      tl.fromTo(
+        "#icon-star",
+        { scale: 1.24, rotation: -16 },
+        { scale: 1, rotation: 0, duration: 0.18, ease: "power2.out", immediateRender: false },
+        2.74
+      );
+      tl.fromTo(
+        "#ring-star",
+        { opacity: 0.9, scale: 0.96 },
+        { opacity: 0, scale: 1.14, duration: 0.36, ease: "power2.out", immediateRender: false },
+        2.6
+      );
+
+      // 2.72s - 3.08s: Completed confirmation badge pops cleanly underneath
+      tl.fromTo(
+        "#done-badge",
+        { opacity: 0, y: 18, scale: 0.84 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.7)" },
+        2.72
+      );
+
+      // 2.80s - 3.10s: Cursor glides gracefully away
+      tl.fromTo(
+        "#cursor",
+        { opacity: 1, x: 990, y: 84 },
+        { opacity: 0, x: 1120, y: 176, duration: 0.3, ease: "power2.in", immediateRender: false },
+        2.8
+      );
+
+      // Hold steady 3.10s - 5.00s
+      tl.to({}, { duration: 1.9 }, 3.1);
+
+      window.__timelines["creator-triple-cta"] = tl;
+    </script>
+  </body>
+</html>
