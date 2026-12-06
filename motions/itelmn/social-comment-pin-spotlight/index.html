@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"header","type":"string","label":"顶部栏目标题","default":"评论区高赞精选"},
+    {"id":"pinned-author","type":"string","label":"神评作者","default":"@架构师老陈"},
+    {"id":"pinned-comment","type":"string","label":"神评正文","default":"别问了，全是纯 HTML + GSAP 写的代码动画，改一行字就能直接 4K 渲染导出！"},
+    {"id":"other-1","type":"string","label":"上方普通评论","default":"这个转场节奏太丝滑了，求问是用什么软件做的？"},
+    {"id":"other-2","type":"string","label":"下方普通评论","default":"收藏了，下期做科技测评片头直接套用这个模板！"},
+    {"id":"color-accent","type":"color","label":"信号强调色","default":"#E85D04"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神评论置顶高亮聚光 · Social Comment Pin Spotlight</title>
+  <style>
+    :root {
+      --color-accent: #E85D04;
+      --bg-stone: #EFECE6;
+      --bg-card: #F8F6F1;
+      --bg-monolith: #141413;
+      --ink-dark: #141413;
+      --ink-muted: #5C574F;
+      --ink-light: #F8F6F1;
+      --ink-light-muted: #A8A29E;
+      --hairline: #D4CFC4;
+      --hairline-strong: #BFB9AC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+      color: var(--ink-dark);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+    }
+
+    .scene-clip {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(960px 480px at 82% 16%, rgba(232, 93, 4, 0.05), transparent 68%),
+        radial-gradient(880px 520px at 16% 84%, rgba(20, 20, 19, 0.045), transparent 70%),
+        var(--bg-stone);
+    }
+
+    /* Architectural Concrete Editorial Hairlines */
+    .arch-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .v-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--hairline);
+      transform-origin: top center;
+    }
+
+    .v-rule-left { left: 96px; }
+    .v-rule-right { right: 96px; }
+
+    .h-rule {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      height: 1px;
+      background: var(--hairline-strong);
+      transform-origin: left center;
+    }
+
+    .h-rule-top { top: 54px; }
+    .h-rule-masthead { top: 186px; height: 2px; background: var(--ink-dark); }
+    .h-rule-footer { top: 988px; }
+
+    /* Top Editorial Masthead */
+    .masthead {
+      position: absolute;
+      top: 72px;
+      left: 96px;
+      right: 96px;
+      height: 98px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .masthead-bar {
+      width: 10px;
+      height: 50px;
+      background: var(--color-accent);
+      transform-origin: bottom center;
+    }
+
+    .masthead-title {
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-dark);
+      line-height: 1.1;
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .masthead-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+
+    /* 3 Full-Width Vertically Stacked Comment Bands */
+    .comments-stack {
+      position: absolute;
+      top: 226px;
+      left: 96px;
+      right: 96px;
+      height: 726px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .comment-band {
+      position: relative;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--hairline-strong);
+      padding: 34px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      will-change: transform, opacity;
+    }
+
+    .band-secondary {
+      height: 204px;
+    }
+
+    .band-hero {
+      height: 274px;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    /* Inverted Matte-Black Monolith Layer inside Band 2 */
+    .monolith-fill {
+      position: absolute;
+      inset: -1.5px;
+      background: var(--bg-monolith);
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .monolith-shadow {
+      position: absolute;
+      inset: 0;
+      box-shadow: 0 34px 72px rgba(20, 20, 19, 0.28), 0 12px 24px rgba(20, 20, 19, 0.16);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .monolith-accent-rail {
+      position: absolute;
+      left: -1.5px;
+      top: -1.5px;
+      bottom: -1.5px;
+      width: 12px;
+      background: var(--color-accent);
+      transform-origin: top center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .monolith-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1.5px;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Architectural Corner Brackets around Hero Monolith */
+    .corner-bracket {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .bracket-tl { top: -14px; left: -14px; }
+    .bracket-tr { top: -14px; right: -14px; }
+    .bracket-bl { bottom: -14px; left: -14px; }
+    .bracket-br { bottom: -14px; right: -14px; }
+
+    /* Band Interior Layout */
+    .band-top {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .author-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .avatar-monogram {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #E4DFD4;
+      color: var(--ink-dark);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      border: 1.5px solid var(--hairline-strong);
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .comment-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .band-top-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* Signal-Orange UP 主置顶 · 神评 Stamp */
+    .pin-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .like-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border: 1.5px solid var(--hairline-strong);
+      background: rgba(20, 20, 19, 0.03);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+
+    .band-body {
+      position: relative;
+      z-index: 3;
+      margin-top: 18px;
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--ink-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .band-hero .band-body {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.38;
+      margin-top: 22px;
+    }
+
+    /* Footer Editorial Strip */
+    .footer-strip {
+      position: absolute;
+      top: 1000px;
+      left: 96px;
+      right: 96px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .footer-signal {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-comment-pin-spotlight"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-spotlight" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- Architectural Editorial Hairlines -->
+      <div class="arch-grid">
+        <div class="v-rule v-rule-left"></div>
+        <div class="v-rule v-rule-right"></div>
+        <div id="rule-top" class="h-rule h-rule-top"></div>
+        <div id="rule-masthead" class="h-rule h-rule-masthead"></div>
+        <div id="rule-footer" class="h-rule h-rule-footer"></div>
+      </div>
+
+      <!-- Editorial Masthead -->
+      <header id="masthead" class="masthead">
+        <div class="masthead-left">
+          <div id="masthead-bar" class="masthead-bar"></div>
+          <h1 class="masthead-title" data-var-text="header">评论区高赞精选</h1>
+        </div>
+        <div class="masthead-right">
+          <span class="masthead-dot"></span>
+          <span>AUDIENCE · 03 REPLIES</span>
+        </div>
+      </header>
+
+      <!-- 3 Full-Width Comment Bands -->
+      <main class="comments-stack">
+        <!-- Band 1: Top Comment -->
+        <article id="band-top" class="comment-band band-secondary">
+          <div class="band-top">
+            <div class="author-group">
+              <div class="avatar-monogram">W</div>
+              <span class="author-name">@设计小王</span>
+              <span class="comment-time">2小时前</span>
+            </div>
+            <div class="band-top-right">
+              <div class="like-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 11V20H4V11H7ZM9 20H17.5C18.3 20 19 19.5 19.3 18.8L21.4 13.7C21.5 13.4 21.6 13.1 21.6 12.8V11C21.6 9.9 20.7 9 19.6 9H14.2L15.1 4.7L15.1 4.4C15.1 4 14.9 3.6 14.6 3.3L13.6 2.3L8.6 7.3C8.2 7.7 8 8.2 8 8.7V19C8 19.6 8.4 20 9 20Z" fill="#78716C" />
+                </svg>
+                <span>128</span>
+              </div>
+            </div>
+          </div>
+          <p class="band-body" data-var-text="other-1">这个转场节奏太丝滑了，求问是用什么软件做的？</p>
+        </article>
+
+        <!-- Band 2: Middle Hero Comment -> Elevates into Inverted Matte-Black Monolith -->
+        <article id="band-hero" class="comment-band band-hero">
+          <div id="monolith-shadow" class="monolith-shadow"></div>
+          <div id="monolith-fill" class="monolith-fill"></div>
+          <div id="monolith-rail" class="monolith-accent-rail"></div>
+          <div id="monolith-bottom-bar" class="monolith-bottom-bar"></div>
+
+          <!-- Architectural Corner Brackets -->
+          <svg id="bracket-tl" class="corner-bracket bracket-tl" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M2 26V2H26" stroke="var(--color-accent)" stroke-width="4" />
+          </svg>
+          <svg id="bracket-tr" class="corner-bracket bracket-tr" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M2 2H26V26" stroke="var(--color-accent)" stroke-width="4" />
+          </svg>
+          <svg id="bracket-bl" class="corner-bracket bracket-bl" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M2 2V26H26" stroke="var(--color-accent)" stroke-width="4" />
+          </svg>
+          <svg id="bracket-br" class="corner-bracket bracket-br" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M26 2V26H2" stroke="var(--color-accent)" stroke-width="4" />
+          </svg>
+
+          <div class="band-top">
+            <div class="author-group">
+              <div id="hero-avatar" class="avatar-monogram">C</div>
+              <span id="hero-author" class="author-name" data-var-text="pinned-author">@架构师老陈</span>
+              <span id="hero-time" class="comment-time">45分钟前</span>
+            </div>
+            <div class="band-top-right">
+              <div id="pin-stamp" class="pin-stamp">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M16 3L21 8L17.5 11.5L19 15L14.5 13.5L10 18L4 20L6 14L10.5 9.5L9 5L12.5 6.5L16 3Z" fill="#FFFFFF" />
+                </svg>
+                <span>UP 主置顶 · 神评</span>
+              </div>
+              <div id="hero-like-badge" class="like-badge">
+                <svg id="hero-like-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path id="hero-like-path" d="M7 11V20H4V11H7ZM9 20H17.5C18.3 20 19 19.5 19.3 18.8L21.4 13.7C21.5 13.4 21.6 13.1 21.6 12.8V11C21.6 9.9 20.7 9 19.6 9H14.2L15.1 4.7L15.1 4.4C15.1 4 14.9 3.6 14.6 3.3L13.6 2.3L8.6 7.3C8.2 7.7 8 8.2 8 8.7V19C8 19.6 8.4 20 9 20Z" fill="#78716C" />
+                </svg>
+                <span id="hero-like-count">312</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="hero-comment" class="band-body" data-var-text="pinned-comment">
+            别问了，全是纯 HTML + GSAP 写的代码动画，改一行字就能直接 4K 渲染导出！
+          </p>
+        </article>
+
+        <!-- Band 3: Bottom Comment -->
+        <article id="band-bottom" class="comment-band band-secondary">
+          <div class="band-top">
+            <div class="author-group">
+              <div class="avatar-monogram">K</div>
+              <span class="author-name">@视频剪辑阿凯</span>
+              <span class="comment-time">1小时前</span>
+            </div>
+            <div class="band-top-right">
+              <div class="like-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 11V20H4V11H7ZM9 20H17.5C18.3 20 19 19.5 19.3 18.8L21.4 13.7C21.5 13.4 21.6 13.1 21.6 12.8V11C21.6 9.9 20.7 9 19.6 9H14.2L15.1 4.7L15.1 4.4C15.1 4 14.9 3.6 14.6 3.3L13.6 2.3L8.6 7.3C8.2 7.7 8 8.2 8 8.7V19C8 19.6 8.4 20 9 20Z" fill="#78716C" />
+                </svg>
+                <span>96</span>
+              </div>
+            </div>
+          </div>
+          <p class="band-body" data-var-text="other-2">收藏了，下期做科技测评片头直接套用这个模板！</p>
+        </article>
+      </main>
+
+      <!-- Editorial Footer -->
+      <footer id="footer-strip" class="footer-strip">
+        <span>EDITORIAL SPOTLIGHT · PINNED REPLY</span>
+        <span id="footer-signal" class="footer-signal">TOP COMMENT · +2,418 LIKES</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "social-comment-pin-spotlight";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const accentColor = typeof vars["color-accent"] === "string" && vars["color-accent"].trim()
+        ? vars["color-accent"].trim()
+        : "#E85D04";
+
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      const likeCountEl = document.getElementById("hero-like-count");
+      const likeState = { value: 312, elevated: 0 };
+
+      function formatLikes() {
+        const rounded = Math.round(likeState.value).toLocaleString("en-US");
+        likeCountEl.textContent = likeState.elevated > 0.15 ? "+" + rounded : rounded;
+      }
+
+      formatLikes();
+
+      // Deterministic initial states via gsap.set
+      gsap.set([".v-rule"], { scaleY: 0, opacity: 0 });
+      gsap.set(["#rule-top", "#rule-masthead", "#rule-footer"], { scaleX: 0, opacity: 0 });
+      gsap.set("#masthead", { opacity: 0, y: -18 });
+      gsap.set("#masthead-bar", { scaleY: 0 });
+      gsap.set("#footer-strip", { opacity: 0, y: 14 });
+      gsap.set("#footer-signal", { opacity: 0, x: 18 });
+
+      gsap.set("#band-top", { opacity: 0, y: 30, scale: 1 });
+      gsap.set("#band-hero", { opacity: 0, y: 30, scale: 1 });
+      gsap.set("#band-bottom", { opacity: 0, y: 30, scale: 1 });
+
+      gsap.set("#monolith-fill", { scaleX: 0 });
+      gsap.set("#monolith-shadow", { opacity: 0 });
+      gsap.set("#monolith-rail", { scaleY: 0 });
+      gsap.set("#monolith-bottom-bar", { scaleX: 0 });
+      gsap.set(["#bracket-tl", "#bracket-tr", "#bracket-bl", "#bracket-br"], { opacity: 0, scale: 0.72 });
+      gsap.set("#pin-stamp", { opacity: 0, scale: 1.38, y: -8 });
+      gsap.set("#hero-like-icon", { scale: 1 });
+
+      gsap.set("#hero-author", { color: "#141413" });
+      gsap.set("#hero-comment", { color: "#141413" });
+      gsap.set("#hero-time", { color: "#5C574F" });
+      gsap.set("#hero-avatar", { backgroundColor: "#E4DFD4", color: "#141413", borderColor: "#BFB9AC" });
+      gsap.set("#hero-like-badge", { backgroundColor: "rgba(20, 20, 19, 0.03)", borderColor: "#BFB9AC", color: "#5C574F" });
+      gsap.set("#hero-like-path", { fill: "#78716C" });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Architectural frame & masthead
+      tl.fromTo(".v-rule", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.5, stagger: 0.06, ease: "power3.out" }, 0.0);
+      tl.fromTo(["#rule-top", "#rule-masthead", "#rule-footer"], { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.55, stagger: 0.05, ease: "power3.out" }, 0.04);
+      tl.fromTo("#masthead", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.08);
+      tl.fromTo("#masthead-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.42, ease: "power3.out" }, 0.14);
+      tl.fromTo("#footer-strip", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.24);
+
+      // 0.24 - 1.00s: 3 full-width comment bands stagger cleanly into editorial stone layout
+      tl.fromTo("#band-top", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 0.24);
+      tl.fromTo("#band-hero", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 0.36);
+      tl.fromTo("#band-bottom", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 0.48);
+
+      // 1.30 - 2.35s: MIDDLE HERO ELEVATES INTO INVERTED MATTE-BLACK MONOLITH
+      // Top & bottom comments recede to 0.42 opacity and subtly part vertically
+      tl.fromTo(
+        "#band-top",
+        { opacity: 1, y: 0, scale: 1 },
+        { opacity: 0.42, y: -12, scale: 0.985, duration: 0.72, ease: "power3.inOut", immediateRender: false },
+        1.30
+      );
+      tl.fromTo(
+        "#band-bottom",
+        { opacity: 1, y: 0, scale: 1 },
+        { opacity: 0.42, y: 12, scale: 0.985, duration: 0.72, ease: "power3.inOut", immediateRender: false },
+        1.30
+      );
+
+      // Hero band physically elevates & inverts to matte-black #141413
+      tl.fromTo(
+        "#band-hero",
+        { scale: 1 },
+        { scale: 1.024, duration: 0.75, ease: "power3.inOut", immediateRender: false },
+        1.30
+      );
+      tl.fromTo("#monolith-shadow", { opacity: 0 }, { opacity: 1, duration: 0.72, ease: "power2.out" }, 1.32);
+      tl.fromTo("#monolith-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.62, ease: "power3.inOut" }, 1.30);
+      tl.fromTo("#monolith-rail", { scaleY: 0 }, { scaleY: 1, duration: 0.48, ease: "power3.out" }, 1.56);
+
+      // Typography & chrome invert seamlessly to warm alabaster & signal orange
+      tl.fromTo("#hero-author", { color: "#141413" }, { color: "#F8F6F1", duration: 0.42, ease: "power2.out", immediateRender: false }, 1.46);
+      tl.fromTo("#hero-comment", { color: "#141413" }, { color: "#F8F6F1", duration: 0.42, ease: "power2.out", immediateRender: false }, 1.48);
+      tl.fromTo("#hero-time", { color: "#5C574F" }, { color: "#A8A29E", duration: 0.42, ease: "power2.out", immediateRender: false }, 1.48);
+      tl.fromTo(
+        "#hero-avatar",
+        { backgroundColor: "#E4DFD4", color: "#141413", borderColor: "#BFB9AC" },
+        { backgroundColor: accentColor, color: "#FFFFFF", borderColor: accentColor, duration: 0.42, ease: "power2.out", immediateRender: false },
+        1.46
+      );
+      tl.fromTo(
+        "#hero-like-badge",
+        { backgroundColor: "rgba(20, 20, 19, 0.03)", borderColor: "#BFB9AC", color: "#5C574F" },
+        { backgroundColor: "rgba(232, 93, 4, 0.16)", borderColor: accentColor, color: "#FFFFFF", duration: 0.42, ease: "power2.out", immediateRender: false },
+        1.52
+      );
+      tl.fromTo("#hero-like-path", { fill: "#78716C" }, { fill: accentColor, duration: 0.36, ease: "power2.out", immediateRender: false }, 1.52);
+
+      // Signal-orange "UP 主置顶 · 神评" stamp locks in with editorial snap
+      tl.fromTo(
+        "#pin-stamp",
+        { opacity: 0, scale: 1.38, y: -8 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.44, ease: "back.out(1.8)" },
+        1.78
+      );
+
+      // Architectural corner brackets snap onto the elevated monolith
+      tl.fromTo(
+        ["#bracket-tl", "#bracket-tr", "#bracket-bl", "#bracket-br"],
+        { opacity: 0, scale: 0.72 },
+        { opacity: 1, scale: 1, duration: 0.38, stagger: 0.04, ease: "power3.out" },
+        1.92
+      );
+
+      // 1.58 - 3.12s: Rising like count climbs 312 -> +2,418 + bottom accent bar sweeps
+      tl.fromTo(
+        likeState,
+        { value: 312, elevated: 0 },
+        {
+          value: 2418,
+          elevated: 1,
+          duration: 1.52,
+          ease: "power3.out",
+          onUpdate: formatLikes
+        },
+        1.58
+      );
+      tl.fromTo("#monolith-bottom-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.48, ease: "power3.out" }, 1.62);
+      tl.fromTo("#hero-like-icon", { scale: 1 }, { scale: 1.28, duration: 0.22, ease: "power2.out", immediateRender: false }, 1.62);
+      tl.fromTo("#hero-like-icon", { scale: 1.28 }, { scale: 1, duration: 0.28, ease: "back.out(2)", immediateRender: false }, 1.84);
+      tl.fromTo("#footer-signal", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.38, ease: "power2.out" }, 2.72);
+
+      // Hold 3.20 - 5.50s cleanly
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

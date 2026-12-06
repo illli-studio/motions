@@ -1,0 +1,39 @@
+{
+  "name": "social-comment-pin-spotlight",
+  "type": "hyperframes:block",
+  "title": "神评论置顶高亮聚光",
+  "description": "Architectural Concrete Editorial warm stone comment stack where the middle hero reply elevates into an inverted matte-black monolith with a signal-orange UP 主置顶 · 神评 stamp and rising +2,418 like counter while adjacent comments recede to 0.42 opacity.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "comment",
+    "spotlight",
+    "pinned",
+    "editorial",
+    "architectural",
+    "concrete",
+    "community"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-comment-pin-spotlight.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
