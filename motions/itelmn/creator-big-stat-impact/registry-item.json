@@ -1,0 +1,38 @@
+{
+  "name": "creator-big-stat-impact",
+  "type": "hyperframes:block",
+  "title": "震撼大数字滚屏冲击",
+  "description": "Swiss-minimalist studio white big-stat counter roll with bold indigo hero numeral, horizontal architectural hairlines, sweeping accent bar, and customizable variables.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.5,
+  "tags": [
+    "creator",
+    "stat",
+    "counter",
+    "number",
+    "data-viz",
+    "minimal",
+    "swiss"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-big-stat-impact.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
