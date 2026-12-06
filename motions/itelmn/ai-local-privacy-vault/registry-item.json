@@ -1,0 +1,38 @@
+{
+  "name": "ai-local-privacy-vault",
+  "type": "hyperframes:block",
+  "title": "徕卡精钢本地隐私加密保险库",
+  "description": "Leica Steel Vault matte gunmetal #13151A privacy animation with precision 3-ring concentric SVG vault lock aligning into mechanical lock-in, physical CLOUD to 100% LOCAL hardware toggle, and emerald ZERO DATA LEAVES DEVICE seal.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "ai",
+    "privacy",
+    "local-llm",
+    "security",
+    "vault",
+    "hardware",
+    "leica-steel"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-local-privacy-vault.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
