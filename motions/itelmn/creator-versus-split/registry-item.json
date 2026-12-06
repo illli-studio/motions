@@ -1,0 +1,37 @@
+{
+  "name": "creator-versus-split",
+  "type": "hyperframes:block",
+  "title": "痛点 vs 方案分屏对比",
+  "description": "High-contrast 50/50 versus split screen comparing a muted slate-rose pain point with a frustrated micro-shake against a luminous white-emerald winning solution.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "creator",
+    "versus",
+    "comparison",
+    "split-screen",
+    "before-after",
+    "explainer"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/creator-versus-split.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

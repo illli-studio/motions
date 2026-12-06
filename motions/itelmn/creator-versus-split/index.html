@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"left-badge","type":"string","label":"左侧标签","default":"旧方法"},
+    {"id":"left-title","type":"string","label":"左侧痛点主文","default":"手调 200 个关键帧"},
+    {"id":"left-sub","type":"string","label":"左侧痛点副文","default":"耗时 3 小时"},
+    {"id":"right-badge","type":"string","label":"右侧标签","default":"新方案"},
+    {"id":"right-title","type":"string","label":"右侧方案主文","default":"套用开源模板"},
+    {"id":"right-sub","type":"string","label":"右侧方案副文","default":"10 秒直接出片"},
+    {"id":"color-win","type":"color","label":"胜出强调色","default":"#059669"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Creator Versus Split</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f3f0ee;
+        font-family: 'Inter', sans-serif;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        --win: var(--color-win, #059669);
+        --lose: #e11d48;
+      }
+
+      .stage-clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* 50/50 split grid */
+      .split-grid {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+      }
+
+      .pane {
+        position: relative;
+        width: 50%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 110px 104px;
+        overflow: hidden;
+      }
+
+      /* Left pane: muted cool-slate / rose */
+      .pane-left {
+        background: linear-gradient(160deg, #f5f1ef 0%, #ede8e5 100%);
+        border-right: 3px solid rgba(100, 116, 139, 0.22);
+      }
+
+      .pane-left-top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        background: rgba(225, 29, 72, 0.32);
+      }
+
+      /* Right pane: luminous crisp white-emerald */
+      .pane-right {
+        background:
+          radial-gradient(circle at 60% 30%, rgba(16, 185, 129, 0.08) 0%, rgba(255, 255, 255, 0) 62%),
+          #ffffff;
+      }
+
+      .pane-right-top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 14px;
+        background: #10b981;
+        transform-origin: left center;
+      }
+
+      .pane-right-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 68%);
+        pointer-events: none;
+      }
+
+      /* Content card inside each pane */
+      .pane-content {
+        position: relative;
+        width: 100%;
+        max-width: 720px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 36px;
+        z-index: 2;
+      }
+
+      .pane-right .pane-content {
+        padding: 58px 56px;
+        border-radius: 32px;
+        background: #ffffff;
+        border: 3px solid rgba(16, 185, 129, 0.28);
+        box-shadow:
+          0 28px 64px -20px rgba(5, 150, 105, 0.2),
+          0 8px 20px -8px rgba(15, 23, 42, 0.06);
+      }
+
+      .pane-left .pane-content {
+        padding: 58px 56px;
+        border-radius: 32px;
+        background: rgba(255, 255, 255, 0.46);
+        border: 3px solid rgba(100, 116, 139, 0.18);
+      }
+
+      .badge-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .status-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .status-icon-lose {
+        background: rgba(225, 29, 72, 0.12);
+        border: 2px solid rgba(225, 29, 72, 0.25);
+      }
+
+      .status-icon-win {
+        background: rgba(5, 150, 105, 0.12);
+        border: 2px solid rgba(5, 150, 105, 0.28);
+        color: var(--win);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 30px;
+        border-radius: 999px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+      }
+
+      .pill-lose {
+        background: var(--lose);
+        color: #ffffff;
+      }
+
+      .pill-win {
+        background: var(--win);
+        color: #ffffff;
+        box-shadow: 0 10px 24px -8px rgba(5, 150, 105, 0.48);
+      }
+
+      .headline-lose {
+        font-size: 62px;
+        font-weight: 800;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+        color: #475569;
+      }
+
+      .headline-win {
+        font-size: 66px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+
+      .sub-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 34px;
+        border-radius: 20px;
+        width: 100%;
+      }
+
+      .sub-card-lose {
+        background: rgba(100, 116, 139, 0.1);
+        border: 2px solid rgba(100, 116, 139, 0.16);
+      }
+
+      .sub-card-win {
+        background: rgba(16, 185, 129, 0.1);
+        border: 2px solid rgba(5, 150, 105, 0.26);
+      }
+
+      .sub-dot-lose {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--lose);
+        flex-shrink: 0;
+      }
+
+      .sub-dot-win {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--win);
+        flex-shrink: 0;
+      }
+
+      .sub-text-lose {
+        font-size: 38px;
+        font-weight: 700;
+        color: #64748b;
+        line-height: 1.3;
+      }
+
+      .sub-text-win {
+        font-size: 40px;
+        font-weight: 800;
+        color: var(--win);
+        line-height: 1.3;
+      }
+
+      /* Center VS overlay centered via flex (no CSS transform conflict) */
+      .vs-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .vs-badge {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background: #0f172a;
+        border: 8px solid #ffffff;
+        box-shadow:
+          0 20px 44px -10px rgba(15, 23, 42, 0.34),
+          0 0 0 3px rgba(15, 23, 42, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="creator-versus-split"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="stage-clip" class="clip stage-clip" data-start="0" data-duration="5" data-track-index="0">
+        <div class="split-grid">
+          <!-- Left Half: Pain Point -->
+          <section class="pane pane-left" id="pane-left">
+            <div class="pane-left-top-bar"></div>
+            <div class="pane-content" id="left-card">
+              <div class="badge-row" id="left-badge-row">
+                <div class="status-icon status-icon-lose" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path
+                      d="M9 9L23 23M23 9L9 23"
+                      stroke="#E11D48"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <span class="status-pill pill-lose" data-var-text="left-badge">旧方法</span>
+              </div>
+
+              <h2 class="headline-lose" id="left-title" data-var-text="left-title">手调 200 个关键帧</h2>
+
+              <div class="sub-card sub-card-lose" id="left-sub-card">
+                <span class="sub-dot-lose"></span>
+                <p class="sub-text-lose" data-var-text="left-sub">耗时 3 小时</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Half: Winning Solution -->
+          <section class="pane pane-right" id="pane-right">
+            <div class="pane-right-top-bar" id="right-top-bar"></div>
+            <div class="pane-right-glow" id="right-glow"></div>
+
+            <div class="pane-content" id="right-card">
+              <div class="badge-row" id="right-badge-row">
+                <div class="status-icon status-icon-win" aria-hidden="true">
+                  <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+                    <path
+                      d="M7 18L14 25L27 10"
+                      stroke="currentColor"
+                      stroke-width="4.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <span class="status-pill pill-win" data-var-text="right-badge">新方案</span>
+              </div>
+
+              <h2 class="headline-win" id="right-title" data-var-text="right-title">套用开源模板</h2>
+
+              <div class="sub-card sub-card-win" id="right-sub-card">
+                <span class="sub-dot-win"></span>
+                <p class="sub-text-win" data-var-text="right-sub">10 秒直接出片</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Central Bold VS Circle Badge (visible at Frame 0) -->
+        <div class="vs-layer">
+          <div class="vs-badge" id="vs-badge">VS</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside timeline:
+        // Frame 0 shows the 50/50 split + central VS badge immediately.
+        gsap.set('#left-card', { opacity: 0, y: 36, x: 0 });
+        gsap.set('#left-badge-row', { opacity: 0, y: 18 });
+        gsap.set('#left-title', { opacity: 0, y: 24 });
+        gsap.set('#left-sub-card', { opacity: 0, y: 20 });
+
+        gsap.set('#right-top-bar', { scaleX: 0 });
+        gsap.set('#right-glow', { opacity: 0 });
+        gsap.set('#right-card', { opacity: 0, y: 38, scale: 0.94 });
+        gsap.set('#right-badge-row', { opacity: 0, y: 16 });
+        gsap.set('#right-title', { opacity: 0, y: 24 });
+        gsap.set('#right-sub-card', { opacity: 0, y: 20 });
+
+        gsap.set('#vs-badge', { scale: 1 });
+
+        const tl = gsap.timeline({ paused: true });
+
+        // 0.3s: Left side pain points land
+        tl.fromTo(
+          '#left-card',
+          { opacity: 0, y: 36 },
+          { opacity: 1, y: 0, duration: 0.44, ease: 'power3.out' },
+          0.3
+        );
+        tl.fromTo(
+          '#left-badge-row',
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out' },
+          0.36
+        );
+        tl.fromTo(
+          '#left-title',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+          0.44
+        );
+        tl.fromTo(
+          '#left-sub-card',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+          0.54
+        );
+
+        // 1.2s: Subtle frustrated micro-shake on left side
+        tl.fromTo(
+          '#left-card',
+          { x: 0 },
+          { x: -12, duration: 0.06, ease: 'power2.inOut', immediateRender: false },
+          1.2
+        );
+        tl.fromTo(
+          '#left-card',
+          { x: -12 },
+          { x: 11, duration: 0.06, ease: 'power2.inOut', immediateRender: false },
+          1.26
+        );
+        tl.fromTo(
+          '#left-card',
+          { x: 11 },
+          { x: -8, duration: 0.06, ease: 'power2.inOut', immediateRender: false },
+          1.32
+        );
+        tl.fromTo(
+          '#left-card',
+          { x: -8 },
+          { x: 6, duration: 0.06, ease: 'power2.inOut', immediateRender: false },
+          1.38
+        );
+        tl.fromTo(
+          '#left-card',
+          { x: 6 },
+          { x: 0, duration: 0.08, ease: 'power2.out', immediateRender: false },
+          1.44
+        );
+
+        // 1.6s: Right side lights up crisply while left side gently dims to 0.55 opacity
+        tl.fromTo(
+          '#left-card',
+          { opacity: 1 },
+          { opacity: 0.55, duration: 0.48, ease: 'power2.out', immediateRender: false },
+          1.6
+        );
+
+        tl.fromTo(
+          '#vs-badge',
+          { scale: 1 },
+          { scale: 1.08, duration: 0.18, ease: 'power2.out', immediateRender: false },
+          1.6
+        );
+        tl.fromTo(
+          '#vs-badge',
+          { scale: 1.08 },
+          { scale: 1, duration: 0.28, ease: 'back.out(2)', immediateRender: false },
+          1.78
+        );
+
+        tl.fromTo(
+          '#right-top-bar',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.52, ease: 'power4.out' },
+          1.6
+        );
+        tl.fromTo(
+          '#right-glow',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.55, ease: 'power2.out' },
+          1.62
+        );
+        tl.fromTo(
+          '#right-card',
+          { opacity: 0, y: 38, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: 'power4.out' },
+          1.6
+        );
+        tl.fromTo(
+          '#right-badge-row',
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out' },
+          1.68
+        );
+        tl.fromTo(
+          '#right-title',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.42, ease: 'power4.out' },
+          1.76
+        );
+        tl.fromTo(
+          '#right-sub-card',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+          1.88
+        );
+
+        // Hold dead still 2.5s - 5.0s
+        tl.to({}, { duration: 0.01 }, 4.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['creator-versus-split'] = tl;
+      })();
+    </script>
+  </body>
+</html>
