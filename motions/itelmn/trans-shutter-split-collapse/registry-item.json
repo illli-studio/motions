@@ -1,0 +1,38 @@
+{
+  "name": "trans-shutter-split-collapse",
+  "type": "hyperframes:block",
+  "title": "建筑钢板快门闭合转场 (Architectural Steel Shutter Split Collapse)",
+  "description": "Architectural heavy matte charcoal steel shutter doors with signal-yellow industrial micro-ticks and an engraved centerline seam that slam shut with tactile micro-recoil, illuminate a crisp horizontal chapter badge across the sealed seam, and retract cleanly.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 2.4,
+  "tags": [
+    "transition",
+    "shutter",
+    "industrial",
+    "architectural",
+    "chapter",
+    "wipe",
+    "overlay"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-shutter-split-collapse.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

@@ -1,0 +1,675 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"chapter-code","type":"string","label":"Chapter Code","default":"PART 02"},
+    {"id":"chapter-title","type":"string","label":"Chapter Title","default":"实战演示"},
+    {"id":"color-accent","type":"color","label":"Signal Yellow Accent","default":"#FACC15"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>trans-shutter-split-collapse</title>
+    <style>
+      :root {
+        --color-accent: #facc15;
+        --color-plate: #141517;
+        --color-plate-hi: #1b1d21;
+        --color-plate-lo: #0d0e10;
+        --color-bevel: #26292f;
+        --color-ink: #f4f5f7;
+        --color-ink-muted: #9ca3af;
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .shutter-stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Subtle compression shadow between approaching shutter lips */
+      .impact-veil {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 90% 55% at 50% 50%,
+          rgba(0, 0, 0, 0.55) 0%,
+          rgba(0, 0, 0, 0.12) 60%,
+          rgba(0, 0, 0, 0) 100%
+        );
+      }
+
+      /* Heavy matte charcoal steel shutter plates */
+      .shutter-plate {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        height: 542px;
+        overflow: hidden;
+        background-color: var(--color-plate);
+        will-change: transform;
+      }
+
+      .shutter-top {
+        top: 0;
+        background-image:
+          linear-gradient(
+            180deg,
+            var(--color-plate-lo) 0%,
+            var(--color-plate) 42%,
+            var(--color-plate-hi) 94%,
+            var(--color-bevel) 100%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.014) 0px,
+            rgba(255, 255, 255, 0.014) 1px,
+            transparent 1px,
+            transparent 120px
+          );
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      }
+
+      .shutter-bottom {
+        bottom: 0;
+        background-image:
+          linear-gradient(
+            0deg,
+            var(--color-plate-lo) 0%,
+            var(--color-plate) 42%,
+            var(--color-plate-hi) 94%,
+            var(--color-bevel) 100%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.014) 0px,
+            rgba(255, 255, 255, 0.014) 1px,
+            transparent 1px,
+            transparent 120px
+          );
+        box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.72);
+      }
+
+      /* Recessed architectural structural ribs */
+      .plate-rib-outer {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .shutter-top .plate-rib-outer {
+        top: 72px;
+      }
+
+      .shutter-bottom .plate-rib-outer {
+        bottom: 72px;
+      }
+
+      .plate-rib-inner {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .shutter-top .plate-rib-inner {
+        bottom: 44px;
+      }
+
+      .shutter-bottom .plate-rib-inner {
+        top: 44px;
+      }
+
+      /* Chamfered metallic lip at centerline edge */
+      .plate-lip {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          #101215 0%,
+          #2f333b 22%,
+          #3b404a 50%,
+          #2f333b 78%,
+          #101215 100%
+        );
+      }
+
+      .shutter-top .plate-lip {
+        bottom: 0;
+      }
+
+      .shutter-bottom .plate-lip {
+        top: 0;
+      }
+
+      /* Precision industrial micro-ticks SVG on each plate */
+      .plate-ticks-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 542px;
+        pointer-events: none;
+      }
+
+      /* Engraved centerline seam & laser illumination */
+      .seam-assembly {
+        position: absolute;
+        left: 0;
+        top: 538px;
+        width: 1920px;
+        height: 4px;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .seam-groove {
+        position: absolute;
+        inset: 0;
+        background: #08090a;
+      }
+
+      .seam-beam {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        height: 2px;
+        background: var(--color-accent);
+        box-shadow:
+          0 0 18px rgba(250, 204, 21, 0.65),
+          0 0 42px rgba(250, 204, 21, 0.28);
+        will-change: transform, opacity;
+      }
+
+      .seam-flash {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          var(--color-accent) 20%,
+          #fffbeb 50%,
+          var(--color-accent) 80%,
+          transparent 100%
+        );
+        will-change: transform, opacity;
+      }
+
+      /* Horizontal chapter badge locked across the sealed centerline */
+      .badge-anchor {
+        position: absolute;
+        left: 0;
+        top: 540px;
+        width: 1920px;
+        height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .chapter-badge {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 28px;
+        padding: 26px 56px;
+        background: linear-gradient(180deg, #1c1e23 0%, #14161a 100%);
+        border: 1px solid var(--color-accent);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.7),
+          0 0 0 6px #141517,
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        will-change: transform, opacity;
+      }
+
+      /* Corner industrial brackets on badge */
+      .badge-corner {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-color: var(--color-accent);
+        border-style: solid;
+      }
+
+      .badge-corner.tl {
+        top: -7px;
+        left: -7px;
+        border-width: 2px 0 0 2px;
+      }
+
+      .badge-corner.tr {
+        top: -7px;
+        right: -7px;
+        border-width: 2px 2px 0 0;
+      }
+
+      .badge-corner.bl {
+        bottom: -7px;
+        left: -7px;
+        border-width: 0 0 2px 2px;
+      }
+
+      .badge-corner.br {
+        bottom: -7px;
+        right: -7px;
+        border-width: 0 2px 2px 0;
+      }
+
+      .status-pip {
+        width: 12px;
+        height: 12px;
+        background: var(--color-accent);
+        box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+        flex-shrink: 0;
+      }
+
+      .chapter-code {
+        font-family: var(--font-mono);
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        color: var(--color-accent);
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .chapter-slash {
+        font-family: var(--font-mono);
+        font-size: 34px;
+        font-weight: 500;
+        line-height: 1;
+        color: rgba(250, 204, 21, 0.45);
+        white-space: nowrap;
+      }
+
+      .chapter-title {
+        font-family: var(--font-sans);
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        color: var(--color-ink);
+        white-space: nowrap;
+      }
+
+      /* Illuminated calibration reticle around seam */
+      .seam-reticle-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+        will-change: opacity;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="trans-shutter-split-collapse"
+      data-start="0"
+      data-duration="2.4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip" data-start="0" data-duration="2.4"></div>
+      <div id="shutter-stage" class="shutter-stage">
+        <div id="impact-veil" class="impact-veil"></div>
+
+        <!-- TOP ARCHITECTURAL STEEL SHUTTER PLATE -->
+        <div id="shutter-top" class="shutter-plate shutter-top">
+          <div class="plate-rib-outer"></div>
+          <div class="plate-rib-inner"></div>
+          <svg
+            class="plate-ticks-svg"
+            viewBox="0 0 1920 542"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- Top corner registration brackets -->
+            <path d="M 88 122 L 88 72 L 138 72" fill="none" stroke="var(--color-accent)" stroke-width="2" opacity="0.65" />
+            <path d="M 1832 122 L 1832 72 L 1782 72" fill="none" stroke="var(--color-accent)" stroke-width="2" opacity="0.65" />
+
+            <!-- Vertical structural center guide -->
+            <line x1="960" y1="72" x2="960" y2="112" stroke="var(--color-accent)" stroke-width="2" opacity="0.6" />
+
+            <!-- Precision industrial micro-ticks along bottom lip of top plate -->
+            <g stroke="var(--color-accent)" stroke-width="1.5" opacity="0.55">
+              <line x1="160" y1="518" x2="160" y2="538" />
+              <line x1="200" y1="526" x2="200" y2="538" />
+              <line x1="240" y1="526" x2="240" y2="538" />
+              <line x1="280" y1="526" x2="280" y2="538" />
+              <line x1="320" y1="518" x2="320" y2="538" />
+              <line x1="360" y1="526" x2="360" y2="538" />
+              <line x1="400" y1="526" x2="400" y2="538" />
+              <line x1="440" y1="526" x2="440" y2="538" />
+              <line x1="480" y1="518" x2="480" y2="538" />
+
+              <line x1="1440" y1="518" x2="1440" y2="538" />
+              <line x1="1480" y1="526" x2="1480" y2="538" />
+              <line x1="1520" y1="526" x2="1520" y2="538" />
+              <line x1="1560" y1="526" x2="1560" y2="538" />
+              <line x1="1600" y1="518" x2="1600" y2="538" />
+              <line x1="1640" y1="526" x2="1640" y2="538" />
+              <line x1="1680" y1="526" x2="1680" y2="538" />
+              <line x1="1720" y1="526" x2="1720" y2="538" />
+              <line x1="1760" y1="518" x2="1760" y2="538" />
+            </g>
+
+            <!-- Subtle industrial bolt recesses -->
+            <g fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5">
+              <circle cx="116" cy="100" r="6" />
+              <circle cx="1804" cy="100" r="6" />
+              <circle cx="116" cy="498" r="5" />
+              <circle cx="1804" cy="498" r="5" />
+            </g>
+          </svg>
+          <div class="plate-lip"></div>
+        </div>
+
+        <!-- BOTTOM ARCHITECTURAL STEEL SHUTTER PLATE -->
+        <div id="shutter-bottom" class="shutter-plate shutter-bottom">
+          <div class="plate-lip"></div>
+          <div class="plate-rib-inner"></div>
+          <div class="plate-rib-outer"></div>
+          <svg
+            class="plate-ticks-svg"
+            viewBox="0 0 1920 542"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- Bottom corner registration brackets -->
+            <path d="M 88 420 L 88 470 L 138 470" fill="none" stroke="var(--color-accent)" stroke-width="2" opacity="0.65" />
+            <path d="M 1832 420 L 1832 470 L 1782 470" fill="none" stroke="var(--color-accent)" stroke-width="2" opacity="0.65" />
+
+            <!-- Vertical structural center guide -->
+            <line x1="960" y1="430" x2="960" y2="470" stroke="var(--color-accent)" stroke-width="2" opacity="0.6" />
+
+            <!-- Precision industrial micro-ticks along top lip of bottom plate -->
+            <g stroke="var(--color-accent)" stroke-width="1.5" opacity="0.55">
+              <line x1="160" y1="4" x2="160" y2="24" />
+              <line x1="200" y1="4" x2="200" y2="16" />
+              <line x1="240" y1="4" x2="240" y2="16" />
+              <line x1="280" y1="4" x2="280" y2="16" />
+              <line x1="320" y1="4" x2="320" y2="24" />
+              <line x1="360" y1="4" x2="360" y2="16" />
+              <line x1="400" y1="4" x2="400" y2="16" />
+              <line x1="440" y1="4" x2="440" y2="16" />
+              <line x1="480" y1="4" x2="480" y2="24" />
+
+              <line x1="1440" y1="4" x2="1440" y2="24" />
+              <line x1="1480" y1="4" x2="1480" y2="16" />
+              <line x1="1520" y1="4" x2="1520" y2="16" />
+              <line x1="1560" y1="4" x2="1560" y2="16" />
+              <line x1="1600" y1="4" x2="1600" y2="24" />
+              <line x1="1640" y1="4" x2="1640" y2="16" />
+              <line x1="1680" y1="4" x2="1680" y2="16" />
+              <line x1="1720" y1="4" x2="1720" y2="16" />
+              <line x1="1760" y1="4" x2="1760" y2="24" />
+            </g>
+
+            <!-- Subtle industrial bolt recesses -->
+            <g fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5">
+              <circle cx="116" cy="44" r="5" />
+              <circle cx="1804" cy="44" r="5" />
+              <circle cx="116" cy="442" r="6" />
+              <circle cx="1804" cy="442" r="6" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- ENGRAVED CENTERLINE SEAM -->
+        <div id="seam-assembly" class="seam-assembly">
+          <div id="seam-groove" class="seam-groove"></div>
+          <div id="seam-beam" class="seam-beam"></div>
+          <div id="seam-flash" class="seam-flash"></div>
+        </div>
+
+        <!-- SEAM LOCK RETICLE ACCENTS -->
+        <svg
+          id="seam-reticle"
+          class="seam-reticle-svg"
+          viewBox="0 0 1920 1080"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <rect x="88" y="534" width="12" height="12" fill="var(--color-accent)" />
+          <rect x="1820" y="534" width="12" height="12" fill="var(--color-accent)" />
+          <line x1="114" y1="540" x2="146" y2="540" stroke="var(--color-accent)" stroke-width="2" />
+          <line x1="1774" y1="540" x2="1806" y2="540" stroke="var(--color-accent)" stroke-width="2" />
+        </svg>
+
+        <!-- HORIZONTAL CHAPTER BADGE ACROSS SEALED SEAM -->
+        <div class="badge-anchor">
+          <div id="chapter-badge" class="chapter-badge">
+            <span class="badge-corner tl"></span>
+            <span class="badge-corner tr"></span>
+            <span class="badge-corner bl"></span>
+            <span class="badge-corner br"></span>
+            <span id="status-pip-left" class="status-pip"></span>
+            <span id="chapter-code" class="chapter-code" data-var-text="chapter-code">PART 02</span>
+            <span class="chapter-slash">//</span>
+            <span id="chapter-title" class="chapter-title" data-var-text="chapter-title">实战演示</span>
+            <span id="status-pip-right" class="status-pip"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states set outside timeline for deterministic seek-safe rendering
+        gsap.set('#impact-veil', { opacity: 0 });
+        gsap.set('#shutter-top', { yPercent: -102, y: 0 });
+        gsap.set('#shutter-bottom', { yPercent: 102, y: 0 });
+        gsap.set('#seam-groove', { opacity: 0 });
+        gsap.set('#seam-beam', { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#seam-flash', { scaleX: 0.15, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#seam-reticle', { opacity: 0 });
+        gsap.set('#chapter-badge', {
+          scaleX: 0.86,
+          scaleY: 0,
+          opacity: 0,
+          transformOrigin: 'center center'
+        });
+        gsap.set(['#chapter-code', '.chapter-slash', '#chapter-title'], {
+          opacity: 0,
+          y: 10
+        });
+        gsap.set(['#status-pip-left', '#status-pip-right'], {
+          scale: 0,
+          opacity: 0,
+          transformOrigin: 'center center'
+        });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.00s - 0.85s: Heavy architectural steel shutters slam shut with gravitational acceleration
+        tl.fromTo(
+          '#impact-veil',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.65, ease: 'power3.in' },
+          0.2
+        );
+        tl.fromTo(
+          '#shutter-top',
+          { yPercent: -102 },
+          { yPercent: 0, duration: 0.85, ease: 'power4.in' },
+          0
+        );
+        tl.fromTo(
+          '#shutter-bottom',
+          { yPercent: 102 },
+          { yPercent: 0, duration: 0.85, ease: 'power4.in' },
+          0
+        );
+
+        // 0.85s - 0.99s: Tactile mechanical micro-recoil on slam impact
+        tl.fromTo(
+          '#shutter-top',
+          { y: 0 },
+          { y: -5, duration: 0.05, ease: 'power2.out', immediateRender: false },
+          0.85
+        );
+        tl.fromTo(
+          '#shutter-top',
+          { y: -5 },
+          { y: 0, duration: 0.09, ease: 'power3.inOut', immediateRender: false },
+          0.9
+        );
+        tl.fromTo(
+          '#shutter-bottom',
+          { y: 0 },
+          { y: 5, duration: 0.05, ease: 'power2.out', immediateRender: false },
+          0.85
+        );
+        tl.fromTo(
+          '#shutter-bottom',
+          { y: 5 },
+          { y: 0, duration: 0.09, ease: 'power3.inOut', immediateRender: false },
+          0.9
+        );
+
+        // 0.85s - 1.55s: Sealed centerline seam illuminates & horizontal chapter badge unfolds
+        tl.fromTo(
+          '#seam-groove',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.04, ease: 'none' },
+          0.85
+        );
+        tl.fromTo(
+          '#seam-flash',
+          { scaleX: 0.15, opacity: 0.95 },
+          { scaleX: 1, opacity: 0, duration: 0.24, ease: 'power3.out' },
+          0.85
+        );
+        tl.fromTo(
+          '#seam-beam',
+          { scaleX: 0, opacity: 0.9 },
+          { scaleX: 1, opacity: 0.92, duration: 0.22, ease: 'power3.out' },
+          0.85
+        );
+        tl.fromTo(
+          '#seam-reticle',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.16, ease: 'power2.out' },
+          0.88
+        );
+
+        tl.fromTo(
+          '#chapter-badge',
+          { scaleX: 0.86, scaleY: 0, opacity: 0 },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.24, ease: 'power3.out' },
+          0.87
+        );
+        tl.fromTo(
+          ['#chapter-code', '.chapter-slash', '#chapter-title'],
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.22, stagger: 0.04, ease: 'power3.out' },
+          0.94
+        );
+        tl.fromTo(
+          ['#status-pip-left', '#status-pip-right'],
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.18, ease: 'back.out(2)' },
+          0.98
+        );
+
+        // 1.50s - 1.62s: Badge & seam disengage crisply prior to retraction
+        tl.fromTo(
+          '#chapter-badge',
+          { scaleY: 1, opacity: 1 },
+          { scaleY: 0, opacity: 0, duration: 0.12, ease: 'power3.in', immediateRender: false },
+          1.5
+        );
+        tl.fromTo(
+          '#seam-beam',
+          { scaleX: 1, opacity: 0.92 },
+          { scaleX: 0, opacity: 0, duration: 0.14, ease: 'power2.in', immediateRender: false },
+          1.5
+        );
+        tl.fromTo(
+          '#seam-reticle',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.1, ease: 'power2.in', immediateRender: false },
+          1.5
+        );
+        tl.fromTo(
+          '#seam-groove',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.06, ease: 'none', immediateRender: false },
+          1.56
+        );
+
+        // 1.60s - 2.35s: Clean mechanical shutter retraction
+        tl.fromTo(
+          '#shutter-top',
+          { yPercent: 0 },
+          { yPercent: -102, duration: 0.75, ease: 'power4.inOut', immediateRender: false },
+          1.6
+        );
+        tl.fromTo(
+          '#shutter-bottom',
+          { yPercent: 0 },
+          { yPercent: 102, duration: 0.75, ease: 'power4.inOut', immediateRender: false },
+          1.6
+        );
+        tl.fromTo(
+          '#impact-veil',
+          { opacity: 1 },
+          { opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false },
+          1.65
+        );
+
+        // Exact 2.40s timeline duration anchor
+        tl.to({}, { duration: 0.01 }, 2.39);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['trans-shutter-split-collapse'] = tl;
+      })();
+    </script>
+  </body>
+</html>
