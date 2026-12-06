@@ -1,0 +1,39 @@
+{
+  "name": "dataviz-ft-milestone-track",
+  "type": "hyperframes:block",
+  "title": "财经周刊里程碑轨道图",
+  "description": "Financial Times × The Economist editorial horizontal milestone track on signature salmon paper (#FFF1E5) with top double-rule masthead, 4px burgundy progress track, 5 alternating vertical editorial stems, and final target ring pulse.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "dataviz",
+    "timeline",
+    "milestone",
+    "roadmap",
+    "editorial",
+    "financial-times",
+    "economist",
+    "infographic"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/dataviz-ft-milestone-track.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
