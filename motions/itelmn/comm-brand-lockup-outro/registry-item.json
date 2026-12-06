@@ -1,0 +1,39 @@
+{
+  "name": "comm-brand-lockup-outro",
+  "type": "hyperframes:block",
+  "title": "建筑级品牌片尾定版 (Architectural Studio Brand Lockup Outro)",
+  "description": "A24-inspired architectural studio end-card on velvety carbon with a precision hairline-ivory geometric SVG aperture draw-on, warm gold accent bar, wide-tracked wordmark, and calm Chinese tagline.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.8,
+  "tags": [
+    "commerce",
+    "brand",
+    "outro",
+    "end-card",
+    "logo-lockup",
+    "architectural",
+    "a24",
+    "minimal"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/comm-brand-lockup-outro.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

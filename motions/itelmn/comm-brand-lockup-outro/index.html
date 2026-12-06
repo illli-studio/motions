@@ -1,0 +1,550 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"monogram","type":"string","label":"Monogram","default":"SA"},
+    {"id":"brand-name","type":"string","label":"Brand Wordmark","default":"STUDIO ARCHIVE"},
+    {"id":"tagline","type":"string","label":"Tagline","default":"用代码重塑每一帧影像"},
+    {"id":"footer-year","type":"string","label":"Footer Metadata","default":"EST. 2026 // MOTION SYSTEM"},
+    {"id":"color-accent","type":"color","label":"Warm Gold Accent","default":"#EAB308"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>comm-brand-lockup-outro</title>
+    <style>
+      :root {
+        --color-accent: #eab308;
+        --color-bg: #0b0c0e;
+        --color-surface: #121418;
+        --color-ivory: #f5f3ee;
+        --color-muted: #a9aeb8;
+        --color-subtle: #787e8b;
+        --color-hairline: rgba(245, 243, 238, 0.14);
+        --color-hairline-soft: rgba(245, 243, 238, 0.07);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-bg);
+        font-family: var(--font-sans);
+        color: var(--color-ivory);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-bg);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 42%,
+          #14161b 0%,
+          #0e1013 42%,
+          #0b0c0e 100%
+        );
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Architectural Perimeter Frame */
+      .arch-rule-top,
+      .arch-rule-bottom {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        height: 1px;
+        background: var(--color-hairline);
+      }
+
+      .arch-rule-top {
+        top: 76px;
+      }
+
+      .arch-rule-bottom {
+        bottom: 76px;
+      }
+
+      .arch-axis-v {
+        position: absolute;
+        top: 76px;
+        bottom: 76px;
+        left: 50%;
+        width: 1px;
+        margin-left: -0.5px;
+        background: var(--color-hairline-soft);
+      }
+
+      .arch-corner {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+      }
+
+      .arch-corner-tl {
+        top: 76px;
+        left: 96px;
+        border-top: 2px solid var(--color-ivory);
+        border-left: 2px solid var(--color-ivory);
+      }
+
+      .arch-corner-tr {
+        top: 76px;
+        right: 96px;
+        border-top: 2px solid var(--color-ivory);
+        border-right: 2px solid var(--color-ivory);
+      }
+
+      .arch-corner-bl {
+        bottom: 76px;
+        left: 96px;
+        border-bottom: 2px solid var(--color-ivory);
+        border-left: 2px solid var(--color-ivory);
+      }
+
+      .arch-corner-br {
+        bottom: 76px;
+        right: 96px;
+        border-bottom: 2px solid var(--color-ivory);
+        border-right: 2px solid var(--color-ivory);
+      }
+
+      /* Central Studio Lockup */
+      .lockup-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 48px;
+      }
+
+      /* Precision Geometric Aperture Emblem */
+      .aperture-wrap {
+        position: relative;
+        width: 236px;
+        height: 236px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 54px;
+      }
+
+      .aperture-svg {
+        position: absolute;
+        inset: 0;
+        width: 236px;
+        height: 236px;
+        overflow: visible;
+      }
+
+      .aperture-fill {
+        fill: var(--color-surface);
+      }
+
+      .aperture-stroke {
+        fill: none;
+        stroke: var(--color-ivory);
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
+
+      .aperture-stroke-dim {
+        fill: none;
+        stroke: rgba(245, 243, 238, 0.36);
+        stroke-linecap: square;
+      }
+
+      .aperture-stroke-gold {
+        fill: none;
+        stroke: var(--color-accent);
+        stroke-linecap: square;
+      }
+
+      .monogram-text {
+        position: relative;
+        z-index: 2;
+        font-family: var(--font-sans);
+        font-size: 76px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        padding-left: 0.14em;
+        line-height: 1;
+        color: var(--color-ivory);
+      }
+
+      /* Wordmark & Gold Accent Bar */
+      .wordmark-mask {
+        overflow: hidden;
+        padding: 6px 16px 10px 16px;
+        margin-bottom: 26px;
+      }
+
+      .brand-name {
+        font-family: var(--font-sans);
+        font-size: 68px;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: 0.26em;
+        padding-left: 0.26em;
+        color: var(--color-ivory);
+        text-transform: uppercase;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .gold-bar-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-bottom: 28px;
+      }
+
+      .gold-bar-wing {
+        width: 56px;
+        height: 1px;
+        background: var(--color-hairline);
+      }
+
+      .gold-bar {
+        width: 148px;
+        height: 4px;
+        background: var(--color-accent);
+      }
+
+      .tagline-mask {
+        overflow: hidden;
+        padding: 4px 12px;
+      }
+
+      .tagline {
+        font-family: var(--font-sans);
+        font-size: 34px;
+        font-weight: 400;
+        line-height: 1.4;
+        letter-spacing: 0.16em;
+        padding-left: 0.16em;
+        color: var(--color-muted);
+        text-align: center;
+      }
+
+      /* Footer Metadata */
+      .footer-zone {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 108px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .footer-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--color-accent);
+      }
+
+      .footer-year {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        line-height: 1.2;
+        color: var(--color-subtle);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="comm-brand-lockup-outro"
+      data-start="0"
+      data-duration="4.8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="4.8"></div>
+
+      <div id="scene-stage" class="scene-stage">
+        <!-- Architectural Perimeter Hairlines -->
+        <div id="arch-rule-top" class="arch-rule-top"></div>
+        <div id="arch-rule-bottom" class="arch-rule-bottom"></div>
+        <div id="arch-axis-v" class="arch-axis-v"></div>
+
+        <div id="corner-tl" class="arch-corner arch-corner-tl"></div>
+        <div id="corner-tr" class="arch-corner arch-corner-tr"></div>
+        <div id="corner-bl" class="arch-corner arch-corner-bl"></div>
+        <div id="corner-br" class="arch-corner arch-corner-br"></div>
+
+        <!-- Central A24 / Architectural Studio Lockup -->
+        <div class="lockup-center">
+          <div id="aperture-wrap" class="aperture-wrap">
+            <svg
+              class="aperture-svg"
+              viewBox="0 0 240 240"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <!-- Solid inner fill that snaps in once hairline frame completes -->
+              <polygon
+                id="ap-solid-fill"
+                class="aperture-fill"
+                points="44,12 196,12 228,44 228,196 196,228 44,228 12,196 12,44"
+              />
+              <!-- Outer chamfered architectural octagon (perimeter ~800) -->
+              <polygon
+                id="ap-outer-oct"
+                class="aperture-stroke"
+                stroke-width="2"
+                points="44,12 196,12 228,44 228,196 196,228 44,228 12,196 12,44"
+              />
+              <!-- Inner precision aperture ring (circumference ~566) -->
+              <circle
+                id="ap-inner-ring"
+                class="aperture-stroke-dim"
+                stroke-width="1.5"
+                cx="120"
+                cy="120"
+                r="88"
+              />
+              <!-- Secondary inner square frame (perimeter ~544) -->
+              <rect
+                id="ap-inner-rect"
+                class="aperture-stroke-dim"
+                stroke-width="1"
+                x="52"
+                y="52"
+                width="136"
+                height="136"
+              />
+              <!-- Four cardinal registration ticks -->
+              <line id="ap-tick-n" class="aperture-stroke" stroke-width="2" x1="120" y1="0" x2="120" y2="24" />
+              <line id="ap-tick-s" class="aperture-stroke" stroke-width="2" x1="120" y1="216" x2="120" y2="240" />
+              <line id="ap-tick-w" class="aperture-stroke" stroke-width="2" x1="0" y1="120" x2="24" y2="120" />
+              <line id="ap-tick-e" class="aperture-stroke" stroke-width="2" x1="216" y1="120" x2="240" y2="120" />
+              <!-- Warm gold precision corner accents (snap solid at 1.4s) -->
+              <polyline id="ap-gold-tl" class="aperture-stroke-gold" stroke-width="3" points="12,56 12,44 44,12 56,12" />
+              <polyline id="ap-gold-br" class="aperture-stroke-gold" stroke-width="3" points="228,184 228,196 196,228 184,228" />
+            </svg>
+            <div id="monogram" class="monogram-text" data-var-text="monogram">SA</div>
+          </div>
+
+          <div class="wordmark-mask">
+            <h1 id="brand-name" class="brand-name" data-var-text="brand-name">STUDIO ARCHIVE</h1>
+          </div>
+
+          <div id="gold-bar-wrap" class="gold-bar-wrap">
+            <div id="gold-wing-l" class="gold-bar-wing"></div>
+            <div id="gold-bar" class="gold-bar"></div>
+            <div id="gold-wing-r" class="gold-bar-wing"></div>
+          </div>
+
+          <div class="tagline-mask">
+            <p id="tagline" class="tagline" data-var-text="tagline">用代码重塑每一帧影像</p>
+          </div>
+        </div>
+
+        <!-- Subtle Architectural Footer -->
+        <div id="footer-zone" class="footer-zone">
+          <span id="footer-dot-l" class="footer-dot"></span>
+          <span id="footer-year" class="footer-year" data-var-text="footer-year">EST. 2026 // MOTION SYSTEM</span>
+          <span id="footer-dot-r" class="footer-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Compute exact SVG stroke lengths for deterministic draw-on
+        var outerOct = document.getElementById('ap-outer-oct');
+        var innerRing = document.getElementById('ap-inner-ring');
+        var innerRect = document.getElementById('ap-inner-rect');
+        var goldTl = document.getElementById('ap-gold-tl');
+        var goldBr = document.getElementById('ap-gold-br');
+
+        var outerLen = outerOct.getTotalLength();
+        var ringLen = innerRing.getTotalLength();
+        var rectLen = innerRect.getTotalLength();
+        var goldTlLen = goldTl.getTotalLength();
+        var goldBrLen = goldBr.getTotalLength();
+
+        // Initial states outside timeline
+        gsap.set('#arch-rule-top, #arch-rule-bottom', { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#arch-axis-v', { scaleY: 0, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('.arch-corner', { opacity: 0, scale: 0.75 });
+
+        gsap.set(outerOct, { strokeDasharray: outerLen, strokeDashoffset: outerLen, opacity: 1 });
+        gsap.set(innerRing, { strokeDasharray: ringLen, strokeDashoffset: ringLen, opacity: 0.9 });
+        gsap.set(innerRect, { strokeDasharray: rectLen, strokeDashoffset: rectLen, opacity: 0.75 });
+        gsap.set('#ap-tick-n, #ap-tick-s, #ap-tick-w, #ap-tick-e', { opacity: 0 });
+        gsap.set('#ap-solid-fill', { opacity: 0, scale: 0.92, transformOrigin: '120px 120px' });
+        gsap.set(goldTl, { strokeDasharray: goldTlLen, strokeDashoffset: goldTlLen, opacity: 1 });
+        gsap.set(goldBr, { strokeDasharray: goldBrLen, strokeDashoffset: goldBrLen, opacity: 1 });
+        gsap.set('#aperture-wrap', { scale: 0.94, transformOrigin: 'center center' });
+        gsap.set('#monogram', { opacity: 0, scale: 0.88, transformOrigin: 'center center' });
+
+        gsap.set('#brand-name', { yPercent: 112, opacity: 0 });
+        gsap.set('#gold-bar', { scaleX: 0, transformOrigin: 'center center' });
+        gsap.set('#gold-wing-l', { scaleX: 0, transformOrigin: 'right center' });
+        gsap.set('#gold-wing-r', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#tagline', { yPercent: 105, opacity: 0 });
+        gsap.set('#footer-zone', { y: 18, opacity: 0 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.15s - 0.85s: Architectural perimeter frame & vertical guide draw in
+        tl.fromTo(
+          '#arch-rule-top, #arch-rule-bottom',
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.75, ease: 'power3.inOut' },
+          0.15
+        );
+        tl.fromTo(
+          '#arch-axis-v',
+          { scaleY: 0, opacity: 0 },
+          { scaleY: 1, opacity: 1, duration: 0.65, ease: 'power3.out' },
+          0.2
+        );
+        tl.fromTo(
+          '.arch-corner',
+          { opacity: 0, scale: 0.75 },
+          { opacity: 0.7, scale: 1, duration: 0.4, stagger: 0.05, ease: 'power2.out' },
+          0.45
+        );
+
+        // 0.20s - 1.40s: Precision geometric SVG aperture draws cleanly in hairline ivory
+        tl.fromTo(
+          outerOct,
+          { strokeDashoffset: outerLen },
+          { strokeDashoffset: 0, duration: 1.05, ease: 'power3.inOut' },
+          0.2
+        );
+        tl.fromTo(
+          innerRing,
+          { strokeDashoffset: ringLen },
+          { strokeDashoffset: 0, duration: 0.95, ease: 'power2.inOut' },
+          0.35
+        );
+        tl.fromTo(
+          innerRect,
+          { strokeDashoffset: rectLen },
+          { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' },
+          0.48
+        );
+        tl.fromTo(
+          '#ap-tick-n, #ap-tick-s, #ap-tick-w, #ap-tick-e',
+          { opacity: 0 },
+          { opacity: 0.85, duration: 0.3, stagger: 0.05, ease: 'power2.out' },
+          0.95
+        );
+
+        // 1.35s - 1.75s: Aperture snaps solid with warm gold corner accents & monogram lockup
+        tl.fromTo(
+          '#ap-solid-fill',
+          { opacity: 0, scale: 0.92 },
+          { opacity: 1, scale: 1, duration: 0.34, ease: 'power3.out' },
+          1.35
+        );
+        tl.fromTo(
+          '#aperture-wrap',
+          { scale: 0.94 },
+          { scale: 1, duration: 0.42, ease: 'power3.out' },
+          1.35
+        );
+        tl.fromTo(
+          goldTl,
+          { strokeDashoffset: goldTlLen },
+          { strokeDashoffset: 0, duration: 0.38, ease: 'power3.out' },
+          1.38
+        );
+        tl.fromTo(
+          goldBr,
+          { strokeDashoffset: goldBrLen },
+          { strokeDashoffset: 0, duration: 0.38, ease: 'power3.out' },
+          1.38
+        );
+        tl.fromTo(
+          '#monogram',
+          { opacity: 0, scale: 0.88 },
+          { opacity: 1, scale: 1, duration: 0.42, ease: 'power3.out' },
+          1.42
+        );
+        // Subtle fade of vertical construction axis once emblem snaps solid
+        tl.fromTo(
+          '#arch-axis-v',
+          { opacity: 1 },
+          { opacity: 0.35, duration: 0.45, ease: 'power2.out', immediateRender: false },
+          1.42
+        );
+
+        // 1.62s - 2.55s: Wide-tracked brand wordmark, warm gold bar, calm Chinese tagline, footer year
+        tl.fromTo(
+          '#brand-name',
+          { yPercent: 112, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.56, ease: 'power4.out' },
+          1.62
+        );
+        tl.fromTo(
+          '#gold-bar',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.44, ease: 'power3.inOut' },
+          1.84
+        );
+        tl.fromTo(
+          '#gold-wing-l, #gold-wing-r',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.4, ease: 'power3.out' },
+          1.96
+        );
+        tl.fromTo(
+          '#tagline',
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          2.02
+        );
+        tl.fromTo(
+          '#footer-zone',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
+          2.12
+        );
+
+        // Rock-steady dead-still hold from 2.60s to 4.80s
+        tl.to({}, { duration: 0.01 }, 4.79);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['comm-brand-lockup-outro'] = tl;
+      })();
+    </script>
+  </body>
+</html>
