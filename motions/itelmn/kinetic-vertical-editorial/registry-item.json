@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-vertical-editorial",
+  "type": "hyperframes:block",
+  "title": "京都竖排刊头美学",
+  "description": "Kyoto and Ginza editorial book design featuring warm washi paper, crisp drawing vertical hairlines, top-to-bottom vertical-rl Chinese typography reveal, vermilion hanko seal stamp slam, and issue folio.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.2,
+  "tags": [
+    "kinetic",
+    "typography",
+    "editorial",
+    "vertical",
+    "japanese",
+    "minimal",
+    "title"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-vertical-editorial.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
