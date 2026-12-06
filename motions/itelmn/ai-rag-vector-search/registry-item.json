@@ -1,0 +1,39 @@
+{
+  "name": "ai-rag-vector-search",
+  "type": "hyperframes:block",
+  "title": "向量知识库语义检索流 (RAG)",
+  "description": "Obsidian Botanical Lab RAG semantic retrieval schematic on deep #0B1311 ground with crisp hairline columns: Left QUERY VECTOR, Center 5 DOCUMENT CHUNKS with live cosine similarity meters (0.96, 0.91, 0.88, 0.41, 0.22), and Right SYNTHESIZED ANSWER linked by synchronized luminous mint (#34D399) SVG Bezier curves.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "ai",
+    "rag",
+    "vector-search",
+    "embeddings",
+    "llm",
+    "knowledge-base",
+    "workflow",
+    "schematic"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-rag-vector-search.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

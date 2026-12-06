@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"query","type":"string","label":"用户检索问题","default":"如何在低延迟场景下优化向量召回精度？"},
+    {"id":"doc-1","type":"string","label":"高相关文档切片 1","default":"HNSW 分层导航索引与 PQ 量化压缩"},
+    {"id":"doc-2","type":"string","label":"高相关文档切片 2","default":"混合检索 BM25 + Dense Rerank 精排"},
+    {"id":"doc-3","type":"string","label":"高相关文档切片 3","default":"语义边界动态 Chunk 切分与重叠窗口"},
+    {"id":"answer-title","type":"string","label":"综合生成答案标题","default":"高召回低延迟 RAG 架构方案"},
+    {"id":"color-match","type":"color","label":"命中高亮荧光薄荷绿","default":"#34D399"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>向量知识库语义检索流 (RAG) · Obsidian Botanical Lab</title>
+  <style>
+    :root {
+      --bg-obsidian: #0B1311;
+      --bg-panel: #0F1A17;
+      --bg-panel-elev: #13221E;
+      --hairline: rgba(167, 243, 208, 0.16);
+      --hairline-strong: rgba(167, 243, 208, 0.30);
+      --text-primary: #ECFDF5;
+      --text-secondary: #A7C4BA;
+      --text-muted: #5F7E74;
+      --color-match: #34D399;
+      --color-match-rgb: 52, 211, 153;
+      --color-amber: #D9A441;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 55% at 16% 24%, rgba(var(--color-match-rgb), 0.085) 0%, rgba(11, 19, 17, 0) 68%),
+        radial-gradient(ellipse 52% 62% at 84% 58%, rgba(var(--color-match-rgb), 0.09) 0%, rgba(11, 19, 17, 0) 66%),
+        radial-gradient(ellipse 40% 40% at 50% 45%, rgba(20, 48, 40, 0.42) 0%, rgba(11, 19, 17, 0) 70%),
+        var(--bg-obsidian);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Subtle botanical-lab schematic hairline grid */
+    .lab-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(167, 243, 208, 0.036) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 243, 208, 0.036) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    /* Outer botanical specimen corner brackets */
+    .corner-tick {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
+    .corner-tick::before,
+    .corner-tick::after {
+      content: "";
+      position: absolute;
+      background: rgba(167, 243, 208, 0.45);
+    }
+    .corner-tick.tl { left: 28px; top: 24px; }
+    .corner-tick.tl::before { left: 0; top: 0; width: 22px; height: 1.5px; }
+    .corner-tick.tl::after { left: 0; top: 0; width: 1.5px; height: 22px; }
+
+    .corner-tick.tr { right: 28px; top: 24px; }
+    .corner-tick.tr::before { right: 0; top: 0; width: 22px; height: 1.5px; }
+    .corner-tick.tr::after { right: 0; top: 0; width: 1.5px; height: 22px; }
+
+    .corner-tick.bl { left: 28px; bottom: 24px; }
+    .corner-tick.bl::before { left: 0; bottom: 0; width: 22px; height: 1.5px; }
+    .corner-tick.bl::after { left: 0; bottom: 0; width: 1.5px; height: 22px; }
+
+    .corner-tick.br { right: 28px; bottom: 24px; }
+    .corner-tick.br::before { right: 0; bottom: 0; width: 22px; height: 1.5px; }
+    .corner-tick.br::after { right: 0; bottom: 0; width: 1.5px; height: 22px; }
+
+    /* ================= TOP LAB MASTHEAD ================= */
+    .lab-masthead {
+      position: absolute;
+      left: 56px;
+      top: 44px;
+      width: 1808px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline-strong);
+      padding-bottom: 16px;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .specimen-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--color-match);
+      padding: 6px 14px;
+      border: 1px solid rgba(var(--color-match-rgb), 0.42);
+      background: rgba(var(--color-match-rgb), 0.08);
+      text-transform: uppercase;
+    }
+
+    .masthead-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(15, 26, 23, 0.9);
+      color: var(--text-primary);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--color-match);
+      box-shadow: 0 0 12px var(--color-match);
+    }
+
+    /* ================= COLUMN HEADERS ================= */
+    .col-header {
+      position: absolute;
+      top: 158px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 10px;
+    }
+
+    .col-header-left { left: 56px; width: 444px; }
+    .col-header-center { left: 608px; width: 668px; }
+    .col-header-right { left: 1384px; width: 480px; }
+
+    .col-kicker {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .col-kicker span {
+      color: var(--color-match);
+      margin-right: 8px;
+    }
+
+    .col-meta {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* ================= LEFT COLUMN: QUERY VECTOR ================= */
+    .query-column {
+      position: absolute;
+      left: 56px;
+      top: 232px;
+      width: 444px;
+      height: 770px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .query-card {
+      position: relative;
+      height: 496px;
+      background: linear-gradient(165deg, rgba(19, 34, 30, 0.94) 0%, rgba(13, 24, 21, 0.96) 100%);
+      border: 1px solid var(--hairline-strong);
+      padding: 34px 32px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .query-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--color-match);
+    }
+
+    .query-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: var(--color-match);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .query-text {
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.44;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .embedding-box {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .embedding-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .vector-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 54px;
+      margin-bottom: 14px;
+    }
+
+    .v-bar {
+      flex: 1;
+      background: rgba(var(--color-match-rgb), 0.32);
+      border-top: 2px solid var(--color-match);
+      transform-origin: bottom center;
+    }
+
+    .vector-numbers {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Emitter node on right edge of Query Card: canvas (500, 480) -> local top = 480 - 232 = 248px */
+    .port-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-obsidian);
+      border: 2px solid var(--hairline-strong);
+      z-index: 20;
+    }
+
+    .port-q-out {
+      right: -7px;
+      top: 241px;
+      border-color: var(--color-match);
+      background: var(--color-match);
+      box-shadow: 0 0 14px rgba(var(--color-match-rgb), 0.85);
+    }
+
+    .telemetry-card {
+      flex: 1;
+      background: rgba(15, 26, 23, 0.72);
+      border: 1px solid var(--hairline);
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tele-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(167, 243, 208, 0.09);
+    }
+    .tele-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .tele-k {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tele-v.accent {
+      color: var(--color-match);
+    }
+
+    /* ================= CENTER COLUMN: 5 DOCUMENT CHUNKS ================= */
+    .chunks-column {
+      position: absolute;
+      left: 608px;
+      top: 232px;
+      width: 668px;
+      height: 770px;
+    }
+
+    .chunk-card {
+      position: absolute;
+      left: 0;
+      width: 668px;
+      height: 138px;
+      background: rgba(15, 26, 23, 0.88);
+      border: 1px solid var(--hairline);
+      padding: 20px 26px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .chunk-card[data-idx="0"] { top: 0px; }
+    .chunk-card[data-idx="1"] { top: 158px; }
+    .chunk-card[data-idx="2"] { top: 316px; }
+    .chunk-card[data-idx="3"] { top: 474px; }
+    .chunk-card[data-idx="4"] { top: 632px; }
+
+    .chunk-glow-border {
+      position: absolute;
+      inset: -1px;
+      border: 1.5px solid var(--color-match);
+      box-shadow: inset 0 0 28px rgba(var(--color-match-rgb), 0.12), 0 0 24px rgba(var(--color-match-rgb), 0.14);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .chunk-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .chunk-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chunk-id {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .chunk-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .chunk-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chunk-badge {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      color: var(--bg-obsidian);
+      background: var(--color-match);
+      opacity: 0;
+    }
+
+    .chunk-score {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: right;
+    }
+
+    .chunk-meter-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      background: rgba(167, 243, 208, 0.07);
+      border: 1px solid rgba(167, 243, 208, 0.12);
+      overflow: hidden;
+    }
+
+    .chunk-meter-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(167, 243, 208, 0.35), rgba(167, 243, 208, 0.72));
+      transform-origin: left center;
+    }
+
+    .chunk-meter-fill.match-fill {
+      background: linear-gradient(90deg, rgba(var(--color-match-rgb), 0.45), var(--color-match));
+    }
+
+    .chunk-port-in {
+      left: -7px;
+      top: 62px;
+    }
+
+    .chunk-port-out {
+      right: -7px;
+      top: 62px;
+    }
+
+    /* ================= RIGHT COLUMN: SYNTHESIZED ANSWER ================= */
+    .answer-column {
+      position: absolute;
+      left: 1384px;
+      top: 232px;
+      width: 480px;
+      height: 770px;
+    }
+
+    .answer-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(170deg, rgba(18, 34, 29, 0.96) 0%, rgba(11, 21, 18, 0.98) 100%);
+      border: 1px solid var(--hairline-strong);
+      padding: 34px 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .answer-glow-frame {
+      position: absolute;
+      inset: -1px;
+      border: 1.5px solid var(--color-match);
+      box-shadow: 0 0 36px rgba(var(--color-match-rgb), 0.16), inset 0 0 32px rgba(var(--color-match-rgb), 0.09);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .answer-port {
+      position: absolute;
+      left: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-obsidian);
+      border: 2px solid var(--hairline-strong);
+      z-index: 20;
+    }
+    /* Local tops for canvas y = [392, 460, 528] -> subtract 232 -> [160, 228, 296], minus 7px radius */
+    .answer-port.ap-1 { top: 153px; }
+    .answer-port.ap-2 { top: 221px; }
+    .answer-port.ap-3 { top: 289px; }
+
+    .answer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .answer-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--color-match);
+      text-transform: uppercase;
+    }
+
+    .cite-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cite-pill {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--bg-obsidian);
+      background: var(--color-match);
+      padding: 3px 9px;
+    }
+
+    .answer-title {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .answer-points {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .answer-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .point-idx {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-match);
+      border: 1px solid rgba(var(--color-match-rgb), 0.45);
+      background: rgba(var(--color-match-rgb), 0.1);
+      padding: 4px 9px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .point-text {
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: #DDF7EC;
+    }
+
+    .answer-footer {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .grounded-tag {
+      color: var(--color-match);
+      font-weight: 700;
+    }
+
+    /* ================= FULL-CANVAS SVG BEZIER SIGNAL LAYER ================= */
+    .signal-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-rag-vector-search"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-main" class="clip scene-clip" data-start="0" data-duration="6">
+      <div class="lab-grid" aria-hidden="true"></div>
+
+      <!-- Specimen corner registration ticks -->
+      <div class="corner-tick tl" aria-hidden="true"></div>
+      <div class="corner-tick tr" aria-hidden="true"></div>
+      <div class="corner-tick bl" aria-hidden="true"></div>
+      <div class="corner-tick br" aria-hidden="true"></div>
+
+      <!-- Top Lab Masthead -->
+      <header id="lab-masthead" class="lab-masthead">
+        <div class="masthead-left">
+          <div class="specimen-tag">SPECIMEN // RAG-05</div>
+          <h1 class="masthead-title">向量知识库语义检索流</h1>
+        </div>
+        <div class="masthead-right">
+          <span>DIM 1536 · COSINE METRIC</span>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span id="pipeline-status">INDEX READY</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3 Schematic Column Headers -->
+      <div id="col-h-1" class="col-header col-header-left">
+        <div class="col-kicker"><span>01</span>QUERY VECTOR</div>
+        <div class="col-meta">EMBEDDING</div>
+      </div>
+      <div id="col-h-2" class="col-header col-header-center">
+        <div class="col-kicker"><span>02</span>5 DOCUMENT CHUNKS</div>
+        <div class="col-meta">COSINE SIMILARITY · TOP-K=3</div>
+      </div>
+      <div id="col-h-3" class="col-header col-header-right">
+        <div class="col-kicker"><span>03</span>SYNTHESIZED ANSWER</div>
+        <div class="col-meta">GROUNDED LLM</div>
+      </div>
+
+      <!-- LEFT COLUMN: QUERY VECTOR -->
+      <section class="query-column">
+        <div id="query-card" class="query-card">
+          <div>
+            <div class="query-eyebrow">INPUT PROMPT // SEMANTIC ENCODE</div>
+            <p id="query-text" class="query-text">如何在低延迟场景下优化向量召回精度？</p>
+          </div>
+          <div class="embedding-box">
+            <div class="embedding-label">
+              <span>VECTOR SIGNATURE</span>
+              <span>FLOAT16 · L2 NORM</span>
+            </div>
+            <div id="vector-bars" class="vector-bars" aria-hidden="true">
+              <div class="v-bar" style="height: 44%"></div>
+              <div class="v-bar" style="height: 82%"></div>
+              <div class="v-bar" style="height: 58%"></div>
+              <div class="v-bar" style="height: 94%"></div>
+              <div class="v-bar" style="height: 36%"></div>
+              <div class="v-bar" style="height: 76%"></div>
+              <div class="v-bar" style="height: 64%"></div>
+              <div class="v-bar" style="height: 90%"></div>
+              <div class="v-bar" style="height: 48%"></div>
+              <div class="v-bar" style="height: 86%"></div>
+              <div class="v-bar" style="height: 52%"></div>
+              <div class="v-bar" style="height: 72%"></div>
+              <div class="v-bar" style="height: 96%"></div>
+              <div class="v-bar" style="height: 40%"></div>
+              <div class="v-bar" style="height: 68%"></div>
+              <div class="v-bar" style="height: 84%"></div>
+              <div class="v-bar" style="height: 56%"></div>
+              <div class="v-bar" style="height: 78%"></div>
+            </div>
+            <div class="vector-numbers">[ 0.142, -0.871, 0.504, 0.918, -0.236, … ]</div>
+          </div>
+          <div id="port-q-out" class="port-dot port-q-out"></div>
+        </div>
+
+        <div id="telemetry-card" class="telemetry-card">
+          <div class="tele-row">
+            <span class="tele-k">CANDIDATE POOL</span>
+            <span class="tele-v">128,400</span>
+          </div>
+          <div class="tele-row">
+            <span class="tele-k">ANN LATENCY</span>
+            <span class="tele-v accent">11.4 ms</span>
+          </div>
+          <div class="tele-row">
+            <span class="tele-k">THRESHOLD</span>
+            <span class="tele-v">≥ 0.85</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: 5 DOCUMENT CHUNKS -->
+      <section class="chunks-column">
+        <article id="chunk-0" class="chunk-card" data-idx="0">
+          <div id="chunk-glow-0" class="chunk-glow-border"></div>
+          <div id="port-in-0" class="port-dot chunk-port-in"></div>
+          <div id="port-out-0" class="port-dot chunk-port-out"></div>
+          <div class="chunk-top">
+            <div class="chunk-id-wrap">
+              <span class="chunk-id">CHK-01</span>
+              <span id="doc-text-0" class="chunk-title">HNSW 分层导航索引与 PQ 量化压缩</span>
+            </div>
+            <div class="chunk-score-wrap">
+              <span id="badge-0" class="chunk-badge">TOP-1</span>
+              <span id="score-0" class="chunk-score">0.00</span>
+            </div>
+          </div>
+          <div class="chunk-meter-track">
+            <div id="meter-0" class="chunk-meter-fill match-fill"></div>
+          </div>
+        </article>
+
+        <article id="chunk-1" class="chunk-card" data-idx="1">
+          <div id="chunk-glow-1" class="chunk-glow-border"></div>
+          <div id="port-in-1" class="port-dot chunk-port-in"></div>
+          <div id="port-out-1" class="port-dot chunk-port-out"></div>
+          <div class="chunk-top">
+            <div class="chunk-id-wrap">
+              <span class="chunk-id">CHK-02</span>
+              <span id="doc-text-1" class="chunk-title">混合检索 BM25 + Dense Rerank 精排</span>
+            </div>
+            <div class="chunk-score-wrap">
+              <span id="badge-1" class="chunk-badge">TOP-2</span>
+              <span id="score-1" class="chunk-score">0.00</span>
+            </div>
+          </div>
+          <div class="chunk-meter-track">
+            <div id="meter-1" class="chunk-meter-fill match-fill"></div>
+          </div>
+        </article>
+
+        <article id="chunk-2" class="chunk-card" data-idx="2">
+          <div id="chunk-glow-2" class="chunk-glow-border"></div>
+          <div id="port-in-2" class="port-dot chunk-port-in"></div>
+          <div id="port-out-2" class="port-dot chunk-port-out"></div>
+          <div class="chunk-top">
+            <div class="chunk-id-wrap">
+              <span class="chunk-id">CHK-03</span>
+              <span id="doc-text-2" class="chunk-title">语义边界动态 Chunk 切分与重叠窗口</span>
+            </div>
+            <div class="chunk-score-wrap">
+              <span id="badge-2" class="chunk-badge">TOP-3</span>
+              <span id="score-2" class="chunk-score">0.00</span>
+            </div>
+          </div>
+          <div class="chunk-meter-track">
+            <div id="meter-2" class="chunk-meter-fill match-fill"></div>
+          </div>
+        </article>
+
+        <article id="chunk-3" class="chunk-card" data-idx="3">
+          <div id="port-in-3" class="port-dot chunk-port-in"></div>
+          <div id="port-out-3" class="port-dot chunk-port-out"></div>
+          <div class="chunk-top">
+            <div class="chunk-id-wrap">
+              <span class="chunk-id">CHK-04</span>
+              <span id="doc-text-3" class="chunk-title">离线批量入库调度与冷数据归档规范</span>
+            </div>
+            <div class="chunk-score-wrap">
+              <span id="score-3" class="chunk-score">0.00</span>
+            </div>
+          </div>
+          <div class="chunk-meter-track">
+            <div id="meter-3" class="chunk-meter-fill"></div>
+          </div>
+        </article>
+
+        <article id="chunk-4" class="chunk-card" data-idx="4">
+          <div id="port-in-4" class="port-dot chunk-port-in"></div>
+          <div id="port-out-4" class="port-dot chunk-port-out"></div>
+          <div class="chunk-top">
+            <div class="chunk-id-wrap">
+              <span class="chunk-id">CHK-05</span>
+              <span id="doc-text-4" class="chunk-title">前端静态资源 CDN 缓存刷新配置</span>
+            </div>
+            <div class="chunk-score-wrap">
+              <span id="score-4" class="chunk-score">0.00</span>
+            </div>
+          </div>
+          <div class="chunk-meter-track">
+            <div id="meter-4" class="chunk-meter-fill"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- RIGHT COLUMN: SYNTHESIZED ANSWER -->
+      <section class="answer-column">
+        <div id="answer-card" class="answer-card">
+          <div id="answer-glow-frame" class="answer-glow-frame"></div>
+          <div id="ap-1" class="answer-port ap-1"></div>
+          <div id="ap-2" class="answer-port ap-2"></div>
+          <div id="ap-3" class="answer-port ap-3"></div>
+
+          <div>
+            <div class="answer-head">
+              <span class="answer-eyebrow">CONTEXT SYNTHESIS</span>
+              <div id="cite-pills" class="cite-pills">
+                <span class="cite-pill">[1]</span>
+                <span class="cite-pill">[2]</span>
+                <span class="cite-pill">[3]</span>
+              </div>
+            </div>
+            <h2 id="answer-title-el" class="answer-title">高召回低延迟 RAG 架构方案</h2>
+
+            <div class="answer-points">
+              <div id="ap-item-0" class="answer-point">
+                <span class="point-idx">01</span>
+                <p class="point-text">采用 HNSW 分层索引配合量化压缩，将毫秒级检索延迟稳定在 15ms 内。</p>
+              </div>
+              <div id="ap-item-1" class="answer-point">
+                <span class="point-idx">02</span>
+                <p class="point-text">结合 BM25 与向量双路粗排，再经 Rerank 交叉精排显著抬升 Top-3 命中率。</p>
+              </div>
+              <div id="ap-item-2" class="answer-point">
+                <span class="point-idx">03</span>
+                <p class="point-text">按语义边界动态切分并保留重叠窗口，避免关键上下文截断。</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="answer-footer" class="answer-footer">
+            <span class="grounded-tag">● GROUNDED 3/5</span>
+            <span>AVG COSINE 0.917</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL-CANVAS SYNCHRONIZED SVG BEZIER SIGNAL LAYER -->
+      <svg class="signal-svg" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
+        <defs>
+          <filter id="mint-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Faint static schematic guide rails (Left -> Center) -->
+        <g stroke="rgba(167, 243, 208, 0.10)" stroke-width="1.2" stroke-dasharray="4 6">
+          <path d="M 500 480 C 562 480, 546 301, 608 301" />
+          <path d="M 500 480 C 562 480, 546 459, 608 459" />
+          <path d="M 500 480 C 562 480, 546 617, 608 617" />
+          <path d="M 500 480 C 562 480, 546 775, 608 775" />
+          <path d="M 500 480 C 562 480, 546 933, 608 933" />
+        </g>
+
+        <!-- Active Query Beams (Left -> Center, animated 0.30-1.20s) -->
+        <g id="query-beams-group" stroke-linecap="round">
+          <path id="q-beam-0" d="M 500 480 C 562 480, 546 301, 608 301" stroke="#34D399" stroke-width="2.6" filter="url(#mint-glow)" />
+          <path id="q-beam-1" d="M 500 480 C 562 480, 546 459, 608 459" stroke="#34D399" stroke-width="2.6" filter="url(#mint-glow)" />
+          <path id="q-beam-2" d="M 500 480 C 562 480, 546 617, 608 617" stroke="#34D399" stroke-width="2.6" filter="url(#mint-glow)" />
+          <path id="q-beam-3" d="M 500 480 C 562 480, 546 775, 608 775" stroke="#8FB8AA" stroke-width="2.2" />
+          <path id="q-beam-4" d="M 500 480 C 562 480, 546 933, 608 933" stroke="#8FB8AA" stroke-width="2.2" />
+        </g>
+
+        <!-- Faint static guide rails (Center Top-3 -> Right Answer) -->
+        <g stroke="rgba(167, 243, 208, 0.10)" stroke-width="1.2" stroke-dasharray="4 6">
+          <path d="M 1276 301 C 1338 301, 1322 392, 1384 392" />
+          <path d="M 1276 459 C 1330 459, 1330 460, 1384 460" />
+          <path d="M 1276 617 C 1338 617, 1322 528, 1384 528" />
+        </g>
+
+        <!-- Top-3 Luminous Mint Lock-in Bezier Curves (Center -> Right, animated 2.50-3.50s) -->
+        <g id="answer-beams-group" stroke-linecap="round">
+          <!-- Outer soft glow paths -->
+          <path id="a-glow-0" d="M 1276 301 C 1338 301, 1322 392, 1384 392" stroke="#34D399" stroke-width="7" opacity="0.26" filter="url(#mint-glow)" />
+          <path id="a-glow-1" d="M 1276 459 C 1330 459, 1330 460, 1384 460" stroke="#34D399" stroke-width="7" opacity="0.26" filter="url(#mint-glow)" />
+          <path id="a-glow-2" d="M 1276 617 C 1338 617, 1322 528, 1384 528" stroke="#34D399" stroke-width="7" opacity="0.26" filter="url(#mint-glow)" />
+
+          <!-- Crisp core signal paths -->
+          <path id="a-beam-0" d="M 1276 301 C 1338 301, 1322 392, 1384 392" stroke="#34D399" stroke-width="3" filter="url(#mint-glow)" />
+          <path id="a-beam-1" d="M 1276 459 C 1330 459, 1330 460, 1384 460" stroke="#34D399" stroke-width="3" filter="url(#mint-glow)" />
+          <path id="a-beam-2" d="M 1276 617 C 1338 617, 1322 528, 1384 528" stroke="#34D399" stroke-width="3" filter="url(#mint-glow)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-rag-vector-search";
+      const vars = window.__variables || {};
+
+      const queryText = vars["query"] || "如何在低延迟场景下优化向量召回精度？";
+      const doc1 = vars["doc-1"] || "HNSW 分层导航索引与 PQ 量化压缩";
+      const doc2 = vars["doc-2"] || "混合检索 BM25 + Dense Rerank 精排";
+      const doc3 = vars["doc-3"] || "语义边界动态 Chunk 切分与重叠窗口";
+      const answerTitle = vars["answer-title"] || "高召回低延迟 RAG 架构方案";
+      const colorMatch = vars["color-match"] || "#34D399";
+
+      function hexToRgb(hex) {
+        const clean = String(hex).replace("#", "").trim();
+        if (clean.length === 6) {
+          const r = parseInt(clean.slice(0, 2), 16);
+          const g = parseInt(clean.slice(2, 4), 16);
+          const b = parseInt(clean.slice(4, 6), 16);
+          if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+            return r + ", " + g + ", " + b;
+          }
+        }
+        return "52, 211, 153";
+      }
+
+      document.documentElement.style.setProperty("--color-match", colorMatch);
+      document.documentElement.style.setProperty("--color-match-rgb", hexToRgb(colorMatch));
+
+      document.getElementById("query-text").textContent = queryText;
+      document.getElementById("doc-text-0").textContent = doc1;
+      document.getElementById("doc-text-1").textContent = doc2;
+      document.getElementById("doc-text-2").textContent = doc3;
+      document.getElementById("answer-title-el").textContent = answerTitle;
+
+      // Apply custom match color to SVG strokes
+      ["q-beam-0", "q-beam-1", "q-beam-2", "a-beam-0", "a-beam-1", "a-beam-2", "a-glow-0", "a-glow-1", "a-glow-2"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute("stroke", colorMatch);
+      });
+
+      const targetScores = [0.96, 0.91, 0.88, 0.41, 0.22];
+      const scoreState = { s0: 0, s1: 0, s2: 0, s3: 0, s4: 0 };
+      const statusEl = document.getElementById("pipeline-status");
+
+      // Prepare SVG path dash lengths for deterministic stroke-dashoffset choreography
+      function prepPath(id) {
+        const el = document.getElementById(id);
+        const len = el.getTotalLength();
+        el.style.strokeDasharray = len + " " + len;
+        gsap.set(el, { strokeDashoffset: len, opacity: 0 });
+        return { el: el, len: len };
+      }
+
+      const qBeams = [0, 1, 2, 3, 4].map(function (i) { return prepPath("q-beam-" + i); });
+      const aBeams = [0, 1, 2].map(function (i) { return prepPath("a-beam-" + i); });
+      const aGlows = [0, 1, 2].map(function (i) { return prepPath("a-glow-" + i); });
+
+      // Deterministic initial states via gsap.set
+      gsap.set("#lab-masthead", { opacity: 0, y: -14 });
+      gsap.set(["#col-h-1", "#col-h-2", "#col-h-3"], { opacity: 0, y: -10 });
+      gsap.set("#query-card", { opacity: 0, x: -24 });
+      gsap.set("#telemetry-card", { opacity: 0, y: 18 });
+      gsap.set(".v-bar", { scaleY: 0.15 });
+      gsap.set(".chunk-card", { opacity: 0, x: 18 });
+      gsap.set(".chunk-meter-fill", { scaleX: 0 });
+      gsap.set(["#chunk-glow-0", "#chunk-glow-1", "#chunk-glow-2"], { opacity: 0 });
+      gsap.set(["#badge-0", "#badge-1", "#badge-2"], { opacity: 0, scale: 0.78 });
+
+      gsap.set("#answer-card", { opacity: 0.32, x: 24 });
+      gsap.set("#answer-glow-frame", { opacity: 0 });
+      gsap.set("#cite-pills", { opacity: 0, y: -8 });
+      gsap.set("#answer-title-el", { opacity: 0, y: 16 });
+      gsap.set(["#ap-item-0", "#ap-item-1", "#ap-item-2"], { opacity: 0, y: 18 });
+      gsap.set("#answer-footer", { opacity: 0, y: 10 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.30s: Obsidian lab schematic structure locks in
+      tl.to("#lab-masthead", { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.00);
+      tl.to(["#col-h-1", "#col-h-2", "#col-h-3"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.26,
+        stagger: 0.04,
+        ease: "power3.out"
+      }, 0.04);
+      tl.to("#query-card", { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 0.06);
+      tl.to("#telemetry-card", { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 0.10);
+      tl.to(".chunk-card", {
+        opacity: 1,
+        x: 0,
+        duration: 0.26,
+        stagger: 0.03,
+        ease: "power3.out"
+      }, 0.08);
+      tl.to("#answer-card", { x: 0, duration: 0.28, ease: "power3.out" }, 0.12);
+
+      // 0.30 - 1.20s: Query vector encodes & 5 Query Beams fire into the 5 document chunks
+      tl.call(function () { statusEl.textContent = "EMBEDDING · QUERYING"; }, null, 0.30);
+      tl.to(".v-bar", {
+        scaleY: 1,
+        duration: 0.42,
+        stagger: { each: 0.02, from: "center" },
+        ease: "power2.out"
+      }, 0.30);
+
+      qBeams.forEach(function (beam, i) {
+        const startT = 0.34 + i * 0.08;
+        tl.to(beam.el, { opacity: 0.92, duration: 0.08, ease: "none" }, startT);
+        tl.to(beam.el, {
+          strokeDashoffset: 0,
+          duration: 0.54,
+          ease: "power2.inOut"
+        }, startT);
+        // Light up receiving port dot as beam lands
+        tl.to("#port-in-" + i, {
+          borderColor: i < 3 ? colorMatch : "#8FB8AA",
+          backgroundColor: i < 3 ? colorMatch : "#8FB8AA",
+          duration: 0.18,
+          ease: "power2.out"
+        }, startT + 0.44);
+      });
+
+      // 1.20 - 2.20s: Cosine similarity bars race out with live tabular score readouts
+      tl.call(function () { statusEl.textContent = "SCORING COSINE"; }, null, 1.20);
+      targetScores.forEach(function (target, i) {
+        const key = "s" + i;
+        const scoreEl = document.getElementById("score-" + i);
+        const startT = 1.20 + i * 0.06;
+
+        tl.to("#meter-" + i, {
+          scaleX: target,
+          duration: 0.76,
+          ease: "power3.out"
+        }, startT);
+
+        tl.to(scoreState, {
+          [key]: target,
+          duration: 0.76,
+          ease: "power3.out",
+          onUpdate: function () {
+            scoreEl.textContent = scoreState[key].toFixed(2);
+          }
+        }, startT);
+      });
+
+      // 2.50 - 3.80s: Bottom 2 dim to 0.3; Top 3 lock in luminous mint & connect via SVG Bezier curves into Answer Card
+      tl.call(function () { statusEl.textContent = "TOP-K LOCKED · SYNTHESIZING"; }, null, 2.50);
+
+      // Dim bottom 2 low-score chunks to 0.3 and mute their query beams
+      tl.to(["#chunk-3", "#chunk-4"], {
+        opacity: 0.3,
+        duration: 0.46,
+        ease: "power2.inOut"
+      }, 2.50);
+      tl.to([qBeams[3].el, qBeams[4].el], {
+        opacity: 0.16,
+        duration: 0.46,
+        ease: "power2.inOut"
+      }, 2.50);
+
+      // Lock in Top 3 chunks in luminous mint
+      [0, 1, 2].forEach(function (i) {
+        const t = 2.52 + i * 0.07;
+        tl.to("#chunk-glow-" + i, { opacity: 1, duration: 0.36, ease: "power2.out" }, t);
+        tl.to("#score-" + i, { color: colorMatch, duration: 0.28, ease: "power2.out" }, t);
+        tl.to("#badge-" + i, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, t + 0.06);
+        tl.to("#port-out-" + i, {
+          borderColor: colorMatch,
+          backgroundColor: colorMatch,
+          boxShadow: "0 0 12px " + colorMatch,
+          duration: 0.24,
+          ease: "power2.out"
+        }, t + 0.12);
+      });
+
+      // Fire 3 luminous mint SVG Bezier curves from Top-3 chunks into Right Answer Card
+      aBeams.forEach(function (beam, i) {
+        const startT = 2.74 + i * 0.1;
+        tl.to([beam.el, aGlows[i].el], { opacity: 1, duration: 0.08, ease: "none" }, startT);
+        tl.to([beam.el, aGlows[i].el], {
+          strokeDashoffset: 0,
+          duration: 0.56,
+          ease: "power2.inOut"
+        }, startT);
+        tl.to("#ap-" + (i + 1), {
+          borderColor: colorMatch,
+          backgroundColor: colorMatch,
+          boxShadow: "0 0 12px " + colorMatch,
+          duration: 0.22,
+          ease: "power2.out"
+        }, startT + 0.46);
+      });
+
+      // Illuminate Synthesized Answer card & reveal grounded content
+      tl.to("#answer-card", { opacity: 1, duration: 0.42, ease: "power2.out" }, 3.06);
+      tl.to("#answer-glow-frame", { opacity: 1, duration: 0.48, ease: "power2.out" }, 3.12);
+      tl.to("#cite-pills", { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 3.18);
+      tl.to("#answer-title-el", { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 3.22);
+      tl.to(["#ap-item-0", "#ap-item-1", "#ap-item-2"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.36,
+        stagger: 0.11,
+        ease: "power3.out"
+      }, 3.30);
+      tl.to("#answer-footer", { opacity: 1, y: 0, duration: 0.30, ease: "power2.out" }, 3.56);
+      tl.call(function () { statusEl.textContent = "GROUNDED · 3 CITATIONS"; }, null, 3.80);
+
+      // Subtle tactile settle pulse on Answer Title at 3.80s
+      tl.fromTo(
+        "#answer-title-el",
+        { scale: 1.02 },
+        { scale: 1, duration: 0.2, ease: "power2.out", immediateRender: false },
+        3.80
+      );
+
+      // Museum-steady hold 4.00 - 6.00s (exact 6.0s timeline anchor)
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
