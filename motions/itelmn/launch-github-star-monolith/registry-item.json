@@ -1,0 +1,39 @@
+{
+  "name": "launch-github-star-monolith",
+  "type": "hyperframes:block",
+  "title": "开源仓库星标里程碑碑牌",
+  "description": "Linear × Swiss Steel obsidian monolith showcasing a GitHub star milestone with a 10-facet architectural brass SVG star emblem, monumental 190px tabular counter, crisp STARRED brass stamp, and 3-column hairline steel spec bar.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "github",
+    "stars",
+    "milestone",
+    "open-source",
+    "swiss",
+    "linear",
+    "counter"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-github-star-monolith.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

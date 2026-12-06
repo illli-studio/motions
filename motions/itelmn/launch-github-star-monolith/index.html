@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"repo-name","type":"string","label":"仓库名称","default":"heygen/hyperframes"},
+    {"id":"star-count","type":"number","label":"星标数量","default":1280},
+    {"id":"forks-label","type":"string","label":"左栏规格文案","default":"FORKS 142"},
+    {"id":"commits-label","type":"string","label":"中栏规格文案","default":"COMMITS 318"},
+    {"id":"license-label","type":"string","label":"右栏规格文案","default":"MIT LICENSE"},
+    {"id":"color-brass","type":"color","label":"暖黄铜强调色","default":"#EAB308"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开源仓库星标里程碑碑牌 · GitHub Star Monolith</title>
+  <style>
+    :root {
+      --bg-obsidian: #111216;
+      --bg-plinth: #15171D;
+      --steel-grid: rgba(255, 255, 255, 0.06);
+      --steel-rule: rgba(255, 255, 255, 0.13);
+      --steel-bright: rgba(255, 255, 255, 0.24);
+      --color-brass: #EAB308;
+      --ink-white: #F8FAFC;
+      --ink-muted: #94A3B8;
+      --ink-dim: #64748B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--ink-white);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 72% 58% at 32% 46%, rgba(234, 179, 8, 0.075) 0%, rgba(17, 18, 22, 0) 68%),
+        radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, rgba(17, 18, 22, 0) 60%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        var(--bg-obsidian);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* Full-bleed architectural hairline steel grid */
+    .steel-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--steel-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--steel-grid) 1px, transparent 1px);
+      background-size: 96px 96px;
+      pointer-events: none;
+    }
+
+    /* Outer monolith steel plate */
+    .monolith-plate {
+      position: absolute;
+      left: 64px;
+      top: 56px;
+      width: 1792px;
+      height: 968px;
+      background: linear-gradient(180deg, rgba(24, 26, 33, 0.72) 0%, rgba(17, 18, 22, 0.88) 100%);
+      border: 1px solid var(--steel-rule);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Brass precision corner brackets */
+    .corner-bracket {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .corner-bracket.tl {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--color-brass);
+      border-left: 2px solid var(--color-brass);
+    }
+    .corner-bracket.tr {
+      top: -1px;
+      right: -1px;
+      border-top: 2px solid var(--color-brass);
+      border-right: 2px solid var(--color-brass);
+    }
+    .corner-bracket.bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid var(--color-brass);
+      border-left: 2px solid var(--color-brass);
+    }
+    .corner-bracket.br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--color-brass);
+      border-right: 2px solid var(--color-brass);
+    }
+
+    /* Top Steel Header Band */
+    .header-band {
+      position: relative;
+      height: 104px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--steel-rule);
+      flex-shrink: 0;
+    }
+
+    .repo-cluster {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .repo-icon-box {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--steel-bright);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .repo-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-white);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .brass-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--color-brass);
+      box-shadow: 0 0 16px var(--color-brass);
+    }
+
+    /* Central Monolith Arena */
+    .main-arena {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Emblem Chamber */
+    .emblem-chamber {
+      position: relative;
+      width: 640px;
+      height: 100%;
+      border-right: 1px solid var(--steel-rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .emblem-chamber-glow {
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.16) 0%, rgba(234, 179, 8, 0.04) 45%, transparent 72%);
+      pointer-events: none;
+    }
+
+    #star-svg {
+      position: relative;
+      width: 500px;
+      height: 500px;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    /* Right Counter & Stamp Chamber */
+    .counter-chamber {
+      position: relative;
+      flex: 1;
+      padding: 64px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .eyebrow-bar {
+      width: 44px;
+      height: 3px;
+      background: var(--color-brass);
+      transform-origin: left center;
+    }
+
+    .eyebrow-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .counter-stage {
+      position: relative;
+      overflow: hidden;
+      padding: 6px 0;
+    }
+
+    .star-counter {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 190px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-white);
+      white-space: nowrap;
+    }
+
+    /* Precision brass progress rail */
+    .progress-rail-wrap {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-rail-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.55) 0%, var(--color-brass) 100%);
+      transform-origin: left center;
+    }
+
+    /* Crisp STARRED brass stamp row */
+    .stamp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .stamp-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .stamp-ring {
+      position: absolute;
+      inset: -4px;
+      border: 2px solid var(--color-brass);
+      pointer-events: none;
+    }
+
+    .starred-stamp {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 36px 16px 28px;
+      border: 2px solid var(--color-brass);
+      background: rgba(234, 179, 8, 0.12);
+      color: var(--color-brass);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .starred-stamp::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--color-brass);
+    }
+
+    .stamp-star-glyph {
+      font-size: 32px;
+      line-height: 1;
+      color: var(--color-brass);
+    }
+
+    .stamp-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* Bottom 3-Column Hairline Steel Spec Bar */
+    .spec-bar {
+      position: relative;
+      height: 152px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+    }
+
+    .spec-top-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: var(--steel-bright);
+      transform-origin: left center;
+    }
+
+    .spec-col {
+      position: relative;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .spec-divider {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--steel-rule);
+      transform-origin: top center;
+    }
+
+    .spec-content {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .spec-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--color-brass);
+      letter-spacing: 0.06em;
+    }
+
+    .spec-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-white);
+      white-space: nowrap;
+    }
+
+    /* Subtle architectural crosshair ticks on outer canvas */
+    .crosshair {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: var(--ink-muted);
+    }
+    .crosshair::before {
+      left: 8px;
+      top: 0;
+      width: 2px;
+      height: 18px;
+    }
+    .crosshair::after {
+      left: 0;
+      top: 8px;
+      width: 18px;
+      height: 2px;
+    }
+    .crosshair.c1 { left: 22px; top: 20px; }
+    .crosshair.c2 { right: 22px; top: 20px; }
+    .crosshair.c3 { left: 22px; bottom: 20px; }
+    .crosshair.c4 { right: 22px; bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-github-star-monolith"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="scene-monolith" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <div class="steel-grid-bg"></div>
+
+      <div class="crosshair c1"></div>
+      <div class="crosshair c2"></div>
+      <div class="crosshair c3"></div>
+      <div class="crosshair c4"></div>
+
+      <div id="monolith-plate" class="monolith-plate">
+        <div class="corner-bracket tl"></div>
+        <div class="corner-bracket tr"></div>
+        <div class="corner-bracket bl"></div>
+        <div class="corner-bracket br"></div>
+
+        <!-- Top Steel Header Band -->
+        <div class="header-band">
+          <div id="repo-cluster" class="repo-cluster">
+            <div class="repo-icon-box" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 4.5C4 3.67 4.67 3 5.5 3H19V18.5H6.5C5.12 18.5 4 19.62 4 21V4.5Z"
+                  stroke="#F8FAFC"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M4 18.5C4 17.67 4.67 17 5.5 17H19V21H5.5C4.67 21 4 20.33 4 19.5V18.5Z"
+                  stroke="#EAB308"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <path d="M8.5 7.5H15" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="square" />
+              </svg>
+            </div>
+            <div id="repo-name-el" class="repo-name" data-var-text="repo-name">heygen/hyperframes</div>
+          </div>
+
+          <div id="header-meta" class="header-meta">
+            <span class="brass-dot"></span>
+            <span>OPEN SOURCE MILESTONE</span>
+          </div>
+        </div>
+
+        <!-- Central Monolith Arena -->
+        <div class="main-arena">
+          <!-- Left Emblem Chamber -->
+          <div class="emblem-chamber">
+            <div id="emblem-glow" class="emblem-chamber-glow"></div>
+            <svg id="star-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <clipPath id="star-sheen-clip">
+                  <polygon id="star-outline-clip" points="" />
+                </clipPath>
+                <linearGradient id="sheen-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                  <stop offset="45%" stop-color="#FEF9C3" stop-opacity="0.58" />
+                  <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Precision horological calibration rings -->
+              <g id="reticle-layer">
+                <circle
+                  id="outer-ring"
+                  cx="200"
+                  cy="200"
+                  r="182"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.14)"
+                  stroke-width="1.2"
+                />
+                <circle
+                  id="inner-ring"
+                  cx="200"
+                  cy="200"
+                  r="156"
+                  fill="none"
+                  stroke="rgba(234,179,8,0.28)"
+                  stroke-width="1"
+                  stroke-dasharray="4 6"
+                />
+                <!-- Cardinal architectural axis hairlines -->
+                <line x1="200" y1="6" x2="200" y2="38" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                <line x1="200" y1="362" x2="200" y2="394" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                <line x1="6" y1="200" x2="38" y2="200" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                <line x1="362" y1="200" x2="394" y2="200" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                <g id="dial-ticks"></g>
+              </g>
+
+              <!-- Rotating 10-Facet Architectural Star Emblem -->
+              <g id="star-group" transform="translate(200, 200)">
+                <g id="star-facets-fill"></g>
+                <g id="star-facets-wire"></g>
+                <g clip-path="url(#star-sheen-clip)">
+                  <rect
+                    id="star-sheen"
+                    x="-260"
+                    y="-220"
+                    width="110"
+                    height="440"
+                    fill="url(#sheen-grad)"
+                    transform="rotate(24)"
+                  />
+                </g>
+                <circle id="star-core-pin" cx="0" cy="0" r="5" fill="#FEF9C3" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Right Counter & Stamp Chamber -->
+          <div class="counter-chamber">
+            <div id="eyebrow-row" class="eyebrow-row">
+              <div id="eyebrow-bar" class="eyebrow-bar"></div>
+              <div class="eyebrow-text">GITHUB STARS · VERIFIED RECORD</div>
+            </div>
+
+            <div class="counter-stage">
+              <div id="star-counter" class="star-counter">0</div>
+            </div>
+
+            <div id="progress-rail-wrap" class="progress-rail-wrap">
+              <div id="progress-rail-fill" class="progress-rail-fill"></div>
+            </div>
+
+            <div class="stamp-row">
+              <div class="stamp-wrap">
+                <div id="stamp-ring" class="stamp-ring"></div>
+                <div id="starred-stamp" class="starred-stamp">
+                  <span class="stamp-star-glyph">★</span>
+                  <span>STARRED</span>
+                </div>
+              </div>
+              <div id="stamp-caption" class="stamp-caption">COMMUNITY BACKED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 3-Column Hairline Steel Spec Bar -->
+        <div class="spec-bar">
+          <div id="spec-top-rule" class="spec-top-rule"></div>
+
+          <div class="spec-col">
+            <div id="spec-content-0" class="spec-content">
+              <span class="spec-index">01</span>
+              <span id="forks-label-el" class="spec-label" data-var-text="forks-label">FORKS 142</span>
+            </div>
+          </div>
+
+          <div class="spec-col">
+            <div id="spec-div-1" class="spec-divider"></div>
+            <div id="spec-content-1" class="spec-content">
+              <span class="spec-index">02</span>
+              <span id="commits-label-el" class="spec-label" data-var-text="commits-label">COMMITS 318</span>
+            </div>
+          </div>
+
+          <div class="spec-col">
+            <div id="spec-div-2" class="spec-divider"></div>
+            <div id="spec-content-2" class="spec-content">
+              <span class="spec-index">03</span>
+              <span id="license-label-el" class="spec-label" data-var-text="license-label">MIT LICENSE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-github-star-monolith";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      // Apply editable variables safely
+      const brassColor = vars["color-brass"] || "#EAB308";
+      document.documentElement.style.setProperty("--color-brass", brassColor);
+
+      if (typeof vars["repo-name"] === "string" && vars["repo-name"].trim()) {
+        document.getElementById("repo-name-el").textContent = vars["repo-name"];
+      }
+      if (typeof vars["forks-label"] === "string" && vars["forks-label"].trim()) {
+        document.getElementById("forks-label-el").textContent = vars["forks-label"];
+      }
+      if (typeof vars["commits-label"] === "string" && vars["commits-label"].trim()) {
+        document.getElementById("commits-label-el").textContent = vars["commits-label"];
+      }
+      if (typeof vars["license-label"] === "string" && vars["license-label"].trim()) {
+        document.getElementById("license-label-el").textContent = vars["license-label"];
+      }
+
+      const rawStarCount = Number(vars["star-count"]);
+      const targetStars = Number.isFinite(rawStarCount) && rawStarCount >= 0 ? Math.round(rawStarCount) : 1280;
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      // Helper to shade brass hex color slightly for architectural 10-facet lighting
+      function hexToRgb(hex) {
+        const clean = String(hex).replace("#", "").trim();
+        if (clean.length !== 6) return { r: 234, g: 179, b: 8 };
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function mixColor(hex, targetRgb, ratio) {
+        const c = hexToRgb(hex);
+        const r = Math.round(c.r + (targetRgb.r - c.r) * ratio);
+        const g = Math.round(c.g + (targetRgb.g - c.g) * ratio);
+        const b = Math.round(c.b + (targetRgb.b - c.b) * ratio);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // Build 40 precision horological dial ticks
+      const dialTicks = document.getElementById("dial-ticks");
+      for (let i = 0; i < 40; i++) {
+        const deg = i * 9;
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = i % 5 === 0;
+        const r1 = isMajor ? 168 : 174;
+        const r2 = 182;
+        const x1 = 200 + Math.cos(rad) * r1;
+        const y1 = 200 + Math.sin(rad) * r1;
+        const x2 = 200 + Math.cos(rad) * r2;
+        const y2 = 200 + Math.sin(rad) * r2;
+        dialTicks.appendChild(
+          svgEl("line", {
+            x1: x1.toFixed(2),
+            y1: y1.toFixed(2),
+            x2: x2.toFixed(2),
+            y2: y2.toFixed(2),
+            stroke: isMajor ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.12)",
+            "stroke-width": isMajor ? "1.5" : "1"
+          })
+        );
+      }
+
+      // Build 10-facet precision architectural star (centered at 0,0 inside #star-group)
+      const R = 144;
+      const r = 58;
+      const starVerts = [];
+      for (let i = 0; i < 10; i++) {
+        const angle = ((-90 + i * 36) * Math.PI) / 180;
+        const rad = i % 2 === 0 ? R : r;
+        starVerts.push({
+          x: Math.cos(angle) * rad,
+          y: Math.sin(angle) * rad
+        });
+      }
+
+      // Set clipPath polygon for diagonal sheen sweep
+      const outlinePoints = starVerts.map((v) => `${v.x.toFixed(2)},${v.y.toFixed(2)}`).join(" ");
+      document.getElementById("star-outline-clip").setAttribute("points", outlinePoints);
+
+      const facetsFillLayer = document.getElementById("star-facets-fill");
+      const facetsWireLayer = document.getElementById("star-facets-wire");
+      const facetFills = [];
+      const facetWires = [];
+
+      const brassLight = mixColor(brassColor, { r: 254, g: 249, b: 195 }, 0.42);
+      const brassMid = brassColor;
+      const brassDark = mixColor(brassColor, { r: 28, g: 22, b: 12 }, 0.48);
+      const brassShadow = mixColor(brassColor, { r: 17, g: 18, b: 22 }, 0.62);
+
+      for (let i = 0; i < 10; i++) {
+        const v1 = starVerts[i];
+        const v2 = starVerts[(i + 1) % 10];
+        const pts = `0,0 ${v1.x.toFixed(2)},${v1.y.toFixed(2)} ${v2.x.toFixed(2)},${v2.y.toFixed(2)}`;
+
+        // Alternating directional brass facet lighting
+        const fillTone = i % 2 === 0
+          ? (i < 4 ? brassLight : brassMid)
+          : (i < 5 ? brassDark : brassShadow);
+
+        const polyFill = svgEl("polygon", {
+          points: pts,
+          fill: fillTone,
+          stroke: "none"
+        });
+        facetsFillLayer.appendChild(polyFill);
+        facetFills.push(polyFill);
+
+        // Compute exact perimeter for crisp stroke-dashoffset draw
+        const d1 = Math.hypot(v1.x, v1.y);
+        const d2 = Math.hypot(v2.x - v1.x, v2.y - v1.y);
+        const d3 = Math.hypot(v2.x, v2.y);
+        const perim = Math.ceil(d1 + d2 + d3);
+
+        const polyWire = svgEl("polygon", {
+          points: pts,
+          fill: "none",
+          stroke: i % 2 === 0 ? brassLight : "rgba(248, 250, 252, 0.42)",
+          "stroke-width": "1.6",
+          "stroke-linejoin": "miter",
+          "stroke-dasharray": perim,
+          "stroke-dashoffset": perim
+        });
+        facetsWireLayer.appendChild(polyWire);
+        facetWires.push({ el: polyWire, perim });
+      }
+
+      // Prepare outer ring circumference
+      const outerRing = document.getElementById("outer-ring");
+      const outerCirc = Math.ceil(2 * Math.PI * 182);
+      outerRing.setAttribute("stroke-dasharray", String(outerCirc));
+      outerRing.setAttribute("stroke-dashoffset", String(outerCirc));
+
+      // Counter formatting state
+      const counterEl = document.getElementById("star-counter");
+      const counterState = { val: 0 };
+      function formatInt(n) {
+        return Math.round(n).toLocaleString("en-US");
+      }
+
+      // Deterministic initial state via gsap.set
+      gsap.set("#monolith-plate", { opacity: 0.92 });
+      gsap.set(["#repo-cluster", "#header-meta"], { opacity: 0, y: -14 });
+      gsap.set("#inner-ring", { opacity: 0, scale: 0.88, transformOrigin: "200px 200px" });
+      gsap.set("#dial-ticks", { opacity: 0 });
+      gsap.set("#emblem-glow", { opacity: 0, scale: 0.7 });
+      gsap.set("#star-group", { rotation: -48, scale: 0.84, svgOrigin: "0 0" });
+      gsap.set(facetFills, { opacity: 0 });
+      gsap.set("#star-core-pin", { opacity: 0, scale: 0, transformOrigin: "0px 0px" });
+      gsap.set("#star-sheen", { x: -240, opacity: 0 });
+
+      gsap.set("#eyebrow-bar", { scaleX: 0 });
+      gsap.set("#eyebrow-row", { opacity: 0, x: -20 });
+      gsap.set("#star-counter", { opacity: 0, y: 42 });
+      gsap.set("#progress-rail-wrap", { opacity: 0 });
+      gsap.set("#progress-rail-fill", { scaleX: 0 });
+
+      gsap.set("#starred-stamp", { opacity: 0, scale: 1.32, y: -8 });
+      gsap.set("#stamp-ring", { opacity: 0, scale: 0.96 });
+      gsap.set("#stamp-caption", { opacity: 0, x: 18 });
+
+      gsap.set("#spec-top-rule", { scaleX: 0 });
+      gsap.set(["#spec-div-1", "#spec-div-2"], { scaleY: 0 });
+      gsap.set(["#spec-content-0", "#spec-content-1", "#spec-content-2"], { opacity: 0, y: 24 });
+
+      // Master paused timeline (5.5s)
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.05 - 0.55s: Header & plate lock in
+      tl.to("#monolith-plate", { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.02);
+      tl.to(["#repo-cluster", "#header-meta"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 0.08);
+
+      // 0.10 - 1.20s: Architectural 10-facet SVG star rotates & draws its 10 facets
+      tl.to(outerRing, {
+        attr: { "stroke-dashoffset": 0 },
+        duration: 0.85,
+        ease: "power3.inOut"
+      }, 0.10);
+
+      tl.to("#inner-ring", {
+        opacity: 1,
+        scale: 1,
+        duration: 0.65,
+        ease: "power2.out"
+      }, 0.20);
+
+      tl.to("#dial-ticks", {
+        opacity: 1,
+        duration: 0.5,
+        ease: "power2.out"
+      }, 0.25);
+
+      tl.to("#star-group", {
+        rotation: 0,
+        scale: 1,
+        duration: 1.05,
+        ease: "power3.out"
+      }, 0.10);
+
+      // Draw all 10 wireframe facets staggered
+      facetWires.forEach((fw, idx) => {
+        tl.to(fw.el, {
+          attr: { "stroke-dashoffset": 0 },
+          duration: 0.48,
+          ease: "power2.inOut"
+        }, 0.12 + idx * 0.052);
+      });
+
+      // Illuminate 10 metallic brass facets sequentially
+      tl.to(facetFills, {
+        opacity: 1,
+        duration: 0.36,
+        stagger: 0.045,
+        ease: "power2.out"
+      }, 0.58);
+
+      tl.to("#emblem-glow", {
+        opacity: 1,
+        scale: 1,
+        duration: 0.6,
+        ease: "power2.out"
+      }, 0.55);
+
+      tl.to("#star-core-pin", {
+        opacity: 1,
+        scale: 1,
+        duration: 0.3,
+        ease: "back.out(2)"
+      }, 0.92);
+
+      // Specular metallic sheen sweep across the star facets
+      tl.fromTo(
+        "#star-sheen",
+        { x: -240, opacity: 0.9 },
+        { x: 320, opacity: 0, duration: 0.55, ease: "power2.inOut", immediateRender: false },
+        0.95
+      );
+
+      // 0.35 - 2.40s: Eyebrow + Monumental 190px Tabular Counter rolls 0 -> targetStars
+      tl.to("#eyebrow-row", {
+        opacity: 1,
+        x: 0,
+        duration: 0.42,
+        ease: "power3.out"
+      }, 0.32);
+
+      tl.to("#eyebrow-bar", {
+        scaleX: 1,
+        duration: 0.4,
+        ease: "power3.out"
+      }, 0.36);
+
+      tl.to("#star-counter", {
+        opacity: 1,
+        y: 0,
+        duration: 0.48,
+        ease: "power3.out"
+      }, 0.40);
+
+      tl.to("#progress-rail-wrap", {
+        opacity: 1,
+        duration: 0.3,
+        ease: "power2.out"
+      }, 0.42);
+
+      tl.to(counterState, {
+        val: targetStars,
+        duration: 2.0,
+        ease: "power3.out",
+        onUpdate: function () {
+          counterEl.textContent = formatInt(counterState.val);
+        }
+      }, 0.40);
+
+      tl.to("#progress-rail-fill", {
+        scaleX: 1,
+        duration: 2.0,
+        ease: "power3.out"
+      }, 0.40);
+
+      // 2.50s: Crisp ★ STARRED brass stamp locks in with shockwave outline
+      tl.to("#starred-stamp", {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.24,
+        ease: "power4.out"
+      }, 2.50);
+
+      tl.fromTo(
+        "#stamp-ring",
+        { opacity: 0.85, scale: 1 },
+        { opacity: 0, scale: 1.18, duration: 0.42, ease: "power3.out", immediateRender: false },
+        2.54
+      );
+
+      tl.to("#stamp-caption", {
+        opacity: 1,
+        x: 0,
+        duration: 0.36,
+        ease: "power3.out"
+      }, 2.62);
+
+      // 2.80 - 3.40s: Bottom 3-column hairline steel spec bar unfolds cleanly
+      tl.to("#spec-top-rule", {
+        scaleX: 1,
+        duration: 0.42,
+        ease: "power3.inOut"
+      }, 2.80);
+
+      tl.to(["#spec-div-1", "#spec-div-2"], {
+        scaleY: 1,
+        duration: 0.34,
+        stagger: 0.08,
+        ease: "power3.out"
+      }, 2.92);
+
+      tl.to(["#spec-content-0", "#spec-content-1", "#spec-content-2"], {
+        opacity: 1,
+        y: 0,
+        duration: 0.38,
+        stagger: 0.09,
+        ease: "power3.out"
+      }, 2.98);
+
+      // Dead-still museum hold 3.50 - 5.50s (anchor exact 5.5s duration)
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
