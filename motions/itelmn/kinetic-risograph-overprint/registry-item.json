@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-risograph-overprint",
+  "type": "hyperframes:block",
+  "title": "孔版叠印印刷海报 (Japanese Risograph Overprint Poster)",
+  "description": "Japanese Risograph print studio kinetic poster on warm newsprint stock with fluorescent-coral and cobalt-indigo multiply ink plates, crisp SVG registration crosshairs, edge color calibration bars, giant 164px stacked display typography locking into intentional 7px misregistration, and a wiping editorial subline.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.8,
+  "tags": [
+    "kinetic",
+    "typography",
+    "risograph",
+    "overprint",
+    "poster",
+    "print",
+    "editorial"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-risograph-overprint.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

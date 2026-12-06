@@ -1,0 +1,549 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"top-word","type":"string","label":"Top Display Word","default":"打破常规"},
+    {"id":"bottom-word","type":"string","label":"Bottom Display Word","default":"重新定义"},
+    {"id":"subline","type":"string","label":"Editorial Subline","default":"RISOGRAPH EDITION · 可编辑开源动效海报"},
+    {"id":"color-plate-a","type":"color","label":"Coral Ink Plate A","default":"#FF4D4D"},
+    {"id":"color-plate-b","type":"color","label":"Indigo Ink Plate B","default":"#1D4ED8"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>kinetic-risograph-overprint</title>
+    <style>
+      :root {
+        --color-plate-a: #ff4d4d;
+        --color-plate-b: #1d4ed8;
+        --color-paper: #f3ede2;
+        --color-paper-edge: #e8e0d1;
+        --color-ink-black: #1c1917;
+        --color-ink-muted: rgba(28, 25, 23, 0.78);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-paper);
+        font-family: var(--font-sans);
+        color: var(--color-ink-black);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-paper);
+      }
+
+      /* Warm Newsprint Stock with Deterministic Halftone / Paper Tooth */
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background-color: var(--color-paper);
+        background-image:
+          radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px),
+          radial-gradient(
+            ellipse 86% 84% at 50% 48%,
+            rgba(243, 237, 226, 0) 58%,
+            rgba(205, 194, 174, 0.36) 100%
+          );
+        background-size: 12px 12px, 100% 100%;
+      }
+
+      .scene-stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      /* SVG Print Registration Crosshairs & Trim Frame */
+      .print-marks-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      .mark-ink {
+        stroke: var(--color-ink-black);
+        fill: none;
+      }
+
+      /* Edge Color Calibration Step-Wedges */
+      .cal-bar-left,
+      .cal-bar-right {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 15;
+        pointer-events: none;
+      }
+
+      .cal-bar-left {
+        left: 52px;
+      }
+
+      .cal-bar-right {
+        right: 52px;
+      }
+
+      .cal-swatch {
+        width: 24px;
+        height: 36px;
+        border: 1.5px solid rgba(28, 25, 23, 0.25);
+      }
+
+      .cal-swatch-a-100 {
+        background: var(--color-plate-a);
+        opacity: 1;
+      }
+      .cal-swatch-a-70 {
+        background: var(--color-plate-a);
+        opacity: 0.7;
+      }
+      .cal-swatch-a-40 {
+        background: var(--color-plate-a);
+        opacity: 0.4;
+      }
+      .cal-swatch-a-18 {
+        background: var(--color-plate-a);
+        opacity: 0.18;
+      }
+
+      .cal-swatch-b-100 {
+        background: var(--color-plate-b);
+        opacity: 1;
+      }
+      .cal-swatch-b-70 {
+        background: var(--color-plate-b);
+        opacity: 0.7;
+      }
+      .cal-swatch-b-40 {
+        background: var(--color-plate-b);
+        opacity: 0.4;
+      }
+      .cal-swatch-b-18 {
+        background: var(--color-plate-b);
+        opacity: 0.18;
+      }
+
+      .cal-overprint-box {
+        position: relative;
+        width: 24px;
+        height: 44px;
+        margin-top: 8px;
+        border: 1.5px solid rgba(28, 25, 23, 0.35);
+        overflow: hidden;
+      }
+
+      .cal-overprint-a {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 30px;
+        background: var(--color-plate-a);
+        mix-blend-mode: multiply;
+      }
+
+      .cal-overprint-b {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 30px;
+        background: var(--color-plate-b);
+        mix-blend-mode: multiply;
+      }
+
+      /* Print Sheet Inner Margin Border */
+      .sheet-margin {
+        position: absolute;
+        top: 76px;
+        bottom: 76px;
+        left: 112px;
+        right: 112px;
+        border: 2px solid rgba(28, 25, 23, 0.14);
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      /* Center Overprint Poster Composition */
+      .poster-center {
+        position: absolute;
+        top: 76px;
+        bottom: 196px;
+        left: 112px;
+        right: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+      }
+
+      .plate-stack {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Dual Multiply Overprint Ink Plates */
+      .riso-plate {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        mix-blend-mode: multiply;
+        will-change: transform, opacity;
+      }
+
+      .riso-plate-a {
+        color: var(--color-plate-a);
+      }
+
+      .riso-plate-b {
+        color: var(--color-plate-b);
+      }
+
+      /* Risograph Accent Ink Stripes (also overprint in multiply) */
+      .riso-bar-top,
+      .riso-bar-bottom {
+        width: 820px;
+        height: 10px;
+        background: currentColor;
+      }
+
+      .riso-bar-top {
+        margin-bottom: 34px;
+      }
+
+      .riso-bar-bottom {
+        margin-top: 34px;
+      }
+
+      .display-word {
+        font-family: var(--font-sans);
+        font-size: 164px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: 0.1em;
+        padding-left: 0.1em;
+        white-space: nowrap;
+      }
+
+      .display-word-top {
+        margin-bottom: 10px;
+      }
+
+      /* Bottom Editorial Subline Rail */
+      .subline-bar {
+        position: absolute;
+        left: 148px;
+        right: 148px;
+        bottom: 108px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        z-index: 16;
+      }
+
+      .subline-rule {
+        width: 100%;
+        height: 2px;
+        background: var(--color-ink-black);
+      }
+
+      .subline-wipe {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .subline-text {
+        font-family: var(--font-mono);
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: var(--color-ink-black);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="kinetic-risograph-overprint"
+      data-start="0"
+      data-duration="4.8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="4.8"></div>
+
+      <div id="scene-stage" class="scene-stage">
+        <div id="sheet-margin" class="sheet-margin"></div>
+
+        <!-- Edge Color Calibration Bars -->
+        <div id="cal-bar-left" class="cal-bar-left">
+          <div class="cal-swatch cal-swatch-a-100"></div>
+          <div class="cal-swatch cal-swatch-a-70"></div>
+          <div class="cal-swatch cal-swatch-a-40"></div>
+          <div class="cal-swatch cal-swatch-a-18"></div>
+          <div class="cal-overprint-box">
+            <div class="cal-overprint-a"></div>
+            <div class="cal-overprint-b"></div>
+          </div>
+        </div>
+
+        <div id="cal-bar-right" class="cal-bar-right">
+          <div class="cal-swatch cal-swatch-b-100"></div>
+          <div class="cal-swatch cal-swatch-b-70"></div>
+          <div class="cal-swatch cal-swatch-b-40"></div>
+          <div class="cal-swatch cal-swatch-b-18"></div>
+          <div class="cal-overprint-box">
+            <div class="cal-overprint-a"></div>
+            <div class="cal-overprint-b"></div>
+          </div>
+        </div>
+
+        <!-- Crisp SVG Registration Crosshairs & Crop Marks -->
+        <svg
+          id="print-marks-svg"
+          class="print-marks-svg"
+          viewBox="0 0 1920 1080"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Top-Left Registration Crosshair -->
+          <g transform="translate(64, 64)">
+            <circle class="mark-ink" cx="0" cy="0" r="14" stroke-width="2" />
+            <circle class="mark-ink" cx="0" cy="0" r="4" stroke-width="1.5" />
+            <line class="mark-ink" x1="-26" y1="0" x2="26" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-26" x2="0" y2="26" stroke-width="1.5" />
+          </g>
+
+          <!-- Top-Right Registration Crosshair -->
+          <g transform="translate(1856, 64)">
+            <circle class="mark-ink" cx="0" cy="0" r="14" stroke-width="2" />
+            <circle class="mark-ink" cx="0" cy="0" r="4" stroke-width="1.5" />
+            <line class="mark-ink" x1="-26" y1="0" x2="26" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-26" x2="0" y2="26" stroke-width="1.5" />
+          </g>
+
+          <!-- Bottom-Left Registration Crosshair -->
+          <g transform="translate(64, 1016)">
+            <circle class="mark-ink" cx="0" cy="0" r="14" stroke-width="2" />
+            <circle class="mark-ink" cx="0" cy="0" r="4" stroke-width="1.5" />
+            <line class="mark-ink" x1="-26" y1="0" x2="26" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-26" x2="0" y2="26" stroke-width="1.5" />
+          </g>
+
+          <!-- Bottom-Right Registration Crosshair -->
+          <g transform="translate(1856, 1016)">
+            <circle class="mark-ink" cx="0" cy="0" r="14" stroke-width="2" />
+            <circle class="mark-ink" cx="0" cy="0" r="4" stroke-width="1.5" />
+            <line class="mark-ink" x1="-26" y1="0" x2="26" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-26" x2="0" y2="26" stroke-width="1.5" />
+          </g>
+
+          <!-- Top & Bottom Center Registration Targets -->
+          <g transform="translate(960, 44)">
+            <circle class="mark-ink" cx="0" cy="0" r="10" stroke-width="1.5" />
+            <line class="mark-ink" x1="-22" y1="0" x2="22" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-16" x2="0" y2="16" stroke-width="1.5" />
+          </g>
+          <g transform="translate(960, 1036)">
+            <circle class="mark-ink" cx="0" cy="0" r="10" stroke-width="1.5" />
+            <line class="mark-ink" x1="-22" y1="0" x2="22" y2="0" stroke-width="1.5" />
+            <line class="mark-ink" x1="0" y1="-16" x2="0" y2="16" stroke-width="1.5" />
+          </g>
+
+          <!-- Corner Trim Crop Lines -->
+          <path class="mark-ink" d="M 112 36 L 112 64 M 1808 36 L 1808 64" stroke-width="1.5" />
+          <path class="mark-ink" d="M 112 1016 L 112 1044 M 1808 1016 L 1808 1044" stroke-width="1.5" />
+        </svg>
+
+        <!-- Dual Overprinted Risograph Display Type Plates -->
+        <div class="poster-center">
+          <div class="plate-stack">
+            <!-- Plate A: Fluorescent Coral (#FF4D4D) -->
+            <div id="plate-a" class="riso-plate riso-plate-a">
+              <div class="riso-bar-top"></div>
+              <div class="display-word display-word-top" data-var-text="top-word">打破常规</div>
+              <div class="display-word" data-var-text="bottom-word">重新定义</div>
+              <div class="riso-bar-bottom"></div>
+            </div>
+
+            <!-- Plate B: Cobalt Indigo (#1D4ED8) -->
+            <div id="plate-b" class="riso-plate riso-plate-b">
+              <div class="riso-bar-top"></div>
+              <div class="display-word display-word-top" data-var-text="top-word">打破常规</div>
+              <div class="display-word" data-var-text="bottom-word">重新定义</div>
+              <div class="riso-bar-bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Editorial Subline -->
+        <div class="subline-bar">
+          <div id="subline-rule" class="subline-rule"></div>
+          <div id="subline-wipe" class="subline-wipe">
+            <p id="subline-text" class="subline-text" data-var-text="subline">
+              RISOGRAPH EDITION · 可编辑开源动效海报
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside timeline: clean warm newsprint stock with poised print marks
+        gsap.set('#sheet-margin', { opacity: 0.35 });
+        gsap.set('#print-marks-svg', { opacity: 0.25 });
+        gsap.set('#cal-bar-left', { x: -32, opacity: 0 });
+        gsap.set('#cal-bar-right', { x: 32, opacity: 0 });
+
+        // Opposite horizontal offsets for Coral (Plate A) & Indigo (Plate B)
+        gsap.set('#plate-a', {
+          x: -220,
+          y: -18,
+          opacity: 0,
+          scale: 1,
+          transformOrigin: 'center center'
+        });
+        gsap.set('#plate-b', {
+          x: 220,
+          y: 18,
+          opacity: 0,
+          scale: 1,
+          transformOrigin: 'center center'
+        });
+
+        gsap.set('#subline-rule', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#subline-wipe', { clipPath: 'inset(0 100% 0 0)' });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.08s - 0.65s: Registration crosshairs, margin, and ink calibration bars lock onto sheet
+        tl.fromTo(
+          '#sheet-margin',
+          { opacity: 0.35 },
+          { opacity: 1, duration: 0.45, ease: 'power2.out' },
+          0.08
+        );
+        tl.fromTo(
+          '#print-marks-svg',
+          { opacity: 0.25 },
+          { opacity: 0.92, duration: 0.45, ease: 'power2.out' },
+          0.08
+        );
+        tl.fromTo(
+          '#cal-bar-left',
+          { x: -32, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          0.14
+        );
+        tl.fromTo(
+          '#cal-bar-right',
+          { x: 32, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+          0.14
+        );
+
+        // 0.30s - 1.68s: Coral & Cobalt-Indigo plates slide in from opposite horizontal offsets
+        tl.fromTo(
+          '#plate-a',
+          { x: -220, y: -18, opacity: 0 },
+          { x: -16, y: -6, opacity: 1, duration: 1.38, ease: 'power3.out' },
+          0.3
+        );
+        tl.fromTo(
+          '#plate-b',
+          { x: 220, y: 18, opacity: 0 },
+          { x: 16, y: 6, opacity: 1, duration: 1.38, ease: 'power3.out' },
+          0.3
+        );
+
+        // 1.68s - 2.02s: Tactile stamp punch & snap into intentional 7px riso misregistration lock
+        // Plate A locks at (-3.5px, -3.5px), Plate B locks at (+3.5px, +3.5px) => exact 7px offset
+        tl.fromTo(
+          '#plate-a',
+          { x: -16, y: -6, scale: 1 },
+          { x: -3.5, y: -3.5, scale: 1.022, duration: 0.14, ease: 'power4.in', immediateRender: false },
+          1.68
+        );
+        tl.fromTo(
+          '#plate-b',
+          { x: 16, y: 6, scale: 1 },
+          { x: 3.5, y: 3.5, scale: 1.022, duration: 0.14, ease: 'power4.in', immediateRender: false },
+          1.68
+        );
+        tl.fromTo(
+          '#plate-a',
+          { scale: 1.022 },
+          { scale: 1, duration: 0.2, ease: 'power3.out', immediateRender: false },
+          1.82
+        );
+        tl.fromTo(
+          '#plate-b',
+          { scale: 1.022 },
+          { scale: 1, duration: 0.2, ease: 'power3.out', immediateRender: false },
+          1.82
+        );
+
+        // 1.98s - 2.78s: Bottom editorial rule & subline wipe cleanly left-to-right
+        tl.fromTo(
+          '#subline-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.58, ease: 'power3.inOut' },
+          1.98
+        );
+        tl.fromTo(
+          '#subline-wipe',
+          { clipPath: 'inset(0 100% 0 0)' },
+          { clipPath: 'inset(0 0% 0 0)', duration: 0.68, ease: 'power3.out' },
+          2.1
+        );
+
+        // Clean print-studio hold from 2.80s to 4.80s
+        tl.to({}, { duration: 0.01 }, 4.79);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['kinetic-risograph-overprint'] = tl;
+      })();
+    </script>
+  </body>
+</html>
