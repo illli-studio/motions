@@ -1,0 +1,448 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"ribbon-top","type":"string","label":"Top Yellow Ribbon Text","default":"HYPERFRAMES · MOTION SYSTEM · OPEN SOURCE · STUDIO GRADE ·"},
+    {"id":"ribbon-bottom","type":"string","label":"Bottom Ivory Ribbon Text","default":"ZERO BARRIER · CODE TO VIDEO · DETERMINISTIC RENDER ·"},
+    {"id":"center-title","type":"string","label":"Center Plate Title","default":"100 套开源模板"},
+    {"id":"center-sub","type":"string","label":"Center Plate Subtitle","default":"下载即用 · 文本配色一键修改"},
+    {"id":"color-accent","type":"color","label":"Signal Yellow Accent","default":"#FACC15"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>kinetic-marquee-ribbon</title>
+    <style>
+      :root {
+        --color-accent: #facc15;
+        --color-basalt: #121214;
+        --color-obsidian: #0b0b0d;
+        --color-ivory: #f5f5f0;
+        --color-ink: #111111;
+        --color-grid: rgba(245, 245, 240, 0.055);
+        --color-frame: rgba(245, 245, 240, 0.16);
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--color-basalt);
+        color: var(--color-ivory);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-basalt);
+      }
+
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--color-basalt);
+      }
+
+      /* Subtle architectural basalt grid */
+      .basalt-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+        background-size: 120px 120px;
+        pointer-events: none;
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Perimeter industrial frame markers */
+      .perimeter-frame {
+        position: absolute;
+        inset: 40px;
+        border: 1px solid var(--color-frame);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .corner-tick {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-color: var(--color-ivory);
+        border-style: solid;
+        z-index: 5;
+      }
+
+      .corner-tl {
+        top: 40px;
+        left: 40px;
+        border-width: 3px 0 0 3px;
+      }
+
+      .corner-tr {
+        top: 40px;
+        right: 40px;
+        border-width: 3px 3px 0 0;
+      }
+
+      .corner-bl {
+        bottom: 40px;
+        left: 40px;
+        border-width: 0 0 3px 3px;
+      }
+
+      .corner-br {
+        bottom: 40px;
+        right: 40px;
+        border-width: 0 3px 3px 0;
+      }
+
+      /* Angled Kinetic Ribbons */
+      .ribbon-band {
+        position: absolute;
+        left: -340px;
+        width: 2600px;
+        height: 118px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        will-change: transform;
+      }
+
+      .ribbon-top-band {
+        top: 230px;
+        background: var(--color-accent);
+        border-top: 3px solid var(--color-obsidian);
+        border-bottom: 3px solid var(--color-obsidian);
+        transform: rotate(-6deg);
+        z-index: 10;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      }
+
+      .ribbon-bottom-band {
+        bottom: 210px;
+        background: var(--color-ivory);
+        border-top: 3px solid var(--color-obsidian);
+        border-bottom: 3px solid var(--color-obsidian);
+        transform: rotate(4deg);
+        z-index: 11;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      }
+
+      .ribbon-track {
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        will-change: transform;
+      }
+
+      .ribbon-seg {
+        display: inline-block;
+        padding-right: 28px;
+        font-family: var(--font-sans);
+        font-size: 46px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        text-transform: uppercase;
+        user-select: none;
+      }
+
+      .ribbon-seg-dark {
+        color: var(--color-ink);
+      }
+
+      .ribbon-seg-outline {
+        color: transparent;
+        -webkit-text-stroke: 2px var(--color-ink);
+      }
+
+      /* Central Stark Architectural Obsidian / Ivory Title Plate */
+      .plate-anchor {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 25;
+      }
+
+      .plate-wrapper {
+        position: relative;
+        width: 1080px;
+      }
+
+      .plate-offset-shadow {
+        position: absolute;
+        inset: 0;
+        background: var(--color-accent);
+        z-index: 1;
+      }
+
+      .plate-card {
+        position: relative;
+        z-index: 2;
+        background: var(--color-obsidian);
+        border: 3px solid var(--color-ivory);
+        overflow: hidden;
+      }
+
+      .plate-header {
+        height: 68px;
+        background: var(--color-ivory);
+        color: var(--color-ink);
+        padding: 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid var(--color-obsidian);
+      }
+
+      .plate-header-label {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--color-ink);
+      }
+
+      .plate-header-bars {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .ph-bar-1 {
+        width: 36px;
+        height: 18px;
+        background: var(--color-ink);
+      }
+
+      .ph-bar-2 {
+        width: 14px;
+        height: 18px;
+        background: var(--color-ink);
+      }
+
+      .ph-bar-3 {
+        width: 6px;
+        height: 18px;
+        background: var(--color-ink);
+      }
+
+      .plate-body {
+        padding: 58px 64px 62px 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .title-mask {
+        overflow: hidden;
+        padding: 4px 0 10px 0;
+      }
+
+      .center-title {
+        font-family: var(--font-sans);
+        font-size: 104px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--color-ivory);
+      }
+
+      .plate-rule {
+        width: 100%;
+        max-width: 780px;
+        height: 4px;
+        background: var(--color-accent);
+        margin: 30px 0 28px 0;
+      }
+
+      .center-sub {
+        font-family: var(--font-mono);
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+        color: var(--color-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="kinetic-marquee-ribbon"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene-bg" class="clip scene-bg" data-start="0" data-duration="5"></div>
+      <div class="basalt-grid"></div>
+
+      <div class="stage">
+        <!-- Subtle Industrial Perimeter Frame -->
+        <div id="perimeter-frame" class="perimeter-frame"></div>
+        <div class="corner-tick corner-tl"></div>
+        <div class="corner-tick corner-tr"></div>
+        <div class="corner-tick corner-bl"></div>
+        <div class="corner-tick corner-br"></div>
+
+        <!-- Top Signal-Yellow Angled Ribbon (-6deg) -->
+        <div id="ribbon-top-band" class="ribbon-band ribbon-top-band">
+          <div id="ribbon-top-track" class="ribbon-track">
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-top">HYPERFRAMES · MOTION SYSTEM · OPEN SOURCE · STUDIO GRADE ·</span>
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-top">HYPERFRAMES · MOTION SYSTEM · OPEN SOURCE · STUDIO GRADE ·</span>
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-top">HYPERFRAMES · MOTION SYSTEM · OPEN SOURCE · STUDIO GRADE ·</span>
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-top">HYPERFRAMES · MOTION SYSTEM · OPEN SOURCE · STUDIO GRADE ·</span>
+          </div>
+        </div>
+
+        <!-- Bottom Crisp-Ivory Angled Ribbon (+4deg, Alternating Solid & Outlined) -->
+        <div id="ribbon-bottom-band" class="ribbon-band ribbon-bottom-band">
+          <div id="ribbon-bottom-track" class="ribbon-track">
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-bottom">ZERO BARRIER · CODE TO VIDEO · DETERMINISTIC RENDER ·</span>
+            <span class="ribbon-seg ribbon-seg-outline" data-var-text="ribbon-bottom">ZERO BARRIER · CODE TO VIDEO · DETERMINISTIC RENDER ·</span>
+            <span class="ribbon-seg ribbon-seg-dark" data-var-text="ribbon-bottom">ZERO BARRIER · CODE TO VIDEO · DETERMINISTIC RENDER ·</span>
+            <span class="ribbon-seg ribbon-seg-outline" data-var-text="ribbon-bottom">ZERO BARRIER · CODE TO VIDEO · DETERMINISTIC RENDER ·</span>
+          </div>
+        </div>
+
+        <!-- Central Stark Architectural Obsidian / Ivory Title Plate -->
+        <div class="plate-anchor">
+          <div id="plate-wrapper" class="plate-wrapper">
+            <div id="plate-offset-shadow" class="plate-offset-shadow"></div>
+            <div id="plate-card" class="plate-card">
+              <div class="plate-header">
+                <span class="plate-header-label">KINETIC TAPE // 08</span>
+                <div class="plate-header-bars">
+                  <span class="ph-bar-1"></span>
+                  <span class="ph-bar-2"></span>
+                  <span class="ph-bar-3"></span>
+                </div>
+              </div>
+              <div class="plate-body">
+                <div class="title-mask">
+                  <h1 id="center-title" class="center-title" data-var-text="center-title">100 套开源模板</h1>
+                </div>
+                <div id="plate-rule" class="plate-rule"></div>
+                <p id="center-sub" class="center-sub" data-var-text="center-sub">下载即用 · 文本配色一键修改</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        // Initial states outside timeline
+        gsap.set('#ribbon-top-band', { scaleY: 0, rotation: -6, transformOrigin: 'center center' });
+        gsap.set('#ribbon-bottom-band', { scaleY: 0, rotation: 4, transformOrigin: 'center center' });
+
+        gsap.set('#ribbon-top-track', { x: 0 });
+        gsap.set('#ribbon-bottom-track', { x: -1360 });
+
+        gsap.set('#plate-wrapper', { scale: 1.24, y: -84, opacity: 0, transformOrigin: 'center center' });
+        gsap.set('#plate-offset-shadow', { x: 0, y: 0 });
+        gsap.set('#center-title', { yPercent: 108, opacity: 0 });
+        gsap.set('#plate-rule', { scaleX: 0, transformOrigin: 'center center' });
+        gsap.set('#center-sub', { y: 24, opacity: 0 });
+
+        var tl = gsap.timeline({ paused: true });
+
+        // 0.00s - 5.00s: Deterministic counter-scrolling across entire timeline
+        tl.fromTo(
+          '#ribbon-top-track',
+          { x: 0 },
+          { x: -1280, duration: 5.0, ease: 'none' },
+          0.0
+        );
+        tl.fromTo(
+          '#ribbon-bottom-track',
+          { x: -1360 },
+          { x: -80, duration: 5.0, ease: 'none' },
+          0.0
+        );
+
+        // 0.00s - 0.55s: Industrial tape bands snap open cleanly
+        tl.fromTo(
+          '#ribbon-top-band',
+          { scaleY: 0 },
+          { scaleY: 1, duration: 0.48, ease: 'power4.out' },
+          0.02
+        );
+        tl.fromTo(
+          '#ribbon-bottom-band',
+          { scaleY: 0 },
+          { scaleY: 1, duration: 0.48, ease: 'power4.out' },
+          0.1
+        );
+
+        // 0.80s - 1.48s: Central stark obsidian/ivory plate slams down
+        tl.fromTo(
+          '#plate-wrapper',
+          { scale: 1.24, y: -84, opacity: 0 },
+          { scale: 1, y: 0, opacity: 1, duration: 0.62, ease: 'power4.out' },
+          0.8
+        );
+        tl.fromTo(
+          '#plate-offset-shadow',
+          { x: 0, y: 0 },
+          { x: 16, y: 16, duration: 0.42, ease: 'power3.out' },
+          1.08
+        );
+
+        // 1.16s - 2.18s: Title, accent divider rule, and subtitle punch in
+        tl.fromTo(
+          '#center-title',
+          { yPercent: 108, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.58, ease: 'power4.out' },
+          1.16
+        );
+        tl.fromTo(
+          '#plate-rule',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.44, ease: 'expo.out' },
+          1.46
+        );
+        tl.fromTo(
+          '#center-sub',
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
+          1.62
+        );
+
+        // Plate holds cleanly 2.20s - 5.00s while ribbons keep counter-scrolling
+        tl.to({}, { duration: 0.01 }, 4.99);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['kinetic-marquee-ribbon'] = tl;
+      })();
+    </script>
+  </body>
+</html>

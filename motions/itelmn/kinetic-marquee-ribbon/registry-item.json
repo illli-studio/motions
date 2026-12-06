@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-marquee-ribbon",
+  "type": "hyperframes:block",
+  "title": "工业风斜切跑马灯标题 (Industrial Marquee Ribbon)",
+  "description": "High-fashion industrial tape typography on matte basalt canvas with two counter-scrolling angled kinetic ribbons (signal yellow and solid/outlined ivory) and a central obsidian/ivory architectural title plate slam.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5,
+  "tags": [
+    "kinetic",
+    "marquee",
+    "ribbon",
+    "industrial",
+    "typography",
+    "title-card",
+    "brutalist"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-marquee-ribbon.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
