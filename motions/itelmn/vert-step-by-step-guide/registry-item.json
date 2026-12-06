@@ -1,0 +1,39 @@
+{
+  "name": "vert-step-by-step-guide",
+  "type": "hyperframes:block",
+  "title": "竖屏蓝图分步教程流",
+  "description": "Prussian Blueprint 9:16 vertical step-by-step workflow on deep navy drafting grid with chalk-yellow timeline rail, 3 architectural numbered blocks, and animated SVG vertical connectors.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 5.8,
+  "tags": [
+    "vertical",
+    "9:16",
+    "blueprint",
+    "steps",
+    "tutorial",
+    "workflow",
+    "guide",
+    "shorts"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-step-by-step-guide.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"顶部主标题","default":"3 步做出电影级动效"},
+    {"id":"step-1","type":"string","label":"步骤 01 文案","default":"挑选心仪模板 · 覆盖 10 大场景"},
+    {"id":"step-2","type":"string","label":"步骤 02 文案","default":"修改文案与配色 · 无需写代码"},
+    {"id":"step-3","type":"string","label":"步骤 03 文案","default":"导出高清成片 · 帧级精准不掉帧"},
+    {"id":"footer-tip","type":"string","label":"底部提示标签","default":"BLUEPRINT // 收藏备用"},
+    {"id":"color-accent","type":"color","label":"强调色","default":"#FDE047"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏蓝图分步教程流 · Vertical Step-by-Step Guide</title>
+  <style>
+    :root {
+      --color-accent: #FDE047;
+      --bg-blueprint: #0D2647;
+      --surface-block: rgba(16, 46, 86, 0.86);
+      --ink-white: #F8FAFC;
+      --ink-muted: #93C5FD;
+      --line-subtle: rgba(255, 255, 255, 0.22);
+      --grid-minor: rgba(255, 255, 255, 0.055);
+      --grid-major: rgba(255, 255, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-blueprint);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink-white);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-blueprint);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 160px 68px 240px 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-blueprint);
+      background-image:
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 160px 160px, 160px 160px, 40px 40px, 40px 40px;
+    }
+
+    /* Blueprint frame registration corners */
+    .bp-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+    }
+
+    .bp-tl {
+      top: 120px;
+      left: 68px;
+      border-top: 2px solid var(--color-accent);
+      border-left: 2px solid var(--color-accent);
+    }
+
+    .bp-tr {
+      top: 120px;
+      right: 68px;
+      border-top: 2px solid var(--color-accent);
+      border-right: 2px solid var(--color-accent);
+    }
+
+    .bp-bl {
+      bottom: 200px;
+      left: 68px;
+      border-bottom: 2px solid var(--color-accent);
+      border-left: 2px solid var(--color-accent);
+    }
+
+    .bp-br {
+      bottom: 200px;
+      right: 68px;
+      border-bottom: 2px solid var(--color-accent);
+      border-right: 2px solid var(--color-accent);
+    }
+
+    /* 1. Header Blueprint Title */
+    .header-block {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+    }
+
+    .meta-scale {
+      color: var(--ink-muted);
+    }
+
+    .hero-title {
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink-white);
+    }
+
+    .title-rule {
+      width: 100%;
+      height: 3px;
+      background: var(--line-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-rule-fill {
+      width: 340px;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    /* 2. Vertical Timeline Flow Area */
+    .flow-stage {
+      position: relative;
+      flex: 1;
+      margin: 48px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Exact vertical SVG rail running behind the 3 step nodes */
+    .rail-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 104px;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .step-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: stretch;
+      gap: 36px;
+      min-height: 248px;
+    }
+
+    .node-col {
+      width: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-node {
+      width: 96px;
+      height: 96px;
+      background: var(--bg-blueprint);
+      border: 3px solid var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--color-accent);
+      position: relative;
+      box-shadow: 0 0 0 8px var(--bg-blueprint);
+    }
+
+    .step-node::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(253, 224, 71, 0.45);
+      pointer-events: none;
+    }
+
+    .step-card {
+      flex: 1;
+      position: relative;
+      background: var(--surface-block);
+      border: 2px solid var(--line-subtle);
+      border-left: 6px solid var(--color-accent);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .card-tick-tr {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 18px;
+      height: 18px;
+      border-top: 3px solid var(--color-accent);
+      border-right: 3px solid var(--color-accent);
+    }
+
+    .card-tick-br {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 18px;
+      height: 18px;
+      border-bottom: 3px solid var(--color-accent);
+      border-right: 3px solid var(--color-accent);
+    }
+
+    .step-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+    }
+
+    .step-body {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+      color: var(--ink-white);
+    }
+
+    /* 3. Bottom Blueprint Footer Tip */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 34px;
+      border: 2px solid var(--color-accent);
+      background: rgba(13, 38, 71, 0.92);
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-square {
+      width: 22px;
+      height: 22px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .footer-tip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--color-accent);
+    }
+
+    .footer-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-step-by-step-guide"
+    data-start="0"
+    data-duration="5.8"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="blueprint-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.8"
+      data-track-index="0"
+    >
+      <div class="bp-corner bp-tl"></div>
+      <div class="bp-corner bp-tr"></div>
+      <div class="bp-corner bp-bl"></div>
+      <div class="bp-corner bp-br"></div>
+
+      <!-- Header -->
+      <div id="header-block" class="header-block">
+        <div id="header-meta" class="header-meta">
+          <span>WORKFLOW // 03 STEPS</span>
+          <span class="meta-scale">GRID 40PX</span>
+        </div>
+        <h1 id="hero-title" class="hero-title" data-var-text="title">3 步做出电影级动效</h1>
+        <div class="title-rule">
+          <div id="title-rule-fill" class="title-rule-fill"></div>
+        </div>
+      </div>
+
+      <!-- Vertical Timeline & 3 Architectural Step Blocks -->
+      <div id="flow-stage" class="flow-stage">
+        <svg class="rail-svg" viewBox="0 0 104 960" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Subtle dashed blueprint guide track -->
+          <line
+            id="rail-guide"
+            x1="52"
+            y1="124"
+            x2="52"
+            y2="836"
+            stroke="rgba(255, 255, 255, 0.24)"
+            stroke-width="3"
+            stroke-dasharray="10 10"
+          />
+          <!-- Animated chalk-yellow connector 01 -> 02 -->
+          <line
+            id="conn-1-2"
+            x1="52"
+            y1="172"
+            x2="52"
+            y2="432"
+            stroke="var(--color-accent)"
+            stroke-width="5"
+            stroke-linecap="square"
+            stroke-dasharray="260"
+            stroke-dashoffset="260"
+          />
+          <!-- Animated chalk-yellow connector 02 -> 03 -->
+          <line
+            id="conn-2-3"
+            x1="52"
+            y1="528"
+            x2="52"
+            y2="788"
+            stroke="var(--color-accent)"
+            stroke-width="5"
+            stroke-linecap="square"
+            stroke-dasharray="260"
+            stroke-dashoffset="260"
+          />
+        </svg>
+
+        <!-- Step 01 -->
+        <div id="step-row-1" class="step-row">
+          <div class="node-col">
+            <div id="node-1" class="step-node">01</div>
+          </div>
+          <div id="card-1" class="step-card">
+            <div class="card-tick-tr"></div>
+            <div class="card-tick-br"></div>
+            <div class="step-tag">STEP 01 // SELECT</div>
+            <div class="step-body" data-var-text="step-1">挑选心仪模板 · 覆盖 10 大场景</div>
+          </div>
+        </div>
+
+        <!-- Step 02 -->
+        <div id="step-row-2" class="step-row">
+          <div class="node-col">
+            <div id="node-2" class="step-node">02</div>
+          </div>
+          <div id="card-2" class="step-card">
+            <div class="card-tick-tr"></div>
+            <div class="card-tick-br"></div>
+            <div class="step-tag">STEP 02 // CUSTOMIZE</div>
+            <div class="step-body" data-var-text="step-2">修改文案与配色 · 无需写代码</div>
+          </div>
+        </div>
+
+        <!-- Step 03 -->
+        <div id="step-row-3" class="step-row">
+          <div class="node-col">
+            <div id="node-3" class="step-node">03</div>
+          </div>
+          <div id="card-3" class="step-card">
+            <div class="card-tick-tr"></div>
+            <div class="card-tick-br"></div>
+            <div class="step-tag">STEP 03 // EXPORT</div>
+            <div class="step-body" data-var-text="step-3">导出高清成片 · 帧级精准不掉帧</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Blueprint Tip -->
+      <div id="footer-bar" class="footer-bar">
+        <div class="footer-left">
+          <span class="footer-square"></span>
+          <span id="footer-tip" class="footer-tip" data-var-text="footer-tip">BLUEPRINT // 收藏备用</span>
+        </div>
+        <span class="footer-code">9:16 · 30FPS</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-step-by-step-guide";
+
+      // Initial deterministic states outside timeline
+      gsap.set(".bp-corner", { opacity: 0, scale: 0.7 });
+      gsap.set("#header-meta", { opacity: 0, y: 16 });
+      gsap.set("#hero-title", { opacity: 0, y: 26 });
+      gsap.set("#title-rule-fill", { scaleX: 0 });
+      gsap.set("#rail-guide", { opacity: 0 });
+
+      gsap.set("#conn-1-2", { attr: { "stroke-dashoffset": 260 } });
+      gsap.set("#conn-2-3", { attr: { "stroke-dashoffset": 260 } });
+
+      gsap.set(["#node-1", "#node-2", "#node-3"], { opacity: 0, scale: 0.72 });
+      gsap.set(["#card-1", "#card-2", "#card-3"], { opacity: 0, x: 42 });
+      gsap.set("#footer-bar", { opacity: 0, y: 24 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.55s: Blueprint frame & title lock in
+      tl.fromTo(
+        ".bp-corner",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.35, stagger: 0.04, ease: "power3.out", immediateRender: false },
+        0.0
+      );
+      tl.fromTo(
+        "#header-meta",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", immediateRender: false },
+        0.04
+      );
+      tl.fromTo(
+        "#hero-title",
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false },
+        0.1
+      );
+      tl.fromTo(
+        "#title-rule-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.45, ease: "power3.inOut", immediateRender: false },
+        0.22
+      );
+      tl.fromTo(
+        "#rail-guide",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power1.out", immediateRender: false },
+        0.28
+      );
+
+      // 0.30 - 0.95s: Step 01 node & block illuminate
+      tl.fromTo(
+        "#node-1",
+        { opacity: 0, scale: 0.72 },
+        { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)", immediateRender: false },
+        0.34
+      );
+      tl.fromTo(
+        "#card-1",
+        { opacity: 0, x: 42 },
+        { opacity: 1, x: 0, duration: 0.46, ease: "power3.out", immediateRender: false },
+        0.44
+      );
+
+      // 1.00 - 1.48s: Vertical SVG connector 01 -> 02 draws top-to-bottom
+      tl.fromTo(
+        "#conn-1-2",
+        { attr: { "stroke-dashoffset": 260 } },
+        { attr: { "stroke-dashoffset": 0 }, duration: 0.48, ease: "power2.inOut", immediateRender: false },
+        1.0
+      );
+
+      // 1.38 - 2.00s: Step 02 node & block illuminate
+      tl.fromTo(
+        "#node-2",
+        { opacity: 0, scale: 0.72 },
+        { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)", immediateRender: false },
+        1.38
+      );
+      tl.fromTo(
+        "#card-2",
+        { opacity: 0, x: 42 },
+        { opacity: 1, x: 0, duration: 0.46, ease: "power3.out", immediateRender: false },
+        1.48
+      );
+
+      // 2.04 - 2.52s: Vertical SVG connector 02 -> 03 draws top-to-bottom
+      tl.fromTo(
+        "#conn-2-3",
+        { attr: { "stroke-dashoffset": 260 } },
+        { attr: { "stroke-dashoffset": 0 }, duration: 0.48, ease: "power2.inOut", immediateRender: false },
+        2.04
+      );
+
+      // 2.42 - 3.06s: Step 03 node & block illuminate
+      tl.fromTo(
+        "#node-3",
+        { opacity: 0, scale: 0.72 },
+        { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)", immediateRender: false },
+        2.42
+      );
+      tl.fromTo(
+        "#card-3",
+        { opacity: 0, x: 42 },
+        { opacity: 1, x: 0, duration: 0.46, ease: "power3.out", immediateRender: false },
+        2.52
+      );
+
+      // 3.12 - 3.55s: Bottom blueprint footer tip locks in, then holds 3.6s - 5.8s
+      tl.fromTo(
+        "#footer-bar",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+        3.12
+      );
+
+      // Anchor timeline duration to 5.8s
+      tl.to({}, { duration: 0.01 }, 5.79);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
