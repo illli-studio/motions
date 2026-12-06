@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"顶部调度图标题","default":"MULTI-AGENT DISPATCH"},
+    {"id":"hub-label","type":"string","label":"中枢节点名称","default":"ORCHESTRATOR"},
+    {"id":"agent-1","type":"string","label":"Agent 1 名称","default":"01 调研"},
+    {"id":"agent-2","type":"string","label":"Agent 2 名称","default":"02 设计"},
+    {"id":"agent-3","type":"string","label":"Agent 3 名称","default":"03 编码"},
+    {"id":"agent-4","type":"string","label":"Agent 4 名称","default":"04 质检"},
+    {"id":"final-badge","type":"string","label":"最终交付徽章","default":"SHIPPED · 100%"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多 Agent 协同节点调度图 · Multi-Agent Dispatch Graph</title>
+  <style>
+    :root {
+      --bg-slate: #0E1117;
+      --surface-1: #141923;
+      --surface-2: #1A212E;
+      --border-dim: #263042;
+      --border-hi: #475569;
+      --ink-light: #F8FAFC;
+      --ink-muted: #94A3B8;
+      --amber: #F59E0B;
+      --coral: #FB7185;
+      --cyan: #38BDF8;
+      --emerald: #34D399;
+      --emerald-bg: #0B251E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-slate);
+      color: var(--ink-light);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-slate);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--bg-slate);
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.05) 1px, transparent 1px),
+        linear-gradient(to right, rgba(226, 232, 240, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.1) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+      background-position: 48px 44px;
+    }
+
+    /* Outer Architectural Mission Frame */
+    .mission-frame {
+      position: absolute;
+      left: 48px;
+      top: 44px;
+      width: 1824px;
+      height: 992px;
+      border: 1px solid var(--border-dim);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top Mission Control Header */
+    .header-band {
+      position: absolute;
+      left: 48px;
+      top: 44px;
+      width: 1824px;
+      height: 108px;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(14, 17, 23, 0.92);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-accent {
+      width: 12px;
+      height: 44px;
+      background: var(--cyan);
+    }
+
+    .mission-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-light);
+      line-height: 1;
+    }
+
+    .header-phase-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface-1);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-light);
+    }
+
+    .phase-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--ink-muted);
+    }
+
+    /* Full-Stage SVG Signal Routing Layer */
+    .routing-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* ================= LEFT COLUMN: ORCHESTRATOR HUB ================= */
+    .hub-card {
+      position: absolute;
+      left: 100px;
+      top: 414px;
+      width: 340px;
+      height: 360px;
+      background: var(--surface-1);
+      border: 2px solid var(--border-dim);
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .hub-active-frame {
+      position: absolute;
+      inset: -2px;
+      border: 2px solid var(--cyan);
+      pointer-events: none;
+    }
+
+    .hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hub-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+    }
+
+    .hub-reticle {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto;
+    }
+
+    .hub-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink-light);
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .hub-footer {
+      border-top: 1px solid var(--border-dim);
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .hub-channels {
+      color: var(--ink-light);
+      font-weight: 700;
+    }
+
+    /* ================= MIDDLE COLUMN: 4 SPECIALIZED AGENT NODES ================= */
+    .agent-node {
+      position: absolute;
+      left: 690px;
+      width: 500px;
+      height: 164px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-dim);
+      padding: 24px 30px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    .agent-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 8px;
+      height: 100%;
+      background: var(--border-dim);
+    }
+
+    .agent-active-border {
+      position: absolute;
+      inset: 0;
+      border: 2px solid transparent;
+      pointer-events: none;
+    }
+
+    .agent-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .agent-name {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--ink-light);
+      letter-spacing: -0.01em;
+    }
+
+    .agent-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .agent-bar-track {
+      width: 100%;
+      height: 16px;
+      background: #0B0E14;
+      border: 1px solid var(--border-dim);
+      overflow: hidden;
+    }
+
+    .agent-bar-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+    }
+
+    /* Node Positions */
+    #node-1 { top: 218px; }
+    #node-2 { top: 414px; }
+    #node-3 { top: 610px; }
+    #node-4 { top: 806px; }
+
+    /* ================= RIGHT COLUMN: SHIPPED 100% MONOLITH ================= */
+    .monolith {
+      position: absolute;
+      left: 1440px;
+      top: 218px;
+      width: 380px;
+      height: 752px;
+      background: var(--surface-1);
+      border: 2px solid var(--border-dim);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    .monolith-emerald-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--emerald-bg);
+      border: 2px solid var(--emerald);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .monolith-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .monolith-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .monolith-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .monolith-check-box {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .monolith-center {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .monolith-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--ink-light);
+    }
+
+    .monolith-badge {
+      display: inline-block;
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--emerald);
+      color: #062019;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    /* 4 Converged Channel Locks inside Monolith */
+    .convergence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-top: 1px solid var(--border-dim);
+      padding-top: 24px;
+    }
+
+    .conv-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .conv-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .conv-dot {
+      width: 16px;
+      height: 16px;
+      background: var(--border-dim);
+    }
+
+    .conv-state {
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ai-multi-agent-graph"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="stage-clip" class="clip" data-start="0" data-duration="6">
+      <div class="mission-frame" aria-hidden="true"></div>
+
+      <!-- TOP MISSION CONTROL HEADER -->
+      <header class="header-band">
+        <div class="header-left">
+          <div class="header-accent" id="header-accent"></div>
+          <h1 class="mission-title" id="title-el">MULTI-AGENT DISPATCH</h1>
+        </div>
+        <div class="header-phase-pill" id="header-phase-pill">
+          <div class="phase-dot" id="phase-dot"></div>
+          <span id="phase-label">STANDBY</span>
+        </div>
+      </header>
+
+      <!-- ORTHOGONAL SVG SIGNAL ROUTING LAYER -->
+      <svg class="routing-svg" viewBox="0 0 1920 1080" fill="none">
+        <!-- Base Architectural Dim Tracks (Dispatch) -->
+        <path d="M 440 558 H 548 V 300 H 690" stroke="#222B3B" stroke-width="3" />
+        <path d="M 440 582 H 584 V 496 H 690" stroke="#222B3B" stroke-width="3" />
+        <path d="M 440 606 H 584 V 692 H 690" stroke="#222B3B" stroke-width="3" />
+        <path d="M 440 630 H 548 V 888 H 690" stroke="#222B3B" stroke-width="3" />
+
+        <!-- Base Architectural Dim Tracks (Return Convergence) -->
+        <path d="M 1190 300 H 1332 V 558 H 1440" stroke="#222B3B" stroke-width="3" />
+        <path d="M 1190 496 H 1296 V 582 H 1440" stroke="#222B3B" stroke-width="3" />
+        <path d="M 1190 692 H 1296 V 606 H 1440" stroke="#222B3B" stroke-width="3" />
+        <path d="M 1190 888 H 1332 V 630 H 1440" stroke="#222B3B" stroke-width="3" />
+
+        <!-- Active Dispatch Signal Traces -->
+        <path id="disp-1" d="M 440 558 H 548 V 300 H 690" stroke="#F59E0B" stroke-width="4" stroke-linecap="square" />
+        <path id="disp-2" d="M 440 582 H 584 V 496 H 690" stroke="#FB7185" stroke-width="4" stroke-linecap="square" />
+        <path id="disp-3" d="M 440 606 H 584 V 692 H 690" stroke="#38BDF8" stroke-width="4" stroke-linecap="square" />
+        <path id="disp-4" d="M 440 630 H 548 V 888 H 690" stroke="#34D399" stroke-width="4" stroke-linecap="square" />
+
+        <!-- Active Return Convergence Traces -->
+        <path id="ret-1" d="M 1190 300 H 1332 V 558 H 1440" stroke="#F59E0B" stroke-width="4" stroke-linecap="square" />
+        <path id="ret-2" d="M 1190 496 H 1296 V 582 H 1440" stroke="#FB7185" stroke-width="4" stroke-linecap="square" />
+        <path id="ret-3" d="M 1190 692 H 1296 V 606 H 1440" stroke="#38BDF8" stroke-width="4" stroke-linecap="square" />
+        <path id="ret-4" d="M 1190 888 H 1332 V 630 H 1440" stroke="#34D399" stroke-width="4" stroke-linecap="square" />
+
+        <!-- Architectural Junction Port Squares -->
+        <rect x="434" y="552" width="12" height="12" fill="#F59E0B" class="hub-port" />
+        <rect x="434" y="576" width="12" height="12" fill="#FB7185" class="hub-port" />
+        <rect x="434" y="600" width="12" height="12" fill="#38BDF8" class="hub-port" />
+        <rect x="434" y="624" width="12" height="12" fill="#34D399" class="hub-port" />
+
+        <rect id="in-port-1" x="684" y="294" width="12" height="12" fill="#F59E0B" />
+        <rect id="in-port-2" x="684" y="490" width="12" height="12" fill="#FB7185" />
+        <rect id="in-port-3" x="684" y="686" width="12" height="12" fill="#38BDF8" />
+        <rect id="in-port-4" x="684" y="882" width="12" height="12" fill="#34D399" />
+
+        <rect id="out-port-1" x="1434" y="552" width="12" height="12" fill="#F59E0B" />
+        <rect id="out-port-2" x="1434" y="576" width="12" height="12" fill="#FB7185" />
+        <rect id="out-port-3" x="1434" y="600" width="12" height="12" fill="#38BDF8" />
+        <rect id="out-port-4" x="1434" y="624" width="12" height="12" fill="#34D399" />
+      </svg>
+
+      <!-- CENTRAL ORCHESTRATOR HUB -->
+      <section class="hub-card" id="hub-card">
+        <div class="hub-active-frame" id="hub-active-frame"></div>
+        <div class="hub-top">
+          <span class="hub-tag">CORE // 00</span>
+          <span class="hub-tag" id="hub-state-tag">INIT</span>
+        </div>
+
+        <svg class="hub-reticle" viewBox="0 0 84 84" fill="none">
+          <rect x="6" y="6" width="72" height="72" stroke="#334155" stroke-width="2" />
+          <rect id="hub-inner-sq" x="20" y="20" width="44" height="44" stroke="#38BDF8" stroke-width="3" />
+          <rect id="hub-core-sq" x="34" y="34" width="16" height="16" fill="#38BDF8" />
+        </svg>
+
+        <div class="hub-title" id="hub-label-el">ORCHESTRATOR</div>
+
+        <div class="hub-footer">
+          <span>LANES</span>
+          <span class="hub-channels" id="hub-channels">0 / 4</span>
+        </div>
+      </section>
+
+      <!-- 4 SPECIALIZED AGENT NODES -->
+      <article class="agent-node" id="node-1">
+        <div class="agent-rail" id="rail-1" style="background: #F59E0B;"></div>
+        <div class="agent-active-border" id="border-1" style="border-color: #F59E0B;"></div>
+        <div class="agent-row-top">
+          <div class="agent-name" id="agent-1-el">01 调研</div>
+          <div class="agent-status" id="status-1">IDLE</div>
+        </div>
+        <div class="agent-bar-track">
+          <div class="agent-bar-fill" id="bar-1" style="background: #F59E0B;"></div>
+        </div>
+      </article>
+
+      <article class="agent-node" id="node-2">
+        <div class="agent-rail" id="rail-2" style="background: #FB7185;"></div>
+        <div class="agent-active-border" id="border-2" style="border-color: #FB7185;"></div>
+        <div class="agent-row-top">
+          <div class="agent-name" id="agent-2-el">02 设计</div>
+          <div class="agent-status" id="status-2">IDLE</div>
+        </div>
+        <div class="agent-bar-track">
+          <div class="agent-bar-fill" id="bar-2" style="background: #FB7185;"></div>
+        </div>
+      </article>
+
+      <article class="agent-node" id="node-3">
+        <div class="agent-rail" id="rail-3" style="background: #38BDF8;"></div>
+        <div class="agent-active-border" id="border-3" style="border-color: #38BDF8;"></div>
+        <div class="agent-row-top">
+          <div class="agent-name" id="agent-3-el">03 编码</div>
+          <div class="agent-status" id="status-3">IDLE</div>
+        </div>
+        <div class="agent-bar-track">
+          <div class="agent-bar-fill" id="bar-3" style="background: #38BDF8;"></div>
+        </div>
+      </article>
+
+      <article class="agent-node" id="node-4">
+        <div class="agent-rail" id="rail-4" style="background: #34D399;"></div>
+        <div class="agent-active-border" id="border-4" style="border-color: #34D399;"></div>
+        <div class="agent-row-top">
+          <div class="agent-name" id="agent-4-el">04 质检</div>
+          <div class="agent-status" id="status-4">IDLE</div>
+        </div>
+        <div class="agent-bar-track">
+          <div class="agent-bar-fill" id="bar-4" style="background: #34D399;"></div>
+        </div>
+      </article>
+
+      <!-- RIGHT-SIDE SHIPPED 100% MONOLITH -->
+      <aside class="monolith" id="monolith">
+        <div class="monolith-emerald-overlay" id="monolith-emerald"></div>
+        <div class="monolith-content">
+          <div class="monolith-header">
+            <span class="monolith-eyebrow">RELEASE</span>
+            <div class="monolith-check-box" id="monolith-check-box">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path
+                  id="monolith-check-path"
+                  d="M5 14.5L11.2 20.5L23 8"
+                  stroke="#34D399"
+                  stroke-width="3.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div class="monolith-center">
+            <div class="monolith-pct" id="monolith-pct">0%</div>
+            <div class="monolith-badge" id="final-badge-el">SHIPPED · 100%</div>
+          </div>
+
+          <div class="convergence-list">
+            <div class="conv-item">
+              <div class="conv-left">
+                <div class="conv-dot" id="cdot-1"></div>
+                <span>CH-01</span>
+              </div>
+              <span class="conv-state" id="cstate-1">WAIT</span>
+            </div>
+            <div class="conv-item">
+              <div class="conv-left">
+                <div class="conv-dot" id="cdot-2"></div>
+                <span>CH-02</span>
+              </div>
+              <span class="conv-state" id="cstate-2">WAIT</span>
+            </div>
+            <div class="conv-item">
+              <div class="conv-left">
+                <div class="conv-dot" id="cdot-3"></div>
+                <span>CH-03</span>
+              </div>
+              <span class="conv-state" id="cstate-3">WAIT</span>
+            </div>
+            <div class="conv-item">
+              <div class="conv-left">
+                <div class="conv-dot" id="cdot-4"></div>
+                <span>CH-04</span>
+              </div>
+              <span class="conv-state" id="cstate-4">WAIT</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "ai-multi-agent-graph";
+      const vars = (window.__hfVariables && window.__hfVariables[compId]) || window.__hfVariables || {};
+
+      const titleVal =
+        typeof vars["title"] === "string" && vars["title"].trim()
+          ? vars["title"].trim()
+          : "MULTI-AGENT DISPATCH";
+      const hubVal =
+        typeof vars["hub-label"] === "string" && vars["hub-label"].trim()
+          ? vars["hub-label"].trim()
+          : "ORCHESTRATOR";
+      const agentVals = [
+        typeof vars["agent-1"] === "string" && vars["agent-1"].trim() ? vars["agent-1"].trim() : "01 调研",
+        typeof vars["agent-2"] === "string" && vars["agent-2"].trim() ? vars["agent-2"].trim() : "02 设计",
+        typeof vars["agent-3"] === "string" && vars["agent-3"].trim() ? vars["agent-3"].trim() : "03 编码",
+        typeof vars["agent-4"] === "string" && vars["agent-4"].trim() ? vars["agent-4"].trim() : "04 质检"
+      ];
+      const finalBadgeVal =
+        typeof vars["final-badge"] === "string" && vars["final-badge"].trim()
+          ? vars["final-badge"].trim()
+          : "SHIPPED · 100%";
+
+      document.getElementById("title-el").textContent = titleVal;
+      document.getElementById("hub-label-el").textContent = hubVal;
+      agentVals.forEach((v, idx) => {
+        document.getElementById("agent-" + (idx + 1) + "-el").textContent = v;
+      });
+      document.getElementById("final-badge-el").textContent = finalBadgeVal;
+
+      const agentColors = ["#F59E0B", "#FB7185", "#38BDF8", "#34D399"];
+
+      function prepPath(id) {
+        const el = document.getElementById(id);
+        const len = Math.ceil(el.getTotalLength());
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        return { el, len };
+      }
+
+      const dispPaths = [1, 2, 3, 4].map((i) => prepPath("disp-" + i));
+      const retPaths = [1, 2, 3, 4].map((i) => prepPath("ret-" + i));
+      const checkPath = prepPath("monolith-check-path");
+
+      // Deterministic initial state via gsap.set
+      gsap.set("#hub-active-frame", { opacity: 0 });
+      gsap.set("#hub-inner-sq", { scale: 0.72, opacity: 0.3, transformOrigin: "center center" });
+      gsap.set("#hub-core-sq", { scale: 0.5, opacity: 0.25, transformOrigin: "center center" });
+      gsap.set(".hub-port", { opacity: 0.25 });
+
+      [1, 2, 3, 4].forEach((i) => {
+        gsap.set("#border-" + i, { opacity: 0 });
+        gsap.set("#rail-" + i, { opacity: 0.22 });
+        gsap.set("#bar-" + i, { scaleX: 0, transformOrigin: "left center" });
+        gsap.set("#in-port-" + i, { opacity: 0.2 });
+        gsap.set("#out-port-" + i, { opacity: 0.2 });
+      });
+
+      gsap.set("#monolith-emerald", { opacity: 0 });
+      gsap.set("#monolith-check-box", { opacity: 0, scale: 0.8 });
+      gsap.set("#final-badge-el", { opacity: 0, y: 14 });
+
+      const phaseLabel = document.getElementById("phase-label");
+      const phaseDot = document.getElementById("phase-dot");
+      const headerAccent = document.getElementById("header-accent");
+      const hubStateTag = document.getElementById("hub-state-tag");
+      const hubChannels = document.getElementById("hub-channels");
+      const monolithPctEl = document.getElementById("monolith-pct");
+
+      const missionState = { phase: 0, channels: 0, pct: 0 };
+      const nodeProg = { p1: 0, p2: 0, p3: 0, p4: 0 };
+      const convState = { c1: 0, c2: 0, c3: 0, c4: 0 };
+
+      function syncMission() {
+        const ph = Math.round(missionState.phase);
+        if (ph === 0) {
+          phaseLabel.textContent = "STANDBY";
+          phaseDot.style.backgroundColor = "#94A3B8";
+          headerAccent.style.backgroundColor = "#38BDF8";
+          hubStateTag.textContent = "INIT";
+        } else if (ph === 1) {
+          phaseLabel.textContent = "DISPATCHING";
+          phaseDot.style.backgroundColor = "#38BDF8";
+          headerAccent.style.backgroundColor = "#38BDF8";
+          hubStateTag.textContent = "LIVE";
+        } else if (ph === 2) {
+          phaseLabel.textContent = "EXECUTING 4/4";
+          phaseDot.style.backgroundColor = "#F59E0B";
+          headerAccent.style.backgroundColor = "#F59E0B";
+          hubStateTag.textContent = "SYNC";
+        } else {
+          phaseLabel.textContent = finalBadgeVal;
+          phaseDot.style.backgroundColor = "#34D399";
+          headerAccent.style.backgroundColor = "#34D399";
+          hubStateTag.textContent = "DONE";
+        }
+        hubChannels.textContent = Math.round(missionState.channels) + " / 4";
+        monolithPctEl.textContent = Math.round(missionState.pct) + "%";
+      }
+
+      function syncNode(idx) {
+        const val = nodeProg["p" + idx];
+        const statusEl = document.getElementById("status-" + idx);
+        if (val <= 0.01) {
+          statusEl.textContent = "IDLE";
+          statusEl.style.color = "#94A3B8";
+        } else if (val < 99.5) {
+          statusEl.textContent = Math.round(val) + "%";
+          statusEl.style.color = agentColors[idx - 1];
+        } else {
+          statusEl.textContent = "DONE";
+          statusEl.style.color = agentColors[idx - 1];
+        }
+      }
+
+      function syncConv(idx) {
+        const locked = convState["c" + idx] >= 0.5;
+        const dotEl = document.getElementById("cdot-" + idx);
+        const stEl = document.getElementById("cstate-" + idx);
+        if (locked) {
+          dotEl.style.backgroundColor = agentColors[idx - 1];
+          stEl.textContent = "SYNC";
+          stEl.style.color = "#F8FAFC";
+        } else {
+          dotEl.style.backgroundColor = "#263042";
+          stEl.textContent = "WAIT";
+          stEl.style.color = "#94A3B8";
+        }
+      }
+
+      syncMission();
+      [1, 2, 3, 4].forEach((i) => {
+        syncNode(i);
+        syncConv(i);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.20s -> 0.52s: Central ORCHESTRATOR Hub lights up
+      tl.fromTo(
+        missionState,
+        { phase: 0 },
+        { phase: 1, duration: 0.04, ease: "none", onUpdate: syncMission },
+        0.2
+      );
+      tl.fromTo(
+        "#hub-active-frame",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.28, ease: "power2.out" },
+        0.2
+      );
+      tl.fromTo(
+        "#hub-inner-sq",
+        { scale: 0.72, opacity: 0.3 },
+        { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(2)" },
+        0.22
+      );
+      tl.fromTo(
+        "#hub-core-sq",
+        { scale: 0.5, opacity: 0.25 },
+        { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2.2)" },
+        0.26
+      );
+      tl.fromTo(
+        ".hub-port",
+        { opacity: 0.25 },
+        { opacity: 1, duration: 0.2, stagger: 0.05, ease: "power2.out" },
+        0.34
+      );
+
+      // 0.50s -> 1.80s: 4 SVG dispatch traces draw out sequentially
+      const dispStarts = [0.5, 0.72, 0.94, 1.16];
+      dispPaths.forEach((p, idx) => {
+        const startT = dispStarts[idx];
+        tl.fromTo(
+          p.el,
+          { strokeDashoffset: p.len },
+          { strokeDashoffset: 0, duration: 0.62, ease: "power2.inOut" },
+          startT
+        );
+        tl.fromTo(
+          "#in-port-" + (idx + 1),
+          { opacity: 0.2 },
+          { opacity: 1, duration: 0.16, ease: "power2.out" },
+          startT + 0.54
+        );
+      });
+
+      tl.fromTo(
+        missionState,
+        { channels: 0 },
+        { channels: 4, duration: 0.9, ease: "none", onUpdate: syncMission },
+        0.55
+      );
+
+      // 1.50s -> 3.20s: Each agent node snaps active with mini progress bar filling 0% -> 100%
+      tl.fromTo(
+        missionState,
+        { phase: 1 },
+        { phase: 2, duration: 0.04, ease: "none", immediateRender: false, onUpdate: syncMission },
+        1.5
+      );
+
+      const nodeStarts = [1.5, 1.72, 1.94, 2.16];
+      [1, 2, 3, 4].forEach((i, idx) => {
+        const t = nodeStarts[idx];
+        tl.fromTo(
+          "#border-" + i,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.2, ease: "power2.out" },
+          t
+        );
+        tl.fromTo(
+          "#rail-" + i,
+          { opacity: 0.22 },
+          { opacity: 1, duration: 0.2, ease: "power2.out" },
+          t
+        );
+        tl.fromTo(
+          "#bar-" + i,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.96, ease: "power2.inOut" },
+          t + 0.06
+        );
+        const key = "p" + i;
+        tl.fromTo(
+          nodeProg,
+          { [key]: 0 },
+          {
+            [key]: 100,
+            duration: 0.96,
+            ease: "power2.inOut",
+            onUpdate: () => syncNode(i)
+          },
+          t + 0.06
+        );
+      });
+
+      // 3.30s -> 4.20s: Return traces converge into SHIPPED · 100% monolith
+      const retStarts = [3.3, 3.38, 3.46, 3.54];
+      retPaths.forEach((p, idx) => {
+        const i = idx + 1;
+        const startT = retStarts[idx];
+        tl.fromTo(
+          p.el,
+          { strokeDashoffset: p.len },
+          { strokeDashoffset: 0, duration: 0.48, ease: "power2.inOut" },
+          startT
+        );
+        tl.fromTo(
+          "#out-port-" + i,
+          { opacity: 0.2 },
+          { opacity: 1, duration: 0.14, ease: "power2.out" },
+          startT + 0.42
+        );
+        const ckey = "c" + i;
+        tl.fromTo(
+          convState,
+          { [ckey]: 0 },
+          {
+            [ckey]: 1,
+            duration: 0.05,
+            ease: "none",
+            onUpdate: () => syncConv(i)
+          },
+          startT + 0.44
+        );
+      });
+
+      // Monolith percentage climbs 0% -> 100% and locks into emerald SHIPPED state
+      tl.fromTo(
+        missionState,
+        { pct: 0 },
+        { pct: 100, duration: 0.72, ease: "power3.out", onUpdate: syncMission },
+        3.42
+      );
+      tl.fromTo(
+        "#monolith-emerald",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.36, ease: "power2.out" },
+        3.82
+      );
+      tl.fromTo(
+        "#monolith-check-box",
+        { opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" },
+        3.86
+      );
+      tl.fromTo(
+        checkPath.el,
+        { strokeDashoffset: checkPath.len },
+        { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" },
+        3.94
+      );
+      tl.fromTo(
+        "#final-badge-el",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+        3.92
+      );
+      tl.fromTo(
+        missionState,
+        { phase: 2 },
+        { phase: 3, duration: 0.04, ease: "none", immediateRender: false, onUpdate: syncMission },
+        4.04
+      );
+
+      // Hold steady 4.40s -> 6.00s
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

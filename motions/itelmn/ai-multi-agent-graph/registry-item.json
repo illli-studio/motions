@@ -1,0 +1,39 @@
+{
+  "name": "ai-multi-agent-graph",
+  "type": "hyperframes:block",
+  "title": "多 Agent 协同节点调度图",
+  "description": "Architectural mission-control multi-agent orchestration graph on deep midnight slate with a 1px structural grid, central ORCHESTRATOR hub dispatching orthogonal 90-degree SVG traces to 4 specialized color-coded agent nodes (amber, coral, cyan, emerald) that execute and converge into a bold SHIPPED · 100% monolith.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6,
+  "tags": [
+    "ai",
+    "agents",
+    "orchestrator",
+    "graph",
+    "workflow",
+    "architecture",
+    "mission-control",
+    "pipeline"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/ai-multi-agent-graph.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
