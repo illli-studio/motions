@@ -1,0 +1,39 @@
+{
+  "name": "social-ios-lockscreen-burst",
+  "type": "hyperframes:block",
+  "title": "钛金属锁屏通知连弹",
+  "description": "Apple Titanium Hardware aesthetic lockscreen notification burst with deep brushed titanium surface (#0E1117), monumental 09:41 clock and date stamp on the left, 4 machined dark-slate notification banners cascading with spring recoil, and a live signal-orange unread counter climbing 01 to 04.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "lockscreen",
+    "notifications",
+    "titanium",
+    "ios",
+    "hardware",
+    "burst",
+    "alerts"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-ios-lockscreen-burst.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
