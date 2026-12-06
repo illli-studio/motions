@@ -1,0 +1,38 @@
+{
+  "name": "explain-dos-and-donts",
+  "type": "hyperframes:block",
+  "title": "正误做法双栏实战清单",
+  "description": "Editorial Guidebook full-bleed 1920x1080 split comparison on crisp alabaster #F8F7F4 with a 2px vertical center ink rule: left muted rose-slate pitfalls struck through with animated crimson SVG lines (1.0–2.0s), right crisp emerald #047857 best practices checking off with animated SVG checkmarks (2.1–3.3s).",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "explainer",
+    "dos-and-donts",
+    "checklist",
+    "comparison",
+    "editorial",
+    "guidebook",
+    "education"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-dos-and-donts.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
