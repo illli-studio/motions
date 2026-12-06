@@ -1,0 +1,39 @@
+{
+  "name": "vert-product-spec-card",
+  "type": "hyperframes:block",
+  "title": "竖屏工业风产品参数卡",
+  "description": "Braun and Teenage Engineering inspired 9:16 vertical product spec sheet on matte putty with 2px architectural borders, 2x2 parameter matrix, signal-orange index tags, and bold verdict stamp.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 5.5,
+  "tags": [
+    "vertical",
+    "9:16",
+    "spec-card",
+    "product",
+    "braun",
+    "industrial",
+    "review",
+    "shorts"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-product-spec-card.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

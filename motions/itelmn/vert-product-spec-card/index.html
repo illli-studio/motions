@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"category","type":"string","label":"分类标签","default":"TOOL SPEC // 效率工具参数"},
+    {"id":"product-name","type":"string","label":"产品名称","default":"UI2V 开源动效包"},
+    {"id":"spec-1","type":"string","label":"参数 01（数量）","default":"100 套原创模板"},
+    {"id":"spec-2","type":"string","label":"参数 02（画质）","default":"1080P · 30FPS"},
+    {"id":"spec-3","type":"string","label":"参数 03（编辑）","default":"可视化一键改字"},
+    {"id":"spec-4","type":"string","label":"参数 04（授权）","default":"开源免费可商用"},
+    {"id":"verdict","type":"string","label":"底部结论印章","default":"RECOMMENDED · 创作者必备"},
+    {"id":"color-accent","type":"color","label":"强调色","default":"#EA580C"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏工业风产品参数卡 · Vertical Product Spec Card</title>
+  <style>
+    :root {
+      --color-accent: #EA580C;
+      --bg-putty: #ECE9E1;
+      --surface-card: #F4F2EC;
+      --ink-black: #141413;
+      --ink-muted: #57534E;
+      --border-soft: rgba(20, 20, 19, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-putty);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink-black);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-putty);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 160px 64px 240px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        radial-gradient(rgba(20, 20, 19, 0.08) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+
+    /* Subtle industrial corner registration marks outside the main sheet */
+    .reg-mark {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .reg-tl {
+      top: 120px;
+      left: 64px;
+      border-top: 2px solid var(--ink-black);
+      border-left: 2px solid var(--ink-black);
+    }
+
+    .reg-tr {
+      top: 120px;
+      right: 64px;
+      border-top: 2px solid var(--ink-black);
+      border-right: 2px solid var(--ink-black);
+    }
+
+    .reg-bl {
+      bottom: 200px;
+      left: 64px;
+      border-bottom: 2px solid var(--ink-black);
+      border-left: 2px solid var(--ink-black);
+    }
+
+    .reg-br {
+      bottom: 200px;
+      right: 64px;
+      border-bottom: 2px solid var(--ink-black);
+      border-right: 2px solid var(--ink-black);
+    }
+
+    /* Main Braun / TE Architectural Sheet */
+    .spec-sheet {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface-card);
+      border: 2px solid var(--ink-black);
+      box-shadow: 12px 12px 0 rgba(20, 20, 19, 0.08);
+    }
+
+    /* 1. Top Meta Strip */
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 36px;
+      border-bottom: 2px solid var(--ink-black);
+      background: var(--bg-putty);
+    }
+
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 10px 22px;
+      line-height: 1.2;
+    }
+
+    .led-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .sheet-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    /* 2. Hero Product Title Block */
+    .hero-block {
+      position: relative;
+      padding: 46px 40px 44px 40px;
+      border-bottom: 2px solid var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .speaker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 10px);
+      gap: 8px;
+    }
+
+    .speaker-hole {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-black);
+      opacity: 0.28;
+    }
+
+    .product-title {
+      font-size: 84px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink-black);
+      word-break: keep-all;
+    }
+
+    .hero-accent-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-accent-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    /* 3. 2x2 Spec Matrix */
+    .spec-matrix {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      position: relative;
+    }
+
+    .spec-cell {
+      position: relative;
+      padding: 42px 36px 38px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 2px solid var(--ink-black);
+      border-bottom: 2px solid var(--ink-black);
+      background: var(--surface-card);
+    }
+
+    .spec-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .spec-cell:nth-child(3),
+    .spec-cell:nth-child(4) {
+      border-bottom: none;
+    }
+
+    .cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cell-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 60px;
+      height: 44px;
+      padding: 0 12px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .cell-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .cell-value {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--ink-black);
+      margin: 24px 0;
+    }
+
+    .cell-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(20, 20, 19, 0.14);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--ink-black);
+      transform-origin: left center;
+    }
+
+    .meter-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    /* 4. Bottom Verdict Stamp Block */
+    .verdict-zone {
+      padding: 36px 40px 40px 40px;
+      border-top: 2px solid var(--ink-black);
+      background: var(--bg-putty);
+    }
+
+    .verdict-stamp {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 26px 32px;
+      border: 3px solid var(--ink-black);
+      background: var(--ink-black);
+      color: #FFFFFF;
+      box-shadow: 8px 8px 0 var(--color-accent);
+    }
+
+    .stamp-badge {
+      width: 64px;
+      height: 64px;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .verdict-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-product-spec-card"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="spec-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="reg-tl" class="reg-mark reg-tl"></div>
+      <div id="reg-tr" class="reg-mark reg-tr"></div>
+      <div id="reg-bl" class="reg-mark reg-bl"></div>
+      <div id="reg-br" class="reg-mark reg-br"></div>
+
+      <div id="spec-sheet" class="spec-sheet">
+        <!-- Top Spec Strip -->
+        <div id="top-strip" class="top-strip">
+          <div id="category-tag" class="category-tag">
+            <span class="led-dot"></span>
+            <span data-var-text="category">TOOL SPEC // 效率工具参数</span>
+          </div>
+          <div id="sheet-code" class="sheet-code">MOD·07</div>
+        </div>
+
+        <!-- Hero Product Title -->
+        <div id="hero-block" class="hero-block">
+          <div class="hero-top-row">
+            <div id="hero-kicker" class="hero-kicker">SPECIFICATION SHEET</div>
+            <div id="speaker-grid" class="speaker-grid" aria-hidden="true">
+              <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+              <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+              <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+              <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+            </div>
+          </div>
+          <h1 id="product-title" class="product-title" data-var-text="product-name">UI2V 开源动效包</h1>
+          <div class="hero-accent-bar">
+            <div id="hero-accent-fill" class="hero-accent-fill"></div>
+          </div>
+        </div>
+
+        <!-- 2x2 Spec Matrix -->
+        <div id="spec-matrix" class="spec-matrix">
+          <div id="cell-1" class="spec-cell">
+            <div class="cell-head">
+              <span class="cell-index">01</span>
+              <span class="cell-label">数量 · QTY</span>
+            </div>
+            <div class="cell-value" data-var-text="spec-1">100 套原创模板</div>
+            <div class="cell-meter">
+              <div class="meter-track"><div id="meter-1" class="meter-fill" style="width: 92%;"></div></div>
+              <span class="meter-dot"></span>
+            </div>
+          </div>
+
+          <div id="cell-2" class="spec-cell">
+            <div class="cell-head">
+              <span class="cell-index">02</span>
+              <span class="cell-label">画质 · RES</span>
+            </div>
+            <div class="cell-value" data-var-text="spec-2">1080P · 30FPS</div>
+            <div class="cell-meter">
+              <div class="meter-track"><div id="meter-2" class="meter-fill" style="width: 100%;"></div></div>
+              <span class="meter-dot"></span>
+            </div>
+          </div>
+
+          <div id="cell-3" class="spec-cell">
+            <div class="cell-head">
+              <span class="cell-index">03</span>
+              <span class="cell-label">编辑 · EDIT</span>
+            </div>
+            <div class="cell-value" data-var-text="spec-3">可视化一键改字</div>
+            <div class="cell-meter">
+              <div class="meter-track"><div id="meter-3" class="meter-fill" style="width: 88%;"></div></div>
+              <span class="meter-dot"></span>
+            </div>
+          </div>
+
+          <div id="cell-4" class="spec-cell">
+            <div class="cell-head">
+              <span class="cell-index">04</span>
+              <span class="cell-label">授权 · LIC</span>
+            </div>
+            <div class="cell-value" data-var-text="spec-4">开源免费可商用</div>
+            <div class="cell-meter">
+              <div class="meter-track"><div id="meter-4" class="meter-fill" style="width: 100%;"></div></div>
+              <span class="meter-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Verdict Stamp -->
+        <div id="verdict-zone" class="verdict-zone">
+          <div id="verdict-stamp" class="verdict-stamp">
+            <div class="stamp-badge" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M7 18.5L14.5 26L29 10.5" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="square" />
+              </svg>
+            </div>
+            <div id="verdict-text" class="verdict-text" data-var-text="verdict">RECOMMENDED · 创作者必备</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-product-spec-card";
+
+      // Initial deterministic states outside timeline
+      gsap.set(".reg-mark", { opacity: 0, scale: 0.7 });
+      gsap.set("#spec-sheet", { opacity: 0, y: 36 });
+      gsap.set("#category-tag", { opacity: 0, x: -24 });
+      gsap.set("#sheet-code", { opacity: 0, x: 18 });
+      gsap.set("#hero-kicker", { opacity: 0, y: 14 });
+      gsap.set("#speaker-grid", { opacity: 0 });
+      gsap.set("#product-title", { opacity: 0, y: 28 });
+      gsap.set("#hero-accent-fill", { scaleX: 0 });
+
+      gsap.set(["#cell-1", "#cell-2", "#cell-3", "#cell-4"], { opacity: 0, y: 30 });
+      gsap.set(["#meter-1", "#meter-2", "#meter-3", "#meter-4"], { scaleX: 0 });
+      gsap.set("#verdict-stamp", { opacity: 0, scale: 0.86, y: 28 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Architectural sheet & registration marks land
+      tl.fromTo(
+        ".reg-mark",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.35, stagger: 0.04, ease: "power3.out", immediateRender: false },
+        0.0
+      );
+      tl.fromTo(
+        "#spec-sheet",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false },
+        0.04
+      );
+      tl.fromTo(
+        "#category-tag",
+        { opacity: 0, x: -24 },
+        { opacity: 1, x: 0, duration: 0.38, ease: "power3.out", immediateRender: false },
+        0.18
+      );
+      tl.fromTo(
+        "#sheet-code",
+        { opacity: 0, x: 18 },
+        { opacity: 1, x: 0, duration: 0.35, ease: "power2.out", immediateRender: false },
+        0.22
+      );
+
+      // 0.28 - 0.85s: Hero product title & signal-orange accent rule
+      tl.fromTo(
+        "#hero-kicker",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power2.out", immediateRender: false },
+        0.28
+      );
+      tl.fromTo(
+        "#speaker-grid",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.32, ease: "power1.out", immediateRender: false },
+        0.32
+      );
+      tl.fromTo(
+        "#product-title",
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false },
+        0.34
+      );
+      tl.fromTo(
+        "#hero-accent-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false },
+        0.52
+      );
+
+      // 0.75 - 2.60s: 2x2 structured spec matrix draws in cell-by-cell with precision meters
+      const cells = [
+        { cell: "#cell-1", meter: "#meter-1", start: 0.78 },
+        { cell: "#cell-2", meter: "#meter-2", start: 1.15 },
+        { cell: "#cell-3", meter: "#meter-3", start: 1.52 },
+        { cell: "#cell-4", meter: "#meter-4", start: 1.88 }
+      ];
+
+      cells.forEach(function (item) {
+        tl.fromTo(
+          item.cell,
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false },
+          item.start
+        );
+        tl.fromTo(
+          item.meter,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.48, ease: "power3.out", immediateRender: false },
+          item.start + 0.22
+        );
+      });
+
+      // 2.68 - 3.35s: Bold bottom verdict stamp lands with tactile snap, then holds 3.4s - 5.5s
+      tl.fromTo(
+        "#verdict-stamp",
+        { opacity: 0, scale: 0.86, y: 28 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.52, ease: "back.out(1.55)", immediateRender: false },
+        2.72
+      );
+
+      // Anchor timeline duration to 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
