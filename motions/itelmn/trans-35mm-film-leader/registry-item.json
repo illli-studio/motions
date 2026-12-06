@@ -1,0 +1,38 @@
+{
+  "name": "trans-35mm-film-leader",
+  "type": "hyperframes:block",
+  "title": "经典 35mm 胶片倒计时片头转场 (Classic 35mm Academy Film Leader)",
+  "description": "Archival sepia-charcoal 35mm Academy film leader with perforated sprocket rails, precision crosshairs, concentric target rings, a sweeping radial radar clock-hand arm, giant 3-2-1 countdown numerals, and a warm amber flash into PICTURE START.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 3.5,
+  "tags": [
+    "transition",
+    "film",
+    "35mm",
+    "countdown",
+    "leader",
+    "vintage",
+    "cinema"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/trans-35mm-film-leader.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "compositions/assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
