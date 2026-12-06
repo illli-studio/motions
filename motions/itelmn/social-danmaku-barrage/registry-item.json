@@ -1,0 +1,38 @@
+{
+  "name": "social-danmaku-barrage",
+  "type": "hyperframes:block",
+  "title": "B 站高能弹幕刷屏墙",
+  "description": "Cinema theater matte-black danmaku barrage wall featuring 12 deterministic horizontal comment pills gliding across 5 parallax lanes with coral-pink and amber highlight pills behind and around a bold central impact title.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "social",
+    "danmaku",
+    "bilibili",
+    "barrage",
+    "comments",
+    "parallax",
+    "cinema"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/social-danmaku-barrage.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"center-title","type":"string","label":"居中主标题","default":"高能名场面 · 全屏好评"},
+    {"id":"center-sub","type":"string","label":"居中副标题","default":"实时弹幕刷屏 · 零门槛一键套用"},
+    {"id":"danmaku-1","type":"string","label":"高亮弹幕 1","default":"前方高能！"},
+    {"id":"danmaku-2","type":"string","label":"高亮弹幕 2","default":"太丝滑了"},
+    {"id":"danmaku-3","type":"string","label":"高亮弹幕 3","default":"已三连支持"},
+    {"id":"color-accent","type":"color","label":"主题高亮色","default":"#FB7299"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B 站高能弹幕刷屏墙 · Cinema Theater Barrage</title>
+  <style>
+    :root {
+      --color-accent: #FB7299;
+      --color-amber: #FACC15;
+      --bg-theater: #0B0C10;
+      --surface-pill: #14161E;
+      --ink-primary: #F8FAFC;
+      --ink-muted: #94A3B8;
+      --frame-line: rgba(248, 250, 252, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-theater);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-theater);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 48% at 50% 50%, rgba(251, 114, 153, 0.11) 0%, rgba(11, 12, 16, 0) 68%),
+        radial-gradient(ellipse 46% 32% at 50% 52%, rgba(250, 204, 21, 0.06) 0%, rgba(11, 12, 16, 0) 72%),
+        var(--bg-theater);
+    }
+
+    /* Subtle Cinema 1px Architectural Frame & Corner Reticles */
+    .theater-frame {
+      position: absolute;
+      inset: 28px;
+      border: 1px solid var(--frame-line);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .corner-svg {
+      position: absolute;
+      inset: 28px;
+      width: calc(100% - 56px);
+      height: calc(100% - 56px);
+      pointer-events: none;
+      z-index: 31;
+    }
+
+    /* Subtle Horizontal Lane Guides */
+    .lane-guide {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      height: 1px;
+      background: rgba(248, 250, 252, 0.045);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lg-1 { top: 186px; }
+    .lg-2 { top: 336px; }
+    .lg-3 { top: 540px; }
+    .lg-4 { top: 744px; }
+    .lg-5 { top: 894px; }
+
+    /* Cinema HUD Top & Bottom Bars */
+    .hud-top {
+      position: absolute;
+      top: 52px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 32;
+      pointer-events: none;
+    }
+
+    .hud-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .hud-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      box-shadow: 0 0 18px var(--color-accent);
+    }
+
+    .hud-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 50px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 32;
+      pointer-events: none;
+    }
+
+    .hype-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-amber);
+      letter-spacing: 0.06em;
+    }
+
+    .timeline-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .timeline-bar-track {
+      width: 280px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.14);
+      overflow: hidden;
+    }
+
+    .timeline-bar-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-amber) 100%);
+      transform-origin: left center;
+    }
+
+    /* Parallax Danmaku Layers */
+    .barrage-back {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .barrage-front {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Danmaku Pill Base */
+    .dm-pill {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+      padding: 14px 30px;
+      border-radius: 999px;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      will-change: transform;
+    }
+
+    /* Variant 1: Matte Smoked Theater Pill */
+    .dm-neutral {
+      background: rgba(20, 22, 30, 0.86);
+      border: 1.5px solid rgba(248, 250, 252, 0.18);
+      color: #E2E8F0;
+    }
+
+    /* Variant 2: Coral-Pink Highlight Pill (#FB7299) */
+    .dm-coral {
+      background: rgba(251, 114, 153, 0.16);
+      border: 2px solid var(--color-accent);
+      color: #FFF1F5;
+      box-shadow: 0 8px 28px rgba(251, 114, 153, 0.22);
+    }
+
+    /* Variant 3: Amber VIP Highlight Pill (#FACC15) */
+    .dm-amber {
+      background: rgba(250, 204, 21, 0.14);
+      border: 2px solid var(--color-amber);
+      color: #FEF9C3;
+      box-shadow: 0 8px 28px rgba(250, 204, 21, 0.18);
+    }
+
+    .dm-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .dm-back-soft {
+      opacity: 0.62;
+      font-size: 32px;
+      padding: 12px 26px;
+    }
+
+    /* 5 Deterministic Vertical Lanes */
+    .lane-1 { top: 148px; }
+    .lane-2 { top: 298px; }
+    .lane-3 { top: 502px; }
+    .lane-4 { top: 706px; }
+    .lane-5 { top: 854px; }
+
+    /* Central Impact Title Stage (z-index 20: sits ABOVE back lanes 2/3/4 and BELOW front lanes 1/5) */
+    .center-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .center-scrim {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 58px 92px;
+      border-radius: 28px;
+      background: radial-gradient(ellipse 90% 90% at 50% 50%, rgba(11, 12, 16, 0.94) 0%, rgba(11, 12, 16, 0.78) 65%, rgba(11, 12, 16, 0) 100%);
+    }
+
+    .impact-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 24px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(251, 114, 153, 0.45);
+      background: rgba(11, 12, 16, 0.88);
+      margin-bottom: 28px;
+    }
+
+    .kicker-pip-a {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+
+    .kicker-pip-b {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-amber);
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-primary);
+    }
+
+    .title-mask {
+      overflow: hidden;
+      padding: 6px 12px 12px 12px;
+    }
+
+    .center-title {
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      text-shadow: 0 12px 44px rgba(0, 0, 0, 0.85);
+    }
+
+    .split-rule-wrap {
+      margin: 28px 0 26px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .split-rule-coral {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      transform-origin: right center;
+    }
+
+    .split-rule-diamond {
+      width: 14px;
+      height: 14px;
+      background: var(--ink-primary);
+      transform: rotate(45deg);
+    }
+
+    .split-rule-amber {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--color-amber);
+      transform-origin: left center;
+    }
+
+    .center-sub {
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      color: #CBD5E1;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="social-danmaku-barrage"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="danmaku-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <!-- Subtle horizontal lane guides -->
+      <div class="lane-guide lg-1"></div>
+      <div class="lane-guide lg-2"></div>
+      <div class="lane-guide lg-3"></div>
+      <div class="lane-guide lg-4"></div>
+      <div class="lane-guide lg-5"></div>
+
+      <!-- Cinema 1px architectural frame & corner registration ticks -->
+      <div class="theater-frame"></div>
+      <svg class="corner-svg" viewBox="0 0 1864 1024" fill="none" preserveAspectRatio="none">
+        <path d="M0 32V0H32" stroke="#FB7299" stroke-width="3" />
+        <path d="M1832 0H1864V32" stroke="#FACC15" stroke-width="3" />
+        <path d="M0 992V1024H32" stroke="#FACC15" stroke-width="3" />
+        <path d="M1832 1024H1864V992" stroke="#FB7299" stroke-width="3" />
+      </svg>
+
+      <!-- Top Cinema HUD -->
+      <div class="hud-top">
+        <div class="hud-live">
+          <span id="hud-dot" class="hud-dot"></span>
+          <span>DANMAKU LIVE · 高能弹幕池</span>
+        </div>
+        <div class="hud-meta">THEATER 04 // 1920×1080</div>
+      </div>
+
+      <!-- BACK PARALLAX LAYER (Lanes 2, 3, 4 gliding behind central title) -->
+      <div class="barrage-back">
+        <!-- Lane 2: 3 pills -->
+        <div id="dm-3" class="dm-pill dm-amber dm-back-soft lane-2">
+          <svg class="dm-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" fill="#FACC15" />
+          </svg>
+          <span data-var-text="danmaku-2">太丝滑了</span>
+        </div>
+        <div id="dm-4" class="dm-pill dm-neutral dm-back-soft lane-2">
+          <span>求开源模板</span>
+        </div>
+        <div id="dm-5" class="dm-pill dm-coral dm-back-soft lane-2">
+          <span>UP主太卷了</span>
+        </div>
+
+        <!-- Lane 3: 2 pills -->
+        <div id="dm-6" class="dm-pill dm-neutral dm-back-soft lane-3">
+          <span>细节拉满</span>
+        </div>
+        <div id="dm-7" class="dm-pill dm-amber dm-back-soft lane-3">
+          <span>直接封神</span>
+        </div>
+
+        <!-- Lane 4: 3 pills -->
+        <div id="dm-8" class="dm-pill dm-coral dm-back-soft lane-4">
+          <svg class="dm-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21L10.55 19.7C5.4 15.03 2 11.95 2 8.15C2 5.07 4.42 2.65 7.5 2.65C9.24 2.65 10.91 3.46 12 4.74C13.09 3.46 14.76 2.65 16.5 2.65C19.58 2.65 22 5.07 22 8.15C22 11.95 18.6 15.03 13.45 19.7L12 21Z" fill="#FB7299" />
+          </svg>
+          <span data-var-text="danmaku-3">已三连支持</span>
+        </div>
+        <div id="dm-9" class="dm-pill dm-neutral dm-back-soft lane-4">
+          <span>帧率拉满丝滑</span>
+        </div>
+        <div id="dm-10" class="dm-pill dm-amber dm-back-soft lane-4">
+          <span>学到了马上去做</span>
+        </div>
+      </div>
+
+      <!-- CENTRAL IMPACT TITLE -->
+      <div class="center-stage">
+        <div id="center-scrim" class="center-scrim">
+          <div id="impact-kicker" class="impact-kicker">
+            <span class="kicker-pip-a"></span>
+            <span class="kicker-text">HIGH ENERGY MOMENT</span>
+            <span class="kicker-pip-b"></span>
+          </div>
+
+          <div class="title-mask">
+            <h1 id="center-title" class="center-title" data-var-text="center-title">高能名场面 · 全屏好评</h1>
+          </div>
+
+          <div class="split-rule-wrap">
+            <div id="rule-coral" class="split-rule-coral"></div>
+            <div id="rule-diamond" class="split-rule-diamond"></div>
+            <div id="rule-amber" class="split-rule-amber"></div>
+          </div>
+
+          <p id="center-sub" class="center-sub" data-var-text="center-sub">实时弹幕刷屏 · 零门槛一键套用</p>
+        </div>
+      </div>
+
+      <!-- FOREGROUND PARALLAX LAYER (Lanes 1 & 5 gliding cleanly above & below title) -->
+      <div class="barrage-front">
+        <!-- Lane 1: 2 pills -->
+        <div id="dm-1" class="dm-pill dm-coral lane-1">
+          <svg class="dm-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" fill="#FB7299" />
+          </svg>
+          <span data-var-text="danmaku-1">前方高能！</span>
+        </div>
+        <div id="dm-2" class="dm-pill dm-amber lane-1">
+          <span>收藏吃灰？不，马上用！</span>
+        </div>
+
+        <!-- Lane 5: 2 pills -->
+        <div id="dm-11" class="dm-pill dm-neutral lane-5">
+          <span>一键三连了！</span>
+        </div>
+        <div id="dm-12" class="dm-pill dm-coral lane-5">
+          <svg class="dm-icon" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#FB7299" stroke-width="2.5" />
+            <path d="M9 12L11.2 14.2L15.5 9.8" stroke="#FFF1F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>这质感绝了</span>
+        </div>
+      </div>
+
+      <!-- Bottom Cinema HUD -->
+      <div class="hud-bottom">
+        <div class="hype-meter">
+          <svg width="36" height="28" viewBox="0 0 36 28" fill="none">
+            <rect id="eq-1" x="2" y="10" width="4" height="16" rx="2" fill="#FB7299" />
+            <rect id="eq-2" x="10" y="4" width="4" height="22" rx="2" fill="#FACC15" />
+            <rect id="eq-3" x="18" y="8" width="4" height="18" rx="2" fill="#FB7299" />
+            <rect id="eq-4" x="26" y="2" width="4" height="24" rx="2" fill="#FACC15" />
+          </svg>
+          <span>弹幕密度 MAX</span>
+        </div>
+
+        <div class="timeline-hud">
+          <div class="timeline-bar-track">
+            <div id="timeline-fill" class="timeline-bar-fill"></div>
+          </div>
+          <span class="hud-meta">00:05.5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "social-danmaku-barrage";
+      const accentVar = window.__hyperframes?.getVariables?.()?.["color-accent"];
+      if (typeof accentVar === "string" && accentVar.trim()) {
+        document.documentElement.style.setProperty("--color-accent", accentVar.trim());
+      }
+
+      // 12 deterministic danmaku tracks across 5 parallax lanes (ease: "none", 0.0 -> 5.5s)
+      const barrageTracks = [
+        // Lane 1 (Front - Fast)
+        { id: "#dm-1", fromX: 1620, toX: -760 },
+        { id: "#dm-2", fromX: 2820, toX: -540 },
+        // Lane 2 (Back - Medium)
+        { id: "#dm-3", fromX: 1280, toX: -720 },
+        { id: "#dm-4", fromX: 2120, toX: -480 },
+        { id: "#dm-5", fromX: 2960, toX: -320 },
+        // Lane 3 (Back - Slow/Deep parallax behind title)
+        { id: "#dm-6", fromX: 1460, toX: -620 },
+        { id: "#dm-7", fromX: 2540, toX: -420 },
+        // Lane 4 (Back - Medium)
+        { id: "#dm-8", fromX: 1180, toX: -780 },
+        { id: "#dm-9", fromX: 2040, toX: -520 },
+        { id: "#dm-10", fromX: 2880, toX: -360 },
+        // Lane 5 (Front - Fast)
+        { id: "#dm-11", fromX: 1440, toX: -820 },
+        { id: "#dm-12", fromX: 2660, toX: -580 }
+      ];
+
+      // Deterministic initial states outside timeline
+      barrageTracks.forEach(function (item) {
+        gsap.set(item.id, { x: item.fromX });
+      });
+
+      gsap.set("#impact-kicker", { opacity: 0, y: 20, scale: 0.92 });
+      gsap.set("#center-title", { yPercent: 110, opacity: 0 });
+      gsap.set("#rule-coral", { scaleX: 0 });
+      gsap.set("#rule-amber", { scaleX: 0 });
+      gsap.set("#rule-diamond", { scale: 0, rotation: 0 });
+      gsap.set("#center-sub", { opacity: 0, y: 20 });
+      gsap.set("#timeline-fill", { scaleX: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Continuous 0.0 -> 5.5s linear danmaku barrage across all 12 pills
+      barrageTracks.forEach(function (item) {
+        tl.fromTo(
+          item.id,
+          { x: item.fromX },
+          { x: item.toX, duration: 5.5, ease: "none" },
+          0.0
+        );
+      });
+
+      // Continuous 0.0 -> 5.5s bottom cinema timeline bar
+      tl.fromTo(
+        "#timeline-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 5.5, ease: "none" },
+        0.0
+      );
+
+      // Subtle deterministic live dot pulse & equalizer bars
+      tl.fromTo(
+        "#hud-dot",
+        { opacity: 1, scale: 1 },
+        { opacity: 0.35, scale: 0.8, duration: 0.55, repeat: 9, yoyo: true, ease: "sine.inOut" },
+        0.0
+      );
+      tl.fromTo("#eq-1", { scaleY: 0.45, transformOrigin: "50% 100%" }, { scaleY: 1.0, duration: 0.34, repeat: 15, yoyo: true, ease: "sine.inOut" }, 0.0);
+      tl.fromTo("#eq-2", { scaleY: 0.95, transformOrigin: "50% 100%" }, { scaleY: 0.35, duration: 0.28, repeat: 18, yoyo: true, ease: "sine.inOut" }, 0.0);
+      tl.fromTo("#eq-3", { scaleY: 0.55, transformOrigin: "50% 100%" }, { scaleY: 1.0, duration: 0.31, repeat: 16, yoyo: true, ease: "sine.inOut" }, 0.0);
+      tl.fromTo("#eq-4", { scaleY: 0.85, transformOrigin: "50% 100%" }, { scaleY: 0.4, duration: 0.36, repeat: 14, yoyo: true, ease: "sine.inOut" }, 0.0);
+
+      // 0.12 - 0.88s: Central Impact Title Lockup Choreography
+      tl.fromTo(
+        "#impact-kicker",
+        { opacity: 0, y: 20, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#center-title",
+        { yPercent: 110, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.52, ease: "power4.out" },
+        0.2
+      );
+      tl.fromTo(
+        "#rule-diamond",
+        { scale: 0, rotation: 0 },
+        { scale: 1, rotation: 45, duration: 0.32, ease: "back.out(2)" },
+        0.46
+      );
+      tl.fromTo(
+        "#rule-coral",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, ease: "power3.out" },
+        0.5
+      );
+      tl.fromTo(
+        "#rule-amber",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, ease: "power3.out" },
+        0.5
+      );
+      tl.fromTo(
+        "#center-sub",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        0.62
+      );
+
+      // Subtle mid-scene impact micro-breathe at 2.6s
+      tl.fromTo(
+        "#center-title",
+        { scale: 1 },
+        { scale: 1.028, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.inOut", immediateRender: false },
+        2.6
+      );
+
+      // Anchor timeline duration to exact 5.5s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
