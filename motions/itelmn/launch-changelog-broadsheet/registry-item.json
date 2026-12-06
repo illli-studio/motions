@@ -1,0 +1,39 @@
+{
+  "name": "launch-changelog-broadsheet",
+  "type": "hyperframes:block",
+  "title": "纽约时报风版本更新日志",
+  "description": "Editorial broadsheet print inspired changelog layout on warm archival newsprint with 3px/1px double masthead rules, asymmetric 2-column grid, monumental 168px version numeral wipe, and 3 staggered changelog rows with terracotta, forest, and slate stamp tags.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 5.5,
+  "tags": [
+    "launch",
+    "changelog",
+    "release",
+    "editorial",
+    "broadsheet",
+    "newspaper",
+    "print",
+    "version"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/launch-changelog-broadsheet.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

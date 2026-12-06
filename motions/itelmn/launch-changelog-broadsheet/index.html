@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"version","type":"string","label":"Version Numeral","default":"v2.4.0"},
+    {"id":"release-date","type":"string","label":"Release Date","default":"2026.12"},
+    {"id":"headline","type":"string","label":"Release Summary Lead","default":"Faster cold builds, zero-config edge routing, and deterministic frame rendering."},
+    {"id":"item-1","type":"string","label":"Changelog Item 1 (NEW)","default":"Zero-config edge routing with automatic regional failover"},
+    {"id":"item-2","type":"string","label":"Changelog Item 2 (FAST)","default":"Incremental bundler cuts cold-start latency by 64%"},
+    {"id":"item-3","type":"string","label":"Changelog Item 3 (FIX)","default":"Eliminated frame drift on variable-rate timeline seeks"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纽约时报风版本更新日志 · Changelog Broadsheet</title>
+  <style>
+    :root {
+      --paper-bg: #F6F3EB;
+      --paper-warm: #EFECE1;
+      --ink-stark: #141413;
+      --ink-body: #292825;
+      --ink-muted: #5C5951;
+      --rule-light: rgba(20, 20, 19, 0.22);
+      --tag-new: #B84A27;
+      --tag-fast: #1E5631;
+      --tag-fix: #334155;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-bg);
+      font-family: var(--font-sans);
+      color: var(--ink-stark);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background:
+        radial-gradient(1400px 900px at 18% 20%, rgba(255, 255, 255, 0.45) 0%, rgba(246, 243, 235, 0) 68%),
+        radial-gradient(1200px 800px at 88% 85%, rgba(214, 206, 187, 0.32) 0%, rgba(246, 243, 235, 0) 65%),
+        var(--paper-bg);
+    }
+
+    /* Subtle editorial print registration marks */
+    .reg-mark {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      opacity: 0.38;
+    }
+    .reg-tl { top: 22px; left: 26px; }
+    .reg-tr { top: 22px; right: 26px; }
+    .reg-bl { bottom: 22px; left: 26px; }
+    .reg-br { bottom: 22px; right: 26px; }
+
+    /* Main scene clip */
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 46px 78px 42px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Broadsheet masthead */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .masthead-folio {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .folio-left,
+    .folio-right {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .folio-center {
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--ink-stark);
+      text-transform: uppercase;
+    }
+
+    /* Signature 3px / 1px double masthead rules */
+    .double-rule {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rule-heavy {
+      width: 100%;
+      height: 3px;
+      background: var(--ink-stark);
+      transform-origin: left center;
+    }
+
+    .rule-thin {
+      width: 100%;
+      height: 1px;
+      background: var(--ink-stark);
+      transform-origin: left center;
+    }
+
+    /* Asymmetric 2-column broadsheet body */
+    .editorial-grid {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      padding-top: 44px;
+      padding-bottom: 34px;
+    }
+
+    /* Left column (~41%): Monumental version & lead */
+    .col-left {
+      width: 716px;
+      padding-right: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .left-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--tag-new);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .version-mask {
+      overflow: hidden;
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+    }
+
+    .version-numeral {
+      font-family: var(--font-sans);
+      font-size: 168px;
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: -0.048em;
+      color: var(--ink-stark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .left-sub-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--ink-stark);
+      transform-origin: left center;
+      margin-bottom: 24px;
+    }
+
+    .release-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .release-kicker {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .release-date {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-stark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-lead {
+      font-family: var(--font-sans);
+      font-size: 38px;
+      font-weight: 500;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+      color: var(--ink-body);
+    }
+
+    .left-colophon {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule-light);
+    }
+
+    .colophon-square {
+      width: 14px;
+      height: 14px;
+      background: var(--ink-stark);
+      flex-shrink: 0;
+    }
+
+    .colophon-text {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* Vertical column rule */
+    .col-divider {
+      width: 1px;
+      background: var(--ink-stark);
+      transform-origin: top center;
+      flex-shrink: 0;
+    }
+
+    /* Right column (~59%): 3 crisp editorial changelog rows */
+    .col-right {
+      flex: 1;
+      padding-left: 62px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 18px;
+    }
+
+    .right-header-label {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-stark);
+      text-transform: uppercase;
+    }
+
+    .right-header-count {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .rows-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .changelog-row {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 26px 0;
+    }
+
+    .row-rule {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--ink-stark);
+      transform-origin: left center;
+    }
+
+    .row-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tag-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 124px;
+      padding: 7px 20px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--paper-bg);
+      text-transform: uppercase;
+      border-radius: 2px;
+      transform-origin: center center;
+    }
+
+    .tag-new { background: var(--tag-new); }
+    .tag-fast { background: var(--tag-fast); }
+    .tag-fix { background: var(--tag-fix); }
+
+    .row-index {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-headline {
+      font-family: var(--font-sans);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: var(--ink-stark);
+    }
+
+    /* Bottom broadsheet footer */
+    .broadsheet-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .footer-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--ink-stark);
+      transform-origin: left center;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="launch-changelog-broadsheet"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <!-- Print registration marks -->
+    <svg class="reg-mark reg-tl" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0 V24 M0 12 H24" stroke="#141413" stroke-width="1" />
+      <circle cx="12" cy="12" r="5" fill="none" stroke="#141413" stroke-width="1" />
+    </svg>
+    <svg class="reg-mark reg-tr" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0 V24 M0 12 H24" stroke="#141413" stroke-width="1" />
+      <circle cx="12" cy="12" r="5" fill="none" stroke="#141413" stroke-width="1" />
+    </svg>
+    <svg class="reg-mark reg-bl" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0 V24 M0 12 H24" stroke="#141413" stroke-width="1" />
+      <circle cx="12" cy="12" r="5" fill="none" stroke="#141413" stroke-width="1" />
+    </svg>
+    <svg class="reg-mark reg-br" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0 V24 M0 12 H24" stroke="#141413" stroke-width="1" />
+      <circle cx="12" cy="12" r="5" fill="none" stroke="#141413" stroke-width="1" />
+    </svg>
+
+    <div id="scene-changelog-broadsheet" class="clip scene-clip" data-start="0" data-duration="5.5">
+      <!-- Broadsheet Masthead -->
+      <header class="masthead">
+        <div id="masthead-folio" class="masthead-folio">
+          <span class="folio-left">VOL. XXIV · NO. 04</span>
+          <span class="folio-center">THE RELEASE DISPATCH</span>
+          <span class="folio-right">EDITION <span id="folio-date" data-var-text="release-date">2026.12</span></span>
+        </div>
+        <div class="double-rule" aria-hidden="true">
+          <div id="masthead-rule-heavy" class="rule-heavy"></div>
+          <div id="masthead-rule-thin" class="rule-thin"></div>
+        </div>
+      </header>
+
+      <!-- Asymmetric 2-Column Editorial Layout -->
+      <main class="editorial-grid">
+        <!-- Left Column: Monumental Version & Lead -->
+        <section class="col-left">
+          <div class="left-top">
+            <div id="left-eyebrow" class="eyebrow">OFFICIAL CHANGELOG</div>
+            <div class="version-mask">
+              <h1 id="version-numeral" class="version-numeral" data-var-text="version">v2.4.0</h1>
+            </div>
+            <div id="left-sub-rule" class="left-sub-rule"></div>
+            <div id="release-meta" class="release-meta">
+              <span class="release-kicker">RELEASE DATE</span>
+              <span id="release-date-val" class="release-date" data-var-text="release-date">2026.12</span>
+            </div>
+            <p id="summary-lead" class="summary-lead" data-var-text="headline">
+              Faster cold builds, zero-config edge routing, and deterministic frame rendering.
+            </p>
+          </div>
+
+          <div id="left-colophon" class="left-colophon">
+            <span class="colophon-square" aria-hidden="true"></span>
+            <span class="colophon-text">PRODUCTION RELEASE · VERIFIED</span>
+          </div>
+        </section>
+
+        <!-- Vertical Column Rule -->
+        <div id="col-divider" class="col-divider" aria-hidden="true"></div>
+
+        <!-- Right Column: 3 Crisp Editorial Changelog Rows -->
+        <section class="col-right">
+          <div id="right-header" class="right-header">
+            <span class="right-header-label">SUMMARY OF CHANGES</span>
+            <span class="right-header-count">03 ENTRIES</span>
+          </div>
+
+          <div class="rows-container">
+            <!-- Row 1: NEW (Terracotta) -->
+            <article id="row-1" class="changelog-row">
+              <div id="row-rule-1" class="row-rule"></div>
+              <div class="row-top-meta">
+                <span id="tag-1" class="tag-stamp tag-new">NEW</span>
+                <span class="row-index">ITEM 01</span>
+              </div>
+              <h2 id="item-text-1" class="row-headline" data-var-text="item-1">
+                Zero-config edge routing with automatic regional failover
+              </h2>
+            </article>
+
+            <!-- Row 2: FAST (Forest) -->
+            <article id="row-2" class="changelog-row">
+              <div id="row-rule-2" class="row-rule"></div>
+              <div class="row-top-meta">
+                <span id="tag-2" class="tag-stamp tag-fast">FAST</span>
+                <span class="row-index">ITEM 02</span>
+              </div>
+              <h2 id="item-text-2" class="row-headline" data-var-text="item-2">
+                Incremental bundler cuts cold-start latency by 64%
+              </h2>
+            </article>
+
+            <!-- Row 3: FIX (Slate) -->
+            <article id="row-3" class="changelog-row">
+              <div id="row-rule-3" class="row-rule"></div>
+              <div class="row-top-meta">
+                <span id="tag-3" class="tag-stamp tag-fix">FIX</span>
+                <span class="row-index">ITEM 03</span>
+              </div>
+              <h2 id="item-text-3" class="row-headline" data-var-text="item-3">
+                Eliminated frame drift on variable-rate timeline seeks
+              </h2>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <!-- Broadsheet Footer -->
+      <footer class="broadsheet-footer">
+        <div id="footer-rule" class="footer-rule"></div>
+        <div id="footer-meta" class="footer-meta">
+          <span>SECTION A · PAGE 01</span>
+          <span>ARCHIVAL PRINT EDITION</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "launch-changelog-broadsheet";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      function applyText(id, varKey) {
+        if (typeof vars[varKey] === "string" && vars[varKey].trim()) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = vars[varKey].trim();
+        }
+      }
+
+      applyText("version-numeral", "version");
+      applyText("folio-date", "release-date");
+      applyText("release-date-val", "release-date");
+      applyText("summary-lead", "headline");
+      applyText("item-text-1", "item-1");
+      applyText("item-text-2", "item-2");
+      applyText("item-text-3", "item-3");
+
+      // Deterministic initial states via gsap.set
+      gsap.set("#masthead-folio", { opacity: 0, y: -10 });
+      gsap.set(["#masthead-rule-heavy", "#masthead-rule-thin", "#left-sub-rule", "#footer-rule"], { scaleX: 0 });
+      gsap.set("#col-divider", { scaleY: 0 });
+      gsap.set("#left-eyebrow", { opacity: 0, y: 14 });
+      gsap.set("#version-numeral", { yPercent: 112 });
+      gsap.set(["#release-meta", "#summary-lead", "#left-colophon"], { opacity: 0, y: 20 });
+      gsap.set(["#right-header", "#footer-meta"], { opacity: 0 });
+
+      gsap.set(["#row-rule-1", "#row-rule-2", "#row-rule-3"], { scaleX: 0 });
+      gsap.set(["#row-1", "#row-2", "#row-3"], { opacity: 0, y: 22 });
+      gsap.set(["#tag-1", "#tag-2", "#tag-3"], { opacity: 0, scale: 1.32, rotation: -3 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.40s: Masthead double rules draw across + folio reveals
+      tl.fromTo(
+        "#masthead-folio",
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#masthead-rule-heavy",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.36, ease: "power3.inOut" },
+        0.02
+      );
+      tl.fromTo(
+        "#masthead-rule-thin",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.34, ease: "power3.inOut" },
+        0.06
+      );
+      tl.fromTo(
+        "#col-divider",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.44, ease: "power3.inOut" },
+        0.14
+      );
+      tl.fromTo(
+        "#footer-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.36, ease: "power3.inOut" },
+        0.18
+      );
+      tl.fromTo(
+        ["#right-header", "#footer-meta"],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.28, ease: "power2.out" },
+        0.26
+      );
+
+      // 0.30 - 0.85s: Giant v2.4.0 wipes up cleanly + left column editorial lead
+      tl.fromTo(
+        "#left-eyebrow",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" },
+        0.24
+      );
+      tl.fromTo(
+        "#version-numeral",
+        { yPercent: 112 },
+        { yPercent: 0, duration: 0.52, ease: "power4.out" },
+        0.3
+      );
+      tl.fromTo(
+        "#left-sub-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.34, ease: "power3.out" },
+        0.52
+      );
+      tl.fromTo(
+        "#release-meta",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+        0.58
+      );
+      tl.fromTo(
+        "#summary-lead",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+        0.66
+      );
+      tl.fromTo(
+        "#left-colophon",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        0.78
+      );
+
+      // 0.90s / 1.60s / 2.30s: 3 changelog rows stagger in with pigmented tag stamp pops
+      const rowStarts = [0.9, 1.6, 2.3];
+      rowStarts.forEach(function (t, idx) {
+        const n = idx + 1;
+        tl.fromTo(
+          "#row-rule-" + n,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.34, ease: "power3.out" },
+          t
+        );
+        tl.fromTo(
+          "#row-" + n,
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+          t + 0.04
+        );
+        tl.fromTo(
+          "#tag-" + n,
+          { opacity: 0, scale: 1.32, rotation: -3 },
+          { opacity: 1, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(1.9)" },
+          t + 0.16
+        );
+      });
+
+      // Holds dead still from 3.20s to 5.50s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
