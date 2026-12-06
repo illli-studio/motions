@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"顶部主标题","default":"视频制作耗时对比"},
+    {"id":"row-1","type":"string","label":"第 1 行标签","default":"纯手搓 AE · 240 分钟"},
+    {"id":"row-2","type":"string","label":"第 2 行标签","default":"传统套版剪辑 · 60 分钟"},
+    {"id":"row-3","type":"string","label":"第 3 行标签","default":"在线网页工具 · 25 分钟"},
+    {"id":"row-4","type":"string","label":"第 4 行高亮标签","default":"代码动效模板 · 3 分钟"},
+    {"id":"badge-text","type":"string","label":"底部总结徽章","default":"80× 提速 · 开源免费"},
+    {"id":"color-accent","type":"color","label":"主角强调色","default":"#1D4ED8"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏效率耗时对比柱状图 · Vert Mini Bar Race</title>
+  <style>
+    :root {
+      --color-accent: #1D4ED8;
+      --bg-paper: #F8F7F4;
+      --surface-card: #FFFFFF;
+      --ink-primary: #141413;
+      --ink-secondary: #52514C;
+      --ink-muted: #78766F;
+      --bar-muted-1: #262624;
+      --bar-muted-2: #575652;
+      --bar-muted-3: #8F8D86;
+      --track-bg: #EAE8E1;
+      --hairline: #DCD9D0;
+      --gridline: rgba(20, 20, 19, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-paper);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 168px 72px 248px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Subtle Swiss editorial border frame inside safe zone */
+    .frame-rule {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      height: 2px;
+      background: var(--hairline);
+      pointer-events: none;
+    }
+
+    .frame-rule-top {
+      top: 160px;
+      transform-origin: left center;
+    }
+
+    .frame-rule-bottom {
+      bottom: 240px;
+      transform-origin: right center;
+    }
+
+    /* Header block */
+    .header-block {
+      position: relative;
+      padding-top: 28px;
+      z-index: 2;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .meta-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    .title-mask {
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
+
+    .main-title {
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .header-divider {
+      margin-top: 30px;
+      width: 100%;
+      height: 4px;
+      background: var(--ink-primary);
+      transform-origin: left center;
+    }
+
+    /* Chart Stage */
+    .chart-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 44px;
+      margin: 28px 0;
+      z-index: 2;
+    }
+
+    /* Vertical Swiss reference gridlines */
+    .grid-backdrop {
+      position: absolute;
+      inset: 16px 0 16px 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--gridline);
+      transform-origin: top center;
+    }
+
+    .grid-line-1 { left: 25%; }
+    .grid-line-2 { left: 50%; }
+    .grid-line-3 { left: 75%; }
+    .grid-line-4 { left: 100%; }
+
+    /* Bar Row */
+    .bar-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 20px 24px 24px 24px;
+      border-radius: 20px;
+      background: transparent;
+      border: 2px solid transparent;
+    }
+
+    .bar-row.is-hero {
+      background: var(--surface-card);
+      border-color: var(--color-accent);
+      box-shadow: 0 20px 44px rgba(29, 78, 216, 0.12);
+    }
+
+    .row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .row-label-group {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .row-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .bar-row.is-hero .row-index {
+      color: var(--color-accent);
+    }
+
+    .row-label {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-row.is-hero .row-label {
+      color: var(--color-accent);
+    }
+
+    .row-metric {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .bar-row.is-hero .row-metric {
+      color: var(--color-accent);
+      font-size: 38px;
+    }
+
+    .bar-track-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .bar-track {
+      position: relative;
+      flex: 1;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 12px;
+      transform-origin: left center;
+    }
+
+    .bar-fill-1 {
+      width: 100%;
+      background: var(--bar-muted-1);
+    }
+
+    .bar-fill-2 {
+      width: 38%;
+      background: var(--bar-muted-2);
+    }
+
+    .bar-fill-3 {
+      width: 22%;
+      background: var(--bar-muted-3);
+    }
+
+    .bar-fill-4 {
+      width: 12%;
+      min-width: 72px;
+      background: var(--color-accent);
+    }
+
+    .bar-fill-4-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.36) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: translateX(-120%);
+    }
+
+    .hero-tag {
+      position: absolute;
+      left: calc(12% + 22px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Bottom editorial summary badge */
+    .footer-block {
+      position: relative;
+      z-index: 2;
+      padding-bottom: 24px;
+    }
+
+    .summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 38px;
+      border-radius: 22px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      box-shadow: 0 18px 40px rgba(29, 78, 216, 0.22);
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .summary-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .summary-text {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .summary-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-mini-bar-race"
+    data-start="0"
+    data-duration="5.5"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="bar-race-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.5"
+      data-track-index="0"
+    >
+      <div id="frame-top" class="frame-rule frame-rule-top"></div>
+      <div id="frame-bottom" class="frame-rule frame-rule-bottom"></div>
+
+      <header class="header-block">
+        <div id="meta-strip" class="meta-strip">
+          <span><span class="meta-dot"></span>01 · WORKFLOW BENCHMARK</span>
+          <span>UNIT / MIN</span>
+        </div>
+        <div class="title-mask">
+          <h1 id="main-title" class="main-title" data-var-text="title">视频制作耗时对比</h1>
+        </div>
+        <div id="header-divider" class="header-divider"></div>
+      </header>
+
+      <main class="chart-stage">
+        <div class="grid-backdrop">
+          <div id="grid-1" class="grid-line grid-line-1"></div>
+          <div id="grid-2" class="grid-line grid-line-2"></div>
+          <div id="grid-3" class="grid-line grid-line-3"></div>
+          <div id="grid-4" class="grid-line grid-line-4"></div>
+        </div>
+
+        <div id="row-card-1" class="bar-row">
+          <div class="row-top">
+            <div class="row-label-group">
+              <span class="row-index">01</span>
+              <span id="label-1" class="row-label" data-var-text="row-1">纯手搓 AE · 240 分钟</span>
+            </div>
+            <span id="metric-1" class="row-metric">0 分钟</span>
+          </div>
+          <div class="bar-track-wrap">
+            <div class="bar-track">
+              <div id="bar-fill-1" class="bar-fill bar-fill-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="row-card-2" class="bar-row">
+          <div class="row-top">
+            <div class="row-label-group">
+              <span class="row-index">02</span>
+              <span id="label-2" class="row-label" data-var-text="row-2">传统套版剪辑 · 60 分钟</span>
+            </div>
+            <span id="metric-2" class="row-metric">0 分钟</span>
+          </div>
+          <div class="bar-track-wrap">
+            <div class="bar-track">
+              <div id="bar-fill-2" class="bar-fill bar-fill-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="row-card-3" class="bar-row">
+          <div class="row-top">
+            <div class="row-label-group">
+              <span class="row-index">03</span>
+              <span id="label-3" class="row-label" data-var-text="row-3">在线网页工具 · 25 分钟</span>
+            </div>
+            <span id="metric-3" class="row-metric">0 分钟</span>
+          </div>
+          <div class="bar-track-wrap">
+            <div class="bar-track">
+              <div id="bar-fill-3" class="bar-fill bar-fill-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="row-card-4" class="bar-row is-hero">
+          <div class="row-top">
+            <div class="row-label-group">
+              <span class="row-index">04</span>
+              <span id="label-4" class="row-label" data-var-text="row-4">代码动效模板 · 3 分钟</span>
+            </div>
+            <span id="metric-4" class="row-metric">0 分钟</span>
+          </div>
+          <div class="bar-track-wrap">
+            <div class="bar-track">
+              <div id="bar-fill-4" class="bar-fill bar-fill-4">
+                <div id="bar-fill-4-sheen" class="bar-fill-4-sheen"></div>
+              </div>
+              <div id="hero-tag" class="hero-tag">80× FASTER</div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer-block">
+        <div id="summary-banner" class="summary-banner">
+          <div class="summary-left">
+            <div class="summary-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline>
+              </svg>
+            </div>
+            <span id="badge-text" class="summary-text" data-var-text="badge-text">80× 提速 · 开源免费</span>
+          </div>
+          <span class="summary-mono">9:16</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-mini-bar-race";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+
+      if (vars["color-accent"]) {
+        document.documentElement.style.setProperty("--color-accent", vars["color-accent"]);
+      }
+
+      const defaults = {
+        "row-1": "纯手搓 AE · 240 分钟",
+        "row-2": "传统套版剪辑 · 60 分钟",
+        "row-3": "在线网页工具 · 25 分钟",
+        "row-4": "代码动效模板 · 3 分钟"
+      };
+
+      function parseNumber(text, fallback) {
+        const match = String(text || "").match(/(\d+(?:\.\d+)?)/);
+        if (!match) return fallback;
+        const parsed = Number(match[1]);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+      }
+
+      const targets = [
+        parseNumber(vars["row-1"] ?? defaults["row-1"], 240),
+        parseNumber(vars["row-2"] ?? defaults["row-2"], 60),
+        parseNumber(vars["row-3"] ?? defaults["row-3"], 25),
+        parseNumber(vars["row-4"] ?? defaults["row-4"], 3)
+      ];
+
+      const maxVal = Math.max.apply(null, targets.concat([1]));
+      const widthPercents = targets.map(function (v, idx) {
+        const ratio = (v / maxVal) * 100;
+        if (idx === 3) return Math.max(11, Math.min(100, ratio));
+        return Math.max(16, Math.min(100, ratio));
+      });
+
+      for (let i = 0; i < 4; i++) {
+        const fillEl = document.getElementById("bar-fill-" + (i + 1));
+        if (fillEl) {
+          fillEl.style.width = widthPercents[i].toFixed(1) + "%";
+        }
+      }
+
+      const heroTag = document.getElementById("hero-tag");
+      if (heroTag) {
+        const heroLeft = Math.min(62, widthPercents[3] + 3);
+        heroTag.style.left = heroLeft.toFixed(1) + "%";
+      }
+
+      const metricEls = [
+        document.getElementById("metric-1"),
+        document.getElementById("metric-2"),
+        document.getElementById("metric-3"),
+        document.getElementById("metric-4")
+      ];
+      const states = [{ v: 0 }, { v: 0 }, { v: 0 }, { v: 0 }];
+
+      function renderMetric(idx, val) {
+        metricEls[idx].textContent = Math.round(val) + " 分钟";
+      }
+      for (let i = 0; i < 4; i++) {
+        renderMetric(i, 0);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#frame-top", { scaleX: 0, opacity: 0 });
+      gsap.set("#frame-bottom", { scaleX: 0, opacity: 0 });
+      gsap.set("#meta-strip", { opacity: 0, y: 18 });
+      gsap.set("#main-title", { opacity: 0, y: 64 });
+      gsap.set("#header-divider", { scaleX: 0 });
+      gsap.set([".grid-line"], { scaleY: 0, opacity: 0 });
+
+      gsap.set(["#row-card-1", "#row-card-2", "#row-card-3"], { opacity: 0, y: 28 });
+      gsap.set("#row-card-4", { opacity: 0, y: 34, scale: 0.97 });
+      gsap.set(["#bar-fill-1", "#bar-fill-2", "#bar-fill-3", "#bar-fill-4"], { scaleX: 0 });
+      gsap.set("#hero-tag", { opacity: 0, scale: 0.72, x: -16 });
+      gsap.set("#bar-fill-4-sheen", { xPercent: -120 });
+      gsap.set("#summary-banner", { opacity: 0, y: 36 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Editorial architectural frame & title reveal
+      tl.fromTo(
+        "#frame-top",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#frame-bottom",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0.05
+      );
+      tl.fromTo(
+        "#meta-strip",
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        0.06
+      );
+      tl.fromTo(
+        "#main-title",
+        { opacity: 0, y: 64 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.12
+      );
+      tl.fromTo(
+        "#header-divider",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.45, ease: "power3.out" },
+        0.22
+      );
+      tl.fromTo(
+        ".grid-line",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.45, stagger: 0.05, ease: "power2.out" },
+        0.24
+      );
+
+      // 0.40 - 2.60s: 4 horizontal bars race left-to-right with live tabular counters
+      const rowConfigs = [
+        { card: "#row-card-1", fill: "#bar-fill-1", idx: 0, start: 0.40, dur: 1.45, fromY: 28, fromScale: 1, cardDur: 0.36 },
+        { card: "#row-card-2", fill: "#bar-fill-2", idx: 1, start: 0.68, dur: 1.25, fromY: 28, fromScale: 1, cardDur: 0.36 },
+        { card: "#row-card-3", fill: "#bar-fill-3", idx: 2, start: 0.96, dur: 1.05, fromY: 28, fromScale: 1, cardDur: 0.36 },
+        { card: "#row-card-4", fill: "#bar-fill-4", idx: 3, start: 1.32, dur: 0.95, fromY: 34, fromScale: 0.97, cardDur: 0.46 }
+      ];
+
+      rowConfigs.forEach(function (cfg) {
+        tl.fromTo(
+          cfg.card,
+          { opacity: 0, y: cfg.fromY, scale: cfg.fromScale },
+          { opacity: 1, y: 0, scale: 1, duration: cfg.cardDur, ease: "power3.out" },
+          cfg.start
+        );
+
+        tl.fromTo(
+          cfg.fill,
+          { scaleX: 0 },
+          { scaleX: 1, duration: cfg.dur, ease: "power3.out" },
+          cfg.start + 0.08
+        );
+
+        tl.fromTo(
+          states[cfg.idx],
+          { v: 0 },
+          {
+            v: targets[cfg.idx],
+            duration: cfg.dur,
+            ease: "power3.out",
+            onUpdate: function () {
+              renderMetric(cfg.idx, states[cfg.idx].v);
+            }
+          },
+          cfg.start + 0.08
+        );
+      });
+
+      // 2.35 - 3.35s: Hero badge snap, sheen sweep, and bottom summary banner
+      tl.fromTo(
+        "#hero-tag",
+        { opacity: 0, scale: 0.72, x: -16 },
+        { opacity: 1, scale: 1, x: 0, duration: 0.42, ease: "back.out(1.8)" },
+        2.35
+      );
+      tl.fromTo(
+        "#bar-fill-4-sheen",
+        { xPercent: -120 },
+        { xPercent: 180, duration: 0.55, ease: "power2.inOut", immediateRender: false },
+        2.55
+      );
+      tl.fromTo(
+        "#summary-banner",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        2.78
+      );
+
+      // Hold 3.40 - 5.50s
+      tl.to({}, { duration: 0.01 }, 5.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
