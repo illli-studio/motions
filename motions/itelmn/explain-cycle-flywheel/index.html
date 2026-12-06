@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"title","type":"string","label":"主标题","default":"飞轮增长闭环"},
+    {"id":"stage-1","type":"string","label":"阶段 01","default":"01 创作模板"},
+    {"id":"stage-2","type":"string","label":"阶段 02","default":"02 开源分享"},
+    {"id":"stage-3","type":"string","label":"阶段 03","default":"03 社区反馈"},
+    {"id":"stage-4","type":"string","label":"阶段 04","default":"04 持续进化"},
+    {"id":"color-accent","type":"color","label":"朱红强调色","default":"#D9381E"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>瑞士几何飞轮闭环图 · Swiss Cycle Flywheel</title>
+  <style>
+    :root {
+      --color-accent: #D9381E;
+      --bg-canvas: #F7F6F2;
+      --surface-muted: #EFECE4;
+      --ink-primary: #141413;
+      --ink-secondary: #5C5A52;
+      --grid-line: #E3E0D6;
+      --ring-track: #E5E2D8;
+      --compass-line: #CBC7BA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Full-bleed Swiss architectural SVG layer */
+    .diagram-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+    }
+
+    /* Editorial Top Header */
+    .header-bar {
+      position: absolute;
+      top: 56px;
+      left: 88px;
+      right: 88px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .title-square {
+      width: 24px;
+      height: 24px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .main-title {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .fig-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-rule {
+      position: absolute;
+      top: 158px;
+      left: 88px;
+      right: 88px;
+      height: 3px;
+      background: var(--ink-primary);
+      transform-origin: left center;
+    }
+
+    .footer-rule {
+      position: absolute;
+      bottom: 64px;
+      left: 88px;
+      right: 88px;
+      height: 2px;
+      background: var(--compass-line);
+      transform-origin: right center;
+    }
+
+    /* 4 Quadrant Swiss Typographic Stage Blocks */
+    .stage-block {
+      position: absolute;
+      width: 416px;
+      padding: 24px 0 22px 0;
+      border-top: 4px solid var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-block.align-right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .stage-block.align-left {
+      text-align: left;
+      align-items: flex-start;
+    }
+
+    .stage-1 {
+      left: 88px;
+      top: 266px;
+    }
+
+    .stage-2 {
+      right: 88px;
+      top: 266px;
+    }
+
+    .stage-3 {
+      right: 88px;
+      top: 786px;
+    }
+
+    .stage-4 {
+      left: 88px;
+      top: 786px;
+    }
+
+    .stage-accent-bar {
+      position: absolute;
+      top: -4px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .stage-block.align-right .stage-accent-bar {
+      transform-origin: right center;
+    }
+
+    .stage-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .stage-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--ink-primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .stage-label {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Central Core Typographic Lockup */
+    .core-label-wrap {
+      position: absolute;
+      left: 960px;
+      top: 588px;
+      width: 240px;
+      height: 240px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .core-word {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-primary);
+      text-indent: 0.14em;
+    }
+
+    .core-rule {
+      width: 48px;
+      height: 4px;
+      background: var(--color-accent);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="explain-cycle-flywheel"
+    data-start="0"
+    data-duration="6"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="flywheel-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="6"
+      data-track-index="0"
+    >
+      <!-- Full-bleed Swiss Geometric SVG -->
+      <svg
+        class="diagram-svg"
+        viewBox="0 0 1920 1080"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Subtle Swiss Structural Grid -->
+        <g id="swiss-grid" opacity="1">
+          <line x1="88" y1="158" x2="88" y2="1016" stroke="#E3E0D6" stroke-width="1.5" />
+          <line x1="504" y1="158" x2="504" y2="1016" stroke="#E3E0D6" stroke-width="1" />
+          <line x1="960" y1="158" x2="960" y2="1016" stroke="#E3E0D6" stroke-width="1" stroke-dasharray="6 8" />
+          <line x1="1416" y1="158" x2="1416" y2="1016" stroke="#E3E0D6" stroke-width="1" />
+          <line x1="1832" y1="158" x2="1832" y2="1016" stroke="#E3E0D6" stroke-width="1.5" />
+          <line x1="88" y1="588" x2="1832" y2="588" stroke="#E3E0D6" stroke-width="1" stroke-dasharray="6 8" />
+
+          <!-- Precision registration crosshairs -->
+          <g stroke="#141413" stroke-width="2" opacity="0.35">
+            <path d="M504 256 V276 M494 266 H514" />
+            <path d="M1416 256 V276 M1406 266 H1426" />
+            <path d="M504 900 V920 M494 910 H514" />
+            <path d="M1416 900 V920 M1406 910 H1426" />
+          </g>
+        </g>
+
+        <!-- Outer Compass Reference Ring & Degree Ticks -->
+        <g id="compass-ring">
+          <circle
+            cx="960"
+            cy="588"
+            r="328"
+            stroke="#CBC7BA"
+            stroke-width="2"
+            stroke-dasharray="5 9"
+          />
+          <circle
+            cx="960"
+            cy="588"
+            r="258"
+            stroke="#E5E2D8"
+            stroke-width="28"
+          />
+          <!-- Cardinal Axis Ticks on Outer Ring -->
+          <g stroke="#141413" stroke-width="2.5">
+            <line x1="960" y1="246" x2="960" y2="274" />
+            <line x1="960" y1="902" x2="960" y2="930" />
+            <line x1="618" y1="588" x2="646" y2="588" />
+            <line x1="1274" y1="588" x2="1302" y2="588" />
+          </g>
+        </g>
+
+        <!-- 4 Quadrant Leader Lines + Anchor Nodes -->
+        <g id="leaders-group">
+          <path id="leader-1" d="M 728.1 356.1 L 656 296 L 520 296" stroke="#141413" stroke-width="2.5" stroke-linecap="square" />
+          <circle id="node-1" cx="728.1" cy="356.1" r="7" fill="#F7F6F2" stroke="#141413" stroke-width="3" />
+
+          <path id="leader-2" d="M 1191.9 356.1 L 1264 296 L 1400 296" stroke="#141413" stroke-width="2.5" stroke-linecap="square" />
+          <circle id="node-2" cx="1191.9" cy="356.1" r="7" fill="#F7F6F2" stroke="#141413" stroke-width="3" />
+
+          <path id="leader-3" d="M 1191.9 819.9 L 1264 876 L 1400 876" stroke="#141413" stroke-width="2.5" stroke-linecap="square" />
+          <circle id="node-3" cx="1191.9" cy="819.9" r="7" fill="#F7F6F2" stroke="#141413" stroke-width="3" />
+
+          <path id="leader-4" d="M 728.1 819.9 L 656 876 L 520 876" stroke="#141413" stroke-width="2.5" stroke-linecap="square" />
+          <circle id="node-4" cx="728.1" cy="819.9" r="7" fill="#F7F6F2" stroke="#141413" stroke-width="3" />
+        </g>
+
+        <!-- 4 Bold Curved SVG Flywheel Arrows (Base Ink Layer) -->
+        <g id="flywheel-arcs-base">
+          <!-- Arc 1: Top-Left (190 deg -> 254 deg) -->
+          <path
+            id="arc-base-1"
+            d="M 705.9 543.2 A 258 258 0 0 1 888.9 340.0"
+            stroke="#141413"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-base-1" transform="translate(960 588) rotate(254)">
+            <polygon points="234,-4 282,-4 258,34" fill="#141413" />
+          </g>
+
+          <!-- Arc 2: Top-Right (280 deg -> 344 deg) -->
+          <path
+            id="arc-base-2"
+            d="M 1004.8 333.9 A 258 258 0 0 1 1208.0 516.9"
+            stroke="#141413"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-base-2" transform="translate(960 588) rotate(344)">
+            <polygon points="234,-4 282,-4 258,34" fill="#141413" />
+          </g>
+
+          <!-- Arc 3: Bottom-Right (10 deg -> 74 deg) -->
+          <path
+            id="arc-base-3"
+            d="M 1214.1 632.8 A 258 258 0 0 1 1031.1 836.0"
+            stroke="#141413"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-base-3" transform="translate(960 588) rotate(74)">
+            <polygon points="234,-4 282,-4 258,34" fill="#141413" />
+          </g>
+
+          <!-- Arc 4: Bottom-Left (100 deg -> 164 deg) -->
+          <path
+            id="arc-base-4"
+            d="M 915.2 842.1 A 258 258 0 0 1 712.0 659.1"
+            stroke="#141413"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-base-4" transform="translate(960 588) rotate(164)">
+            <polygon points="234,-4 282,-4 258,34" fill="#141413" />
+          </g>
+        </g>
+
+        <!-- Vermilion Active Arc Overlay Layer -->
+        <g id="flywheel-arcs-active">
+          <path
+            id="arc-active-1"
+            d="M 705.9 543.2 A 258 258 0 0 1 888.9 340.0"
+            stroke="var(--color-accent)"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-active-1" transform="translate(960 588) rotate(254)">
+            <polygon points="234,-4 282,-4 258,34" fill="var(--color-accent)" />
+          </g>
+
+          <path
+            id="arc-active-2"
+            d="M 1004.8 333.9 A 258 258 0 0 1 1208.0 516.9"
+            stroke="var(--color-accent)"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-active-2" transform="translate(960 588) rotate(344)">
+            <polygon points="234,-4 282,-4 258,34" fill="var(--color-accent)" />
+          </g>
+
+          <path
+            id="arc-active-3"
+            d="M 1214.1 632.8 A 258 258 0 0 1 1031.1 836.0"
+            stroke="var(--color-accent)"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-active-3" transform="translate(960 588) rotate(74)">
+            <polygon points="234,-4 282,-4 258,34" fill="var(--color-accent)" />
+          </g>
+
+          <path
+            id="arc-active-4"
+            d="M 915.2 842.1 A 258 258 0 0 1 712.0 659.1"
+            stroke="var(--color-accent)"
+            stroke-width="28"
+            stroke-linecap="butt"
+          />
+          <g id="head-active-4" transform="translate(960 588) rotate(164)">
+            <polygon points="234,-4 282,-4 258,34" fill="var(--color-accent)" />
+          </g>
+        </g>
+
+        <!-- Central Rotating Geometric Rotor Ring (0 -> 90deg) -->
+        <g id="core-rotor">
+          <circle
+            cx="960"
+            cy="588"
+            r="182"
+            stroke="#141413"
+            stroke-width="3"
+            stroke-dasharray="20 12"
+          />
+          <!-- Vermilion Precision Momentum Segment on Rotor -->
+          <path
+            d="M 960 406 A 182 182 0 0 1 1142 588"
+            stroke="var(--color-accent)"
+            stroke-width="8"
+            stroke-linecap="butt"
+          />
+          <!-- 4 Precision Spokes -->
+          <line x1="960" y1="406" x2="960" y2="450" stroke="#141413" stroke-width="4" />
+          <line x1="1142" y1="588" x2="1098" y2="588" stroke="#141413" stroke-width="4" />
+          <line x1="960" y1="770" x2="960" y2="726" stroke="#141413" stroke-width="4" />
+          <line x1="778" y1="588" x2="822" y2="588" stroke="#141413" stroke-width="4" />
+          <!-- 4 Rotor Accent Squares -->
+          <rect x="954" y="396" width="12" height="12" fill="var(--color-accent)" />
+          <rect x="1140" y="582" width="12" height="12" fill="#141413" />
+          <rect x="954" y="768" width="12" height="12" fill="#141413" />
+          <rect x="768" y="582" width="12" height="12" fill="#141413" />
+        </g>
+
+        <!-- Static Central Core Disc -->
+        <g id="core-disc">
+          <circle
+            cx="960"
+            cy="588"
+            r="134"
+            fill="#F7F6F2"
+            stroke="#141413"
+            stroke-width="4"
+          />
+          <circle
+            cx="960"
+            cy="588"
+            r="118"
+            stroke="#E3E0D6"
+            stroke-width="2"
+          />
+        </g>
+      </svg>
+
+      <!-- Top Swiss Editorial Header -->
+      <div class="header-bar">
+        <div class="title-group">
+          <div id="title-square" class="title-square"></div>
+          <h1 id="main-title" class="main-title" data-var-text="title">飞轮增长闭环</h1>
+        </div>
+        <div id="fig-meta" class="fig-meta">FIG. 04 — LOOP</div>
+      </div>
+      <div id="header-rule" class="header-rule"></div>
+      <div id="footer-rule" class="footer-rule"></div>
+
+      <!-- Central FLYWHEEL Core Text -->
+      <div id="core-label-wrap" class="core-label-wrap">
+        <div class="core-word">FLYWHEEL</div>
+        <div id="core-rule" class="core-rule"></div>
+      </div>
+
+      <!-- 4 Quadrant Stage Labels -->
+      <div id="stage-1" class="stage-block stage-1 align-left">
+        <div id="stage-bar-1" class="stage-accent-bar"></div>
+        <div class="stage-kicker">
+          <span id="stage-dot-1" class="stage-dot"></span>
+          <span>STEP 01</span>
+        </div>
+        <div class="stage-label" data-var-text="stage-1">01 创作模板</div>
+      </div>
+
+      <div id="stage-2" class="stage-block stage-2 align-right">
+        <div id="stage-bar-2" class="stage-accent-bar"></div>
+        <div class="stage-kicker">
+          <span>STEP 02</span>
+          <span id="stage-dot-2" class="stage-dot"></span>
+        </div>
+        <div class="stage-label" data-var-text="stage-2">02 开源分享</div>
+      </div>
+
+      <div id="stage-3" class="stage-block stage-3 align-right">
+        <div id="stage-bar-3" class="stage-accent-bar"></div>
+        <div class="stage-kicker">
+          <span>STEP 03</span>
+          <span id="stage-dot-3" class="stage-dot"></span>
+        </div>
+        <div class="stage-label" data-var-text="stage-3">03 社区反馈</div>
+      </div>
+
+      <div id="stage-4" class="stage-block stage-4 align-left">
+        <div id="stage-bar-4" class="stage-accent-bar"></div>
+        <div class="stage-kicker">
+          <span id="stage-dot-4" class="stage-dot"></span>
+          <span>STEP 04</span>
+        </div>
+        <div class="stage-label" data-var-text="stage-4">04 持续进化</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "explain-cycle-flywheel";
+
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const accentColor = vars["color-accent"] || "#D9381E";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      // Measure exact SVG stroke lengths for deterministic draw-on
+      function prepDrawPath(selector) {
+        const el = document.querySelector(selector);
+        const len = el ? Math.ceil(el.getTotalLength()) + 2 : 300;
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        return len;
+      }
+
+      const arcLen = [];
+      const activeLen = [];
+      const leaderLen = [];
+      for (let i = 1; i <= 4; i++) {
+        arcLen[i] = prepDrawPath(`#arc-base-${i}`);
+        activeLen[i] = prepDrawPath(`#arc-active-${i}`);
+        leaderLen[i] = prepDrawPath(`#leader-${i}`);
+      }
+
+      // Deterministic initial states outside timeline
+      gsap.set("#swiss-grid", { opacity: 0 });
+      gsap.set("#title-square", { scale: 0, opacity: 0 });
+      gsap.set("#main-title", { opacity: 0, x: -24 });
+      gsap.set("#fig-meta", { opacity: 0, x: 24 });
+      gsap.set("#header-rule", { scaleX: 0 });
+      gsap.set("#footer-rule", { scaleX: 0 });
+
+      gsap.set("#compass-ring", { opacity: 0, scale: 0.92, transformOrigin: "960px 588px" });
+      gsap.set("#core-disc", { opacity: 0, scale: 0.78, transformOrigin: "960px 588px" });
+      gsap.set("#core-rotor", { opacity: 0, scale: 0.85, rotation: 0, transformOrigin: "960px 588px" });
+      gsap.set("#core-label-wrap", { opacity: 0, scale: 0.88 });
+      gsap.set("#core-rule", { scaleX: 0 });
+
+      for (let i = 1; i <= 4; i++) {
+        gsap.set(`#head-base-${i}`, { opacity: 0 });
+        gsap.set(`#head-active-${i}`, { opacity: 0 });
+        gsap.set(`#node-${i}`, { scale: 0, opacity: 0, transformOrigin: "center center" });
+        gsap.set(`#stage-${i}`, { opacity: 0, y: i <= 2 ? -18 : 18 });
+        gsap.set(`#stage-bar-${i}`, { scaleX: 0 });
+        gsap.set(`#stage-dot-${i}`, { backgroundColor: "#141413" });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.45s: Swiss grid, editorial header, and central FLYWHEEL core appear
+      tl.fromTo("#swiss-grid", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.0);
+      tl.fromTo("#header-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.02);
+      tl.fromTo("#footer-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.06);
+      tl.fromTo("#title-square", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 0.06);
+      tl.fromTo("#main-title", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.38, ease: "power3.out" }, 0.08);
+      tl.fromTo("#fig-meta", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.38, ease: "power3.out" }, 0.1);
+
+      tl.fromTo(
+        "#compass-ring",
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" },
+        0.08
+      );
+      tl.fromTo(
+        "#core-disc",
+        { opacity: 0, scale: 0.78 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "back.out(1.4)" },
+        0.12
+      );
+      tl.fromTo(
+        "#core-rotor",
+        { opacity: 0, scale: 0.85 },
+        { opacity: 1, scale: 1, duration: 0.42, ease: "power3.out" },
+        0.14
+      );
+      tl.fromTo(
+        "#core-label-wrap",
+        { opacity: 0, scale: 0.88 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" },
+        0.2
+      );
+      tl.fromTo(
+        "#core-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.3, ease: "power3.out" },
+        0.28
+      );
+
+      // 0.30 - 3.60s: Central rotor ring rotates smoothly 0 -> 90deg
+      tl.fromTo(
+        "#core-rotor",
+        { rotation: 0 },
+        { rotation: 90, duration: 3.3, ease: "power2.inOut", immediateRender: false },
+        0.3
+      );
+
+      // 0.30 - 2.80s: 4 curved flywheel arrows draw sequentially while 4 stages light up in rhythm
+      const stepStarts = [0.3, 0.92, 1.54, 2.16];
+      const arcDur = 0.56;
+
+      stepStarts.forEach((t, idx) => {
+        const i = idx + 1;
+
+        // Base ink arc draws
+        tl.fromTo(
+          `#arc-base-${i}`,
+          { strokeDashoffset: arcLen[i] },
+          { strokeDashoffset: 0, duration: arcDur, ease: "power2.inOut" },
+          t
+        );
+        // Vermilion active overlay arc draws in sync
+        tl.fromTo(
+          `#arc-active-${i}`,
+          { strokeDashoffset: activeLen[i], opacity: 1 },
+          { strokeDashoffset: 0, opacity: 1, duration: arcDur, ease: "power2.inOut" },
+          t
+        );
+
+        // Arrowhead pops at arc tip
+        tl.fromTo(
+          `#head-base-${i}`,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.14, ease: "power2.out" },
+          t + arcDur - 0.12
+        );
+        tl.fromTo(
+          `#head-active-${i}`,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.14, ease: "power2.out" },
+          t + arcDur - 0.12
+        );
+
+        // Leader node + line + quadrant stage block light up in rhythm
+        tl.fromTo(
+          `#node-${i}`,
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(2)" },
+          t + 0.08
+        );
+        tl.fromTo(
+          `#leader-${i}`,
+          { strokeDashoffset: leaderLen[i] },
+          { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" },
+          t + 0.12
+        );
+        tl.fromTo(
+          `#stage-${i}`,
+          { opacity: 0, y: i <= 2 ? -18 : 18 },
+          { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" },
+          t + 0.16
+        );
+        tl.fromTo(
+          `#stage-bar-${i}`,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.34, ease: "power3.out" },
+          t + 0.2
+        );
+        tl.fromTo(
+          `#stage-dot-${i}`,
+          { backgroundColor: "#141413" },
+          { backgroundColor: accentColor, duration: 0.22, ease: "power2.out" },
+          t + 0.2
+        );
+
+        // Hand off vermilion active state to the next arc so only the leading arc burns vermilion
+        if (i < 4) {
+          const nextT = stepStarts[idx + 1];
+          tl.fromTo(
+            `#arc-active-${i}`,
+            { opacity: 1 },
+            { opacity: 0, duration: 0.26, ease: "power2.out", immediateRender: false },
+            nextT + 0.05
+          );
+          tl.fromTo(
+            `#head-active-${i}`,
+            { opacity: 1 },
+            { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false },
+            nextT + 0.05
+          );
+          tl.fromTo(
+            `#stage-bar-${i}`,
+            { scaleX: 1 },
+            { scaleX: 0, duration: 0.28, ease: "power2.inOut", immediateRender: false },
+            nextT + 0.08
+          );
+          tl.fromTo(
+            `#stage-dot-${i}`,
+            { backgroundColor: accentColor },
+            { backgroundColor: "#141413", duration: 0.22, ease: "power2.out", immediateRender: false },
+            nextT + 0.08
+          );
+        }
+      });
+
+      // 2.95 - 3.75s: Loop closes — Arc 4 hands momentum back to Arc 1 (vermilion hero arc holds)
+      tl.fromTo(
+        "#arc-active-4",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.35, ease: "power2.inOut", immediateRender: false },
+        3.05
+      );
+      tl.fromTo(
+        "#head-active-4",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.3, ease: "power2.inOut", immediateRender: false },
+        3.05
+      );
+      tl.fromTo(
+        "#arc-active-1",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.42, ease: "power2.out", immediateRender: false },
+        3.15
+      );
+      tl.fromTo(
+        "#head-active-1",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.36, ease: "power2.out", immediateRender: false },
+        3.18
+      );
+
+      // All 4 stage accent bars settle crisply for the 3.8 - 6.0s hold
+      for (let i = 1; i <= 3; i++) {
+        tl.fromTo(
+          `#stage-bar-${i}`,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.35, ease: "power3.out", immediateRender: false },
+          3.25 + (i - 1) * 0.08
+        );
+        tl.fromTo(
+          `#stage-dot-${i}`,
+          { backgroundColor: "#141413" },
+          { backgroundColor: accentColor, duration: 0.25, ease: "power2.out", immediateRender: false },
+          3.25 + (i - 1) * 0.08
+        );
+      }
+
+      // Anchor timeline at exact 6.0s for clean 3.8 - 6.0s editorial hold
+      tl.to({}, { duration: 0.01 }, 5.99);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>

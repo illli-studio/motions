@@ -1,0 +1,38 @@
+{
+  "name": "explain-cycle-flywheel",
+  "type": "hyperframes:block",
+  "title": "瑞士几何飞轮闭环图",
+  "description": "Swiss geometric diagram flywheel with crisp off-white canvas, deep ink geometry, vermilion active arc, four sequentially drawn curved SVG arrows orbiting a smoothly rotating FLYWHEEL core, and four rhythmic quadrant stages.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 6.0,
+  "tags": [
+    "explainer",
+    "flywheel",
+    "cycle",
+    "diagram",
+    "swiss",
+    "growth",
+    "loop"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/explain-cycle-flywheel.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}
