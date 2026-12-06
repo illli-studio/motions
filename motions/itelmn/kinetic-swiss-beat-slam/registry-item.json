@@ -1,0 +1,38 @@
+{
+  "name": "kinetic-swiss-beat-slam",
+  "type": "hyperframes:block",
+  "title": "瑞士海报节拍重击",
+  "description": "Josef Müller-Brockmann Swiss broadside poster kinetic typography with obsidian ground, giant grotesque phrases slamming on exact beat markers (0.2s, 1.0s, 1.8s), horizontal shear recoil, and vermilion diagonal structural rule.",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "duration": 4.5,
+  "tags": [
+    "kinetic",
+    "typography",
+    "swiss",
+    "poster",
+    "beat-slam",
+    "opener",
+    "bold"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/kinetic-swiss-beat-slam.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

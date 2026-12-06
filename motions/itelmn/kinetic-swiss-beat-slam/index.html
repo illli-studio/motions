@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"kicker","type":"string","label":"顶部标头","default":"KINETIC // BEAT 01"},
+    {"id":"line-1","type":"string","label":"第一拍主文案","default":"别再套模板"},
+    {"id":"line-2","type":"string","label":"第二拍主文案","default":"用代码写电影"},
+    {"id":"line-3","type":"string","label":"第三拍主文案","default":"一帧都不将就"},
+    {"id":"color-accent","type":"color","label":"朱红强调色","default":"#E63946"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>瑞士海报节拍重击 · Swiss Beat Slam</title>
+  <style>
+    :root {
+      --color-accent: #E63946;
+      --bg-obsidian: #0D0D0D;
+      --ink-cream: #F5F3EE;
+      --ink-dim: rgba(245, 243, 238, 0.42);
+      --grid-line: rgba(245, 243, 238, 0.14);
+      --grid-line-subtle: rgba(245, 243, 238, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--ink-cream);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Swiss architectural background grid */
+    .grid-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .v-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--grid-line-subtle);
+      transform-origin: top center;
+    }
+
+    .v-rule-1 { left: 104px; background: var(--grid-line); }
+    .v-rule-2 { left: 268px; background: var(--grid-line); }
+    .v-rule-3 { left: 960px; }
+    .v-rule-4 { right: 248px; }
+    .v-rule-5 { right: 104px; background: var(--grid-line); }
+
+    /* Josef Müller-Brockmann vermilion diagonal structural rule */
+    .diag-wrap {
+      position: absolute;
+      top: -220px;
+      right: 170px;
+      width: 120px;
+      height: 1520px;
+      transform: rotate(-16deg);
+      transform-origin: center center;
+      pointer-events: none;
+    }
+
+    .diag-primary {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: top center;
+    }
+
+    .diag-secondary {
+      position: absolute;
+      top: 0;
+      left: 46px;
+      width: 4px;
+      height: 100%;
+      background: var(--color-accent);
+      opacity: 0.55;
+      transform-origin: bottom center;
+    }
+
+    /* Main poster frame */
+    .poster-frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 64px 104px 72px 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Header: kicker + beat counter grid */
+    .poster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--grid-line);
+    }
+
+    .kicker-block {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .kicker-swatch {
+      width: 18px;
+      height: 18px;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .kicker-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-cream);
+      line-height: 1.1;
+    }
+
+    .beat-counter-grid {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .beat-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border: 2px solid var(--grid-line);
+      color: var(--ink-dim);
+      background: rgba(13, 13, 13, 0.88);
+    }
+
+    .beat-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--grid-line);
+      display: inline-block;
+    }
+
+    .beat-slash {
+      color: var(--ink-dim);
+      font-size: 28px;
+    }
+
+    /* 3-Row Giant Grotesque Broadside Stage */
+    .slam-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0;
+      padding: 18px 0;
+    }
+
+    .phrase-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      align-items: center;
+      min-height: 238px;
+      border-bottom: 2px solid var(--grid-line);
+    }
+
+    .phrase-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-rule-flash {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 4px;
+      background: var(--color-accent);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    .row-index-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      padding-right: 24px;
+    }
+
+    .row-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+      line-height: 1;
+    }
+
+    .row-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-dim);
+      line-height: 1;
+    }
+
+    .phrase-mask {
+      overflow: hidden;
+      padding: 12px 0 12px 32px;
+    }
+
+    .phrase-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 158px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--ink-cream);
+      white-space: nowrap;
+      display: inline-block;
+      transform-origin: left center;
+      will-change: transform, opacity;
+    }
+
+    .phrase-row-3 .phrase-text {
+      color: var(--ink-cream);
+    }
+
+    /* Climax vermilion structural bar + footer metadata */
+    .poster-footer {
+      position: relative;
+      padding-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .accent-sweep-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: var(--grid-line);
+      overflow: hidden;
+    }
+
+    .accent-sweep-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--color-accent);
+      transform-origin: left center;
+    }
+
+    .footer-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+
+    .footer-lock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="kinetic-swiss-beat-slam"
+    data-start="0"
+    data-duration="4.5"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div
+      id="beat-slam-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="4.5"
+      data-track-index="0"
+    >
+      <!-- Swiss architectural grid & diagonal vermilion structural rule -->
+      <div class="grid-layer">
+        <div id="v-rule-1" class="v-rule v-rule-1"></div>
+        <div id="v-rule-2" class="v-rule v-rule-2"></div>
+        <div id="v-rule-3" class="v-rule v-rule-3"></div>
+        <div id="v-rule-4" class="v-rule v-rule-4"></div>
+        <div id="v-rule-5" class="v-rule v-rule-5"></div>
+
+        <div id="diag-wrap" class="diag-wrap">
+          <div id="diag-primary" class="diag-primary"></div>
+          <div id="diag-secondary" class="diag-secondary"></div>
+        </div>
+      </div>
+
+      <div class="poster-frame">
+        <!-- Top Header -->
+        <header id="poster-header" class="poster-header">
+          <div class="kicker-block">
+            <span id="kicker-swatch" class="kicker-swatch"></span>
+            <span id="kicker-text" class="kicker-text" data-var-text="kicker">KINETIC // BEAT 01</span>
+          </div>
+
+          <div class="beat-counter-grid" aria-label="Beat Counter">
+            <div id="beat-cell-1" class="beat-cell">
+              <span id="beat-dot-1" class="beat-dot"></span>
+              <span>01</span>
+            </div>
+            <span class="beat-slash">/</span>
+            <div id="beat-cell-2" class="beat-cell">
+              <span id="beat-dot-2" class="beat-dot"></span>
+              <span>02</span>
+            </div>
+            <span class="beat-slash">/</span>
+            <div id="beat-cell-3" class="beat-cell">
+              <span id="beat-dot-3" class="beat-dot"></span>
+              <span>03</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- 3-Beat Giant Grotesque Stage -->
+        <main class="slam-stage">
+          <section id="row-1" class="phrase-row phrase-row-1">
+            <div class="row-index-col">
+              <span id="row-num-1" class="row-num">01</span>
+              <span id="row-time-1" class="row-time">0.2S</span>
+            </div>
+            <div class="phrase-mask">
+              <div id="phrase-1" class="phrase-text" data-var-text="line-1">别再套模板</div>
+            </div>
+            <div id="rule-flash-1" class="row-rule-flash"></div>
+          </section>
+
+          <section id="row-2" class="phrase-row phrase-row-2">
+            <div class="row-index-col">
+              <span id="row-num-2" class="row-num">02</span>
+              <span id="row-time-2" class="row-time">1.0S</span>
+            </div>
+            <div class="phrase-mask">
+              <div id="phrase-2" class="phrase-text" data-var-text="line-2">用代码写电影</div>
+            </div>
+            <div id="rule-flash-2" class="row-rule-flash"></div>
+          </section>
+
+          <section id="row-3" class="phrase-row phrase-row-3">
+            <div class="row-index-col">
+              <span id="row-num-3" class="row-num">03</span>
+              <span id="row-time-3" class="row-time">1.8S</span>
+            </div>
+            <div class="phrase-mask">
+              <div id="phrase-3" class="phrase-text" data-var-text="line-3">一帧都不将就</div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Bottom Structural Accent Bar -->
+        <footer id="poster-footer" class="poster-footer">
+          <div class="accent-sweep-track">
+            <div id="accent-sweep-fill" class="accent-sweep-fill"></div>
+          </div>
+          <span id="footer-meta" class="footer-meta">GRID 1920×1080 // 30FPS</span>
+          <span id="footer-lock" class="footer-lock">LOCKED 03/03</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "kinetic-swiss-beat-slam";
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const accentColor = vars["color-accent"] || "#E63946";
+      document.documentElement.style.setProperty("--color-accent", accentColor);
+
+      // Deterministic initial states outside timeline
+      gsap.set([".v-rule"], { scaleY: 0, opacity: 0 });
+      gsap.set("#diag-primary", { scaleY: 0, opacity: 0 });
+      gsap.set("#diag-secondary", { scaleY: 0, opacity: 0 });
+      gsap.set("#poster-header", { opacity: 0, y: -18 });
+      gsap.set("#kicker-swatch", { scale: 0 });
+
+      gsap.set(["#phrase-1", "#phrase-2", "#phrase-3"], {
+        opacity: 0,
+        scale: 1.38,
+        x: -72,
+        skewX: -12
+      });
+      gsap.set(["#row-num-1", "#row-num-2", "#row-num-3"], {
+        opacity: 0.25,
+        color: "rgba(245, 243, 238, 0.42)"
+      });
+      gsap.set(["#row-time-1", "#row-time-2", "#row-time-3"], { opacity: 0.2 });
+      gsap.set(["#rule-flash-1", "#rule-flash-2"], { scaleX: 0, opacity: 0 });
+
+      gsap.set("#accent-sweep-fill", { scaleX: 0 });
+      gsap.set("#footer-meta", { opacity: 0, y: 12 });
+      gsap.set("#footer-lock", { opacity: 0, x: 20 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00s - 0.22s: Swiss grid & vermilion diagonal structural rule snap in
+      tl.fromTo(
+        ".v-rule",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 0.22, stagger: 0.02, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#diag-primary",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 0.94, duration: 0.26, ease: "expo.out" },
+        0.02
+      );
+      tl.fromTo(
+        "#diag-secondary",
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 0.55, duration: 0.26, ease: "expo.out" },
+        0.06
+      );
+      tl.fromTo(
+        "#poster-header",
+        { opacity: 0, y: -18 },
+        { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" },
+        0.02
+      );
+      tl.fromTo(
+        "#kicker-swatch",
+        { scale: 0 },
+        { scale: 1, duration: 0.18, ease: "back.out(2)" },
+        0.08
+      );
+      tl.fromTo(
+        "#footer-meta",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" },
+        0.08
+      );
+
+      // Helper: Beat Slam with scale-lock + subtle horizontal shear recoil
+      function addBeatSlam(beatIndex, startTime) {
+        const phraseSel = "#phrase-" + beatIndex;
+        const numSel = "#row-num-" + beatIndex;
+        const timeSel = "#row-time-" + beatIndex;
+        const cellSel = "#beat-cell-" + beatIndex;
+        const dotSel = "#beat-dot-" + beatIndex;
+
+        // Primary kinetic scale-lock slam
+        tl.fromTo(
+          phraseSel,
+          { opacity: 0, scale: 1.38, x: -72, skewX: -12 },
+          {
+            opacity: 1,
+            scale: 1,
+            x: 12,
+            skewX: 4,
+            duration: 0.24,
+            ease: "expo.out",
+            immediateRender: false
+          },
+          startTime
+        );
+
+        // Subtle horizontal shear recoil settle
+        tl.fromTo(
+          phraseSel,
+          { x: 12, skewX: 4 },
+          {
+            x: 0,
+            skewX: 0,
+            duration: 0.22,
+            ease: "power3.out",
+            immediateRender: false
+          },
+          startTime + 0.24
+        );
+
+        // Row index lights up in vermilion
+        tl.fromTo(
+          numSel,
+          { opacity: 0.25, color: "rgba(245, 243, 238, 0.42)", x: -10 },
+          {
+            opacity: 1,
+            color: accentColor,
+            x: 0,
+            duration: 0.2,
+            ease: "power3.out",
+            immediateRender: false
+          },
+          startTime
+        );
+        tl.fromTo(
+          timeSel,
+          { opacity: 0.2 },
+          { opacity: 0.78, duration: 0.2, ease: "power2.out", immediateRender: false },
+          startTime + 0.04
+        );
+
+        // Beat counter cell locks active
+        tl.fromTo(
+          cellSel,
+          { borderColor: "rgba(245, 243, 238, 0.14)", color: "rgba(245, 243, 238, 0.42)" },
+          {
+            borderColor: accentColor,
+            color: "#F5F3EE",
+            duration: 0.16,
+            ease: "power2.out",
+            immediateRender: false
+          },
+          startTime
+        );
+        tl.fromTo(
+          dotSel,
+          { backgroundColor: "rgba(245, 243, 238, 0.14)", scale: 0.7 },
+          {
+            backgroundColor: accentColor,
+            scale: 1,
+            duration: 0.18,
+            ease: "back.out(2.2)",
+            immediateRender: false
+          },
+          startTime
+        );
+
+        // Diagonal structural rule kinetic pulse on each beat
+        tl.fromTo(
+          "#diag-primary",
+          { x: 0 },
+          { x: -8, duration: 0.08, ease: "power2.out", immediateRender: false },
+          startTime
+        );
+        tl.fromTo(
+          "#diag-primary",
+          { x: -8 },
+          { x: 0, duration: 0.22, ease: "power3.out", immediateRender: false },
+          startTime + 0.08
+        );
+      }
+
+      // Exact beat markers: 0.2s, 1.0s, 1.8s
+      addBeatSlam(1, 0.2);
+      tl.fromTo(
+        "#rule-flash-1",
+        { scaleX: 0, opacity: 1 },
+        { scaleX: 1, opacity: 0.85, duration: 0.34, ease: "expo.out", immediateRender: false },
+        0.22
+      );
+      tl.fromTo(
+        "#rule-flash-1",
+        { opacity: 0.85 },
+        { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false },
+        0.58
+      );
+
+      addBeatSlam(2, 1.0);
+      tl.fromTo(
+        "#rule-flash-2",
+        { scaleX: 0, opacity: 1 },
+        { scaleX: 1, opacity: 0.85, duration: 0.34, ease: "expo.out", immediateRender: false },
+        1.02
+      );
+      tl.fromTo(
+        "#rule-flash-2",
+        { opacity: 0.85 },
+        { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false },
+        1.38
+      );
+
+      addBeatSlam(3, 1.8);
+
+      // 2.00s - 2.55s: Vermilion accent bar sweep & final lock badge
+      tl.fromTo(
+        "#accent-sweep-fill",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.52, ease: "expo.inOut", immediateRender: false },
+        2.0
+      );
+      tl.fromTo(
+        "#footer-lock",
+        { opacity: 0, x: 20 },
+        { opacity: 1, x: 0, duration: 0.32, ease: "power3.out", immediateRender: false },
+        2.24
+      );
+
+      // Clean poster hold 2.60s - 4.50s
+      tl.to({}, { duration: 0.01 }, 4.49);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
