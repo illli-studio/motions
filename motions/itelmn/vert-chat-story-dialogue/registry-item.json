@@ -1,0 +1,39 @@
+{
+  "name": "vert-chat-story-dialogue",
+  "type": "hyperframes:block",
+  "title": "竖屏质感对话故事",
+  "description": "Tactile clean 9:16 vertical messaging thread on warm stone with an architectural top bar and four alternating editorial speech bubbles in crisp conversational rhythm.",
+  "dimensions": {
+    "width": 1080,
+    "height": 1920
+  },
+  "duration": 5.8,
+  "tags": [
+    "vertical",
+    "9:16",
+    "chat",
+    "dialogue",
+    "messaging",
+    "qa",
+    "editorial",
+    "shorts"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "target": "compositions/vert-chat-story-dialogue.html",
+      "type": "hyperframes:composition"
+    },
+    {
+      "path": "assets/gsap.min.js",
+      "target": "assets/gsap.min.js",
+      "type": "hyperframes:asset"
+    },
+    {
+      "path": "thumbnail.jpg",
+      "target": "thumbnail.jpg",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "thumbnailPath": "thumbnail.jpg"
+}

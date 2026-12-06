@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-composition-variables='[
+    {"id":"room-title","type":"string","label":"顶部群聊标题","default":"创作群 · 真实问答"},
+    {"id":"msg-1","type":"string","label":"第 1 条提问（左气泡）","default":"这动画是 AE 做的吗？"},
+    {"id":"msg-2","type":"string","label":"第 2 条回答（右气泡）","default":"不是，纯代码模板改字导出！"},
+    {"id":"msg-3","type":"string","label":"第 3 条提问（左气泡）","default":"零基础小白也能用？"},
+    {"id":"msg-4","type":"string","label":"第 4 条回答（右气泡）","default":"打开就能改，3 分钟直接出片！"},
+    {"id":"color-accent","type":"color","label":"青绿强调色","default":"#0D9488"}
+  ]'
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竖屏质感对话故事 · Vertical Chat Story Dialogue</title>
+  <style>
+    :root {
+      --color-accent: #0D9488;
+      --bg-stone: #EFECE6;
+      --surface-ivory: #FAF8F4;
+      --surface-teal: #0F2928;
+      --ink-dark: #182625;
+      --ink-muted: #5C6B6A;
+      --ink-light: #F8FAFC;
+      --border-stone: #D8D2C5;
+      --hairline: rgba(24, 38, 37, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stone);
+    }
+
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Tactile architectural paper frame */
+    .bg-paper-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(24, 38, 37, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 38, 37, 0.04) 1px, transparent 1px);
+      background-size: 72px 72px;
+      pointer-events: none;
+    }
+
+    /* Safe-zone container: top >= 160px, bottom >= 240px */
+    .safe-shell {
+      position: absolute;
+      top: 172px;
+      bottom: 252px;
+      left: 60px;
+      right: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Crisp architectural top bar */
+    .top-bar {
+      width: 100%;
+      background: var(--surface-ivory);
+      border: 1.5px solid var(--border-stone);
+      border-radius: 26px;
+      padding: 30px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(24, 38, 37, 0.06);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .status-ring {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(13, 148, 136, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+
+    .room-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink-dark);
+      line-height: 1.2;
+    }
+
+    .room-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-accent);
+      background: rgba(13, 148, 136, 0.10);
+      border: 1.5px solid rgba(13, 148, 136, 0.25);
+      border-radius: 999px;
+      padding: 8px 22px;
+      line-height: 1.1;
+    }
+
+    .top-divider {
+      width: 100%;
+      height: 2px;
+      background: var(--border-stone);
+      margin-top: 26px;
+      transform-origin: left center;
+    }
+
+    /* Editorial conversation thread */
+    .thread-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 44px;
+      padding: 36px 0;
+    }
+
+    .msg-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+    }
+
+    .msg-row.left {
+      justify-content: flex-start;
+    }
+
+    .msg-row.right {
+      justify-content: flex-end;
+    }
+
+    .avatar-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .avatar-q {
+      background: var(--surface-ivory);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--border-stone);
+      box-shadow: 0 8px 20px rgba(24, 38, 37, 0.06);
+    }
+
+    .avatar-a {
+      background: var(--color-accent);
+      color: var(--ink-light);
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+    }
+
+    .bubble-wrap {
+      max-width: 790px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row.right .bubble-wrap {
+      align-items: flex-end;
+    }
+
+    .speaker-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding: 0 8px;
+      line-height: 1.1;
+    }
+
+    .speaker-tag.accent {
+      color: var(--color-accent);
+    }
+
+    .bubble {
+      padding: 34px 40px;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: 0.005em;
+    }
+
+    .bubble-left {
+      background: var(--surface-ivory);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--border-stone);
+      border-radius: 30px 30px 30px 10px;
+      box-shadow: 0 14px 32px rgba(24, 38, 37, 0.07);
+    }
+
+    .bubble-right {
+      position: relative;
+      background: var(--surface-teal);
+      color: var(--ink-light);
+      border: 1.5px solid rgba(13, 148, 136, 0.35);
+      border-radius: 30px 30px 10px 30px;
+      box-shadow: 0 18px 38px rgba(15, 41, 40, 0.22);
+    }
+
+    /* Bottom tactile thread footer */
+    .bottom-bar {
+      width: 100%;
+      background: var(--surface-ivory);
+      border: 1.5px solid var(--border-stone);
+      border-radius: 999px;
+      padding: 20px 24px 20px 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(24, 38, 37, 0.05);
+    }
+
+    .bottom-hint {
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .bottom-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-light);
+      background: var(--color-accent);
+      border-radius: 999px;
+      padding: 12px 28px;
+      line-height: 1.1;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="vert-chat-story-dialogue"
+    data-start="0"
+    data-duration="5.8"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="chat-story-scene"
+      class="clip scene-clip"
+      data-start="0"
+      data-duration="5.8"
+      data-track-index="0"
+    >
+      <div class="bg-paper-lines"></div>
+
+      <div class="safe-shell">
+        <!-- Architectural Top Bar -->
+        <div>
+          <div id="top-bar" class="top-bar">
+            <div class="top-bar-left">
+              <div class="status-ring">
+                <div class="status-dot"></div>
+              </div>
+              <div id="room-title" class="room-title" data-var-text="room-title">创作群 · 真实问答</div>
+            </div>
+            <div class="room-pill">Q&amp;A</div>
+          </div>
+          <div id="top-divider" class="top-divider"></div>
+        </div>
+
+        <!-- 4 Staggered Editorial Speech Bubbles -->
+        <div class="thread-stack">
+          <!-- Q1 (Left, 0.3s) -->
+          <div id="msg-row-1" class="msg-row left">
+            <div class="avatar-badge avatar-q">问</div>
+            <div class="bubble-wrap">
+              <div class="speaker-tag">Q01</div>
+              <div id="msg-1" class="bubble bubble-left" data-var-text="msg-1">这动画是 AE 做的吗？</div>
+            </div>
+          </div>
+
+          <!-- A1 (Right, 1.1s) -->
+          <div id="msg-row-2" class="msg-row right">
+            <div class="bubble-wrap">
+              <div class="speaker-tag accent">A01</div>
+              <div id="msg-2" class="bubble bubble-right" data-var-text="msg-2">不是，纯代码模板改字导出！</div>
+            </div>
+            <div class="avatar-badge avatar-a">答</div>
+          </div>
+
+          <!-- Q2 (Left, 1.9s) -->
+          <div id="msg-row-3" class="msg-row left">
+            <div class="avatar-badge avatar-q">问</div>
+            <div class="bubble-wrap">
+              <div class="speaker-tag">Q02</div>
+              <div id="msg-3" class="bubble bubble-left" data-var-text="msg-3">零基础小白也能用？</div>
+            </div>
+          </div>
+
+          <!-- A2 (Right, 2.7s) -->
+          <div id="msg-row-4" class="msg-row right">
+            <div class="bubble-wrap">
+              <div class="speaker-tag accent">A02</div>
+              <div id="msg-4" class="bubble bubble-right" data-var-text="msg-4">打开就能改，3 分钟直接出片！</div>
+            </div>
+            <div class="avatar-badge avatar-a">答</div>
+          </div>
+        </div>
+
+        <!-- Bottom Tactile Anchor Bar -->
+        <div id="bottom-bar" class="bottom-bar">
+          <div class="bottom-hint">精选问答 · 已置顶</div>
+          <div class="bottom-badge">SYNC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/gsap.min.js"></script>
+  <script>
+    (function () {
+      const compId = "vert-chat-story-dialogue";
+
+      // Deterministic initial states outside timeline
+      gsap.set("#top-bar", { opacity: 0, y: -26 });
+      gsap.set("#top-divider", { scaleX: 0, opacity: 0 });
+      gsap.set("#msg-row-1", { opacity: 0, x: -46, y: 24, scale: 0.94, transformOrigin: "left bottom" });
+      gsap.set("#msg-row-2", { opacity: 0, x: 46, y: 24, scale: 0.94, transformOrigin: "right bottom" });
+      gsap.set("#msg-row-3", { opacity: 0, x: -46, y: 24, scale: 0.94, transformOrigin: "left bottom" });
+      gsap.set("#msg-row-4", { opacity: 0, x: 46, y: 24, scale: 0.94, transformOrigin: "right bottom" });
+      gsap.set("#bottom-bar", { opacity: 0, y: 28 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00 - 0.36s: Architectural top bar & divider settle
+      tl.fromTo(
+        "#top-bar",
+        { opacity: 0, y: -26 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" },
+        0.0
+      );
+      tl.fromTo(
+        "#top-divider",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" },
+        0.08
+      );
+
+      // 0.30s: Q1 left ivory bubble
+      tl.fromTo(
+        "#msg-row-1",
+        { opacity: 0, x: -46, y: 24, scale: 0.94 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.25)" },
+        0.3
+      );
+
+      // 1.10s: A1 right deep teal-charcoal bubble
+      tl.fromTo(
+        "#msg-row-2",
+        { opacity: 0, x: 46, y: 24, scale: 0.94 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.25)" },
+        1.1
+      );
+
+      // 1.90s: Q2 left ivory bubble
+      tl.fromTo(
+        "#msg-row-3",
+        { opacity: 0, x: -46, y: 24, scale: 0.94 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.25)" },
+        1.9
+      );
+
+      // 2.70s: A2 right deep teal-charcoal bubble
+      tl.fromTo(
+        "#msg-row-4",
+        { opacity: 0, x: 46, y: 24, scale: 0.94 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.25)" },
+        2.7
+      );
+
+      // 3.12 - 3.55s: Bottom tactile anchor bar settles cleanly before 3.6s hold
+      tl.fromTo(
+        "#bottom-bar",
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        3.12
+      );
+
+      // Hold clean 3.6s - 5.8s
+      tl.to({}, { duration: 0.01 }, 5.79);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines[compId] = tl;
+    })();
+  </script>
+</body>
+</html>
